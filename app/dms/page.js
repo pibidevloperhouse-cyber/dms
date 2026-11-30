@@ -6,7 +6,7 @@ import "aos/dist/aos.css";
 import Link from "next/link";
 import DocumentWorkspaceHero from "@/components/landing/DocumentWorkspaceHero";
 import ForestCard from "@/components/ForestCard";
-import { FaBars, FaTimes, FaUserTie, FaBuilding, FaHandshake, FaChartLine, FaShieldAlt, FaFileContract, FaKey, FaSearch, FaChevronDown, FaPlus, FaMinus, FaServer, FaBriefcase } from "react-icons/fa";
+import { FaBars, FaTimes, FaUserTie, FaBuilding, FaHandshake, FaChartLine, FaShieldAlt, FaFileContract, FaKey, FaSearch, FaChevronDown, FaPlus, FaMinus, FaServer, FaBriefcase, FaEnvelope, FaPhoneAlt, FaLinkedinIn, FaTwitter, FaHeadset, FaCalendarAlt, FaFileAlt, FaBookOpen } from "react-icons/fa";
 
 const DMS_FEATURE_TABS = [
   {
@@ -14,16 +14,16 @@ const DMS_FEATURE_TABS = [
     label: "Marketplace",
     steps: [
       {
-        title: "Seller & Buyer Recommendations",
+        title: "Companies, Startups & Investors Recommendations",
         desc: "Discover high-fit counterparties with intelligent deal matching tailored to industry, valuation range, geography, and investment criteria.",
         image: "/images/marketplace-recommendations.jpg",
-        imageAlt: "Seller & Buyer Recommendations",
+        imageAlt: "Companies, Startups & Investors Recommendations",
       },
       {
-        title: "Two-Way Buyer & Seller Connections",
-        desc: "Enable seamless two-way outreach—buyers can connect with sellers on active deals, and sellers can proactively invite qualified acquirers.",
+        title: "Two-Way Investor & Company Connections",
+        desc: "Enable seamless two-way outreach—investors can connect with companies & startups on active deals, and companies can proactively invite qualified investors.",
         image: "/images/marketplace-two-way-connections.jpg",
-        imageAlt: "Two-Way Buyer & Seller Connections",
+        imageAlt: "Two-Way Investor & Company Connections",
       },
       {
         title: "Anonymous Teaser Creation",
@@ -33,7 +33,7 @@ const DMS_FEATURE_TABS = [
       },
       {
         title: "Unified Deal Inbox",
-        desc: "Manage all buyer-seller introductions, teaser inquiries, and NDA follow-ups from one centralized, real-time communication inbox.",
+        desc: "Manage all investor and company introductions, teaser inquiries, and NDA follow-ups from one centralized, real-time communication inbox.",
         image: "/images/marketplace-unified-inbox.jpg",
         imageAlt: "Unified Deal Inbox",
       },
@@ -57,13 +57,13 @@ const DMS_FEATURE_TABS = [
       },
       {
         title: "Isolated Deal Rooms",
-        desc: "Keep every transaction strictly compartmentalized with dedicated permissions, buyer groups, and zero cross-deal data exposure.",
+        desc: "Keep every transaction strictly compartmentalized with dedicated permissions, investor groups, and zero cross-deal data exposure.",
         image: "/images/deal-room-isolated.png",
         imageAlt: "Isolated Deal Rooms",
       },
       {
         title: "NDA-Gated Deal Room Access",
-        desc: "Enforce mandatory digital NDA signatures before granting buyers access to confidential deal documents and data rooms.",
+        desc: "Enforce mandatory digital NDA signatures before granting investors access to confidential deal documents and data rooms.",
         image: "/images/deal-room-nda.png",
         imageAlt: "NDA-Gated Deal Room Access",
       },
@@ -111,7 +111,7 @@ const DMS_FEATURE_TABS = [
     steps: [
       {
         title: "Role-Based Access Control",
-        desc: "Assign clear roles across sellers, buyers, advisors, and legal teams so every participant sees only what they are authorized to handle.",
+        desc: "Assign clear roles across companies, startups, investors, advisors, and legal teams so every participant sees only what they are authorized to handle.",
         image: "/images/workflow-rbac.png",
         imageAlt: "Role-Based Access Control",
       },
@@ -146,10 +146,10 @@ const DMS_FEATURE_TABS = [
         imageAlt: "Group-Based Communication",
       },
       {
-        title: "Isolated Seller & Buyer Channels",
-        desc: "Maintain strict separation between internal seller discussions and external buyer threads to prevent accidental cross-talk.",
+        title: "Isolated Company & Investor Channels",
+        desc: "Maintain strict separation between internal company discussions and external investor threads to prevent accidental cross-talk.",
         image: "/images/comm-isolated-channels.jpg",
-        imageAlt: "Isolated Seller & Buyer Channels",
+        imageAlt: "Isolated Company & Investor Channels",
       },
     ],
   },
@@ -189,7 +189,7 @@ const DMS_FEATURE_TABS = [
       },
       {
         title: "Side-by-Side Offer Comparison",
-        desc: "Evaluate competing buyer bids in one comparison matrix to select the strongest deal partner.",
+        desc: "Evaluate competing investor bids in one comparison matrix to select the strongest deal partner.",
         image: "/images/bidding-comparison.png",
         imageAlt: "Side-by-Side Offer Comparison",
       },
@@ -234,6 +234,7 @@ export default function DMSLanding() {
   };
 
   const journeyRef = useRef(null);
+  const mobileJourneyRef = useRef(null);
   const [roadProgress, setRoadProgress] = useState(0);
   const buyerJourneyRef = useRef(null);
   const [buyerProgress, setBuyerProgress] = useState(0);
@@ -254,12 +255,19 @@ export default function DMSLanding() {
     const updateProgress = () => {
       const vh = window.innerHeight;
 
-      if (journeyRef.current) {
-        const rect = journeyRef.current.getBoundingClientRect();
-        const startY = vh * 0.85;
-        const totalScrollable = rect.height + vh * 0.35;
-        const raw = (startY - rect.top) / totalScrollable;
-        setRoadProgress(Math.max(0, Math.min(1, raw)));
+      const activeJourneyEl =
+        journeyRef.current && journeyRef.current.getBoundingClientRect().height > 0
+          ? journeyRef.current
+          : mobileJourneyRef.current;
+
+      if (activeJourneyEl) {
+        const rect = activeJourneyEl.getBoundingClientRect();
+        if (rect.height > 0) {
+          const startY = vh * 0.85;
+          const totalScrollable = rect.height + vh * 0.35;
+          const raw = (startY - rect.top) / totalScrollable;
+          setRoadProgress(Math.max(0, Math.min(1, raw)));
+        }
       }
 
       if (buyerJourneyRef.current) {
@@ -372,10 +380,10 @@ export default function DMSLanding() {
 
                     <Link href="/dms/marketplace" className="block group/item">
                       <h5 className="text-[19px] font-bold text-[#1f2738] group-hover/item:text-[#2563eb] transition-colors tracking-[-0.015em] leading-snug">
-                        Buyer Demand Report
+                        Investor Demand Report
                       </h5>
                       <p className="text-[13.5px] text-[#505b6f] font-normal mt-1.5 leading-[1.45]">
-                        How Many Buyers Are Interested In Your Business?
+                        How Many Investors Are Interested In Your Business?
                       </p>
                     </Link>
                   </div>
@@ -610,8 +618,8 @@ export default function DMSLanding() {
                     <div className="text-xs text-gray-500 font-normal">Sharpen Your Exit Plan. Assemble Your Deal Team.</div>
                   </Link>
                   <Link href="/dms/marketplace" className="p-2 text-sm text-gray-700 hover:text-[var(--brand)] font-semibold" onClick={() => setIsMobileMenuOpen(false)}>
-                    <div>Buyer Demand Report</div>
-                    <div className="text-xs text-gray-500 font-normal">How Many Buyers Are Interested In Your Business?</div>
+                    <div>Investor Demand Report</div>
+                    <div className="text-xs text-gray-500 font-normal">How Many Investors Are Interested In Your Business?</div>
                   </Link>
                 </div>
               )}
@@ -1050,7 +1058,7 @@ export default function DMSLanding() {
       </section>
 
       {/* The Seller's Journey */}
-      <section className="pt-24 pb-24 lg:pb-0 px-4 md:px-16 bg-[#f1f5fb] relative overflow-hidden">
+      <section className="pt-24 pb-0 px-4 md:px-16 bg-[#f1f5fb] relative overflow-hidden">
         {/* Decorative dot-matrix patterns in corners */}
         <div
           className="pointer-events-none absolute top-10 left-8 w-44 h-44 opacity-35"
@@ -1069,7 +1077,7 @@ export default function DMSLanding() {
 
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="text-center mb-12 lg:mb-0 lg:text-left lg:absolute lg:left-[3%] lg:top-[10px] lg:max-w-xl z-20" data-aos="fade-up">
-            <h2 className="text-3xl md:text-5xl font-extrabold text-[#0f172a] tracking-tight mb-3">The Seller's Journey</h2>
+            <h2 className="text-3xl md:text-5xl font-extrabold text-[#0f172a] tracking-tight mb-3">Companies &amp; Startups Journey</h2>
             <p className="text-lg md:text-xl text-[#4b5568]">A seamless pathway to list, market, and sell your company.</p>
           </div>
 
@@ -1189,7 +1197,7 @@ export default function DMSLanding() {
                 </div>
                 <div className="flex-1">
                   <h3 className="text-lg font-bold text-[#1f2738] mb-1.5 group-hover:text-[#2563eb] transition-colors">VDR Setup & Teaser Publishing</h3>
-                  <p className="text-[#505b6f] text-sm leading-relaxed">Publish an anonymous Teaser, approve buyer requests, enforce NDAs, and organize your Virtual Data Room.</p>
+                  <p className="text-[#505b6f] text-sm leading-relaxed">Publish an anonymous Teaser, approve investor requests, enforce NDAs, and organize your Virtual Data Room.</p>
                 </div>
               </div>
             </div>
@@ -1226,55 +1234,167 @@ export default function DMSLanding() {
                 </div>
                 <div className="flex-1">
                   <h3 className="text-lg font-bold text-[#1f2738] mb-1.5 group-hover:text-[var(--brand-secondary)] transition-colors">Monitor, Q&A & Close</h3>
-                  <p className="text-[#505b6f] text-sm leading-relaxed">Manage due diligence Q&amp;As, compare buyer offers, and close the deal with a digitally signed SPA.</p>
+                  <p className="text-[#505b6f] text-sm leading-relaxed">Manage due diligence Q&amp;As, compare investor offers, and close the deal with a digitally signed SPA.</p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Mobile / Tablet Vertical Road */}
-          <div className="lg:hidden relative pl-12 space-y-6 sm:space-y-8">
-            <div className="absolute left-5 top-4 bottom-4 w-3 -translate-x-1/2 bg-gradient-to-b from-[#06d6c8] via-[#0ea5e9] to-[#1d4ed8] rounded-full" />
-            <div className="absolute left-5 top-4 bottom-4 w-0 -translate-x-1/2 border-l-2 border-dashed border-white/90" />
+          {/* Mobile / Tablet Winding S-Curve Road (Compact Height, Smooth Bezier Curves) */}
+          <div ref={mobileJourneyRef} className="lg:hidden relative w-full h-[1060px]">
+            <svg
+              className="w-full h-full"
+              viewBox="0 0 360 1060"
+              preserveAspectRatio="none"
+              fill="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="sellerMobileRoadGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#06d6c8" />
+                  <stop offset="50%" stopColor="#0ea5e9" />
+                  <stop offset="100%" stopColor="#1d4ed8" />
+                </linearGradient>
+                <mask id="sellerMobileRoadMask">
+                  <path
+                    d="M 135 55 C 10 55, 10 265, 135 265 L 215 265 C 350 265, 350 520, 215 520 L 125 520 C 15 520, 15 685, 125 685 L 215 685 C 350 685, 350 890, 215 890 L 95 890 C 40 890, 40 930, 40 960 L 40 1060"
+                    stroke="white"
+                    strokeWidth="44"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    pathLength="1"
+                    strokeDasharray="1"
+                    strokeDashoffset={1 - roadProgress}
+                  />
+                </mask>
+              </defs>
 
-            <div className="relative bg-gradient-to-br from-white via-[#f5f8ff] to-[#eaf1ff] p-5 sm:p-6 rounded-2xl shadow-md border border-[#d6e4ff]">
-              <div className="absolute -left-12 top-6 w-10 h-10 rounded-full bg-[var(--brand)] text-white ring-4 ring-white shadow flex items-center justify-center text-xs font-extrabold">01</div>
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-9 h-9 rounded-lg bg-[var(--brand)] text-white flex items-center justify-center text-sm"><FaBriefcase /></div>
-                <h3 className="text-lg font-bold text-[#1f2738]">Onboarding & Project Creation</h3>
+              <g mask="url(#sellerMobileRoadMask)">
+                {/* Wide gradient road track starting from Card 01 */}
+                <path
+                  d="M 135 55 C 10 55, 10 265, 135 265 L 215 265 C 350 265, 350 520, 215 520 L 125 520 C 15 520, 15 685, 125 685 L 215 685 C 350 685, 350 890, 215 890 L 95 890 C 40 890, 40 930, 40 960 L 40 1060"
+                  stroke="url(#sellerMobileRoadGrad)"
+                  strokeWidth="28"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                {/* Crisp white dashed center line */}
+                <path
+                  d="M 135 55 C 10 55, 10 265, 135 265 L 215 265 C 350 265, 350 520, 215 520 L 125 520 C 15 520, 15 685, 125 685 L 215 685 C 350 685, 350 890, 215 890 L 95 890 C 40 890, 40 930, 40 960 L 40 1060"
+                  stroke="#ffffff"
+                  strokeOpacity="0.92"
+                  strokeWidth="2.2"
+                  strokeDasharray="7 7"
+                  strokeLinecap="round"
+                />
+              </g>
+            </svg>
+
+            {/* Card 01 (First at Top-Right, Road Starts Here) */}
+            <div className={`absolute right-0 top-0 w-[68%] bg-gradient-to-br from-white via-[#f5f8ff] to-[#eaf1ff] p-3.5 rounded-2xl shadow-md border border-[#d6e4ff] z-20 transition-all duration-500 ${roadProgress >= 0.02 ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3 pointer-events-none"}`}>
+              <div className="pointer-events-none absolute top-0 left-0 right-0 h-1 rounded-t-2xl bg-gradient-to-r from-[var(--brand)] to-[#2563eb]" />
+              <div className="absolute -left-5 -top-3 w-9 h-9 rounded-full bg-[var(--brand)] text-white ring-4 ring-white shadow flex items-center justify-center text-xs font-extrabold">
+                01
               </div>
-              <p className="text-[#505b6f] text-sm leading-relaxed mb-3">Sign up and create a confidential project with industry and revenue metrics—hidden from the public.</p>
-              <ul className="space-y-1 text-xs font-semibold text-[#1f2738]">
-                <li className="flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-[var(--brand)]" />1. Register &amp; Setup Project</li>
-              </ul>
+              <div className="flex items-start gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-[var(--brand)] text-white flex items-center justify-center text-xs shrink-0 shadow-xs">
+                  <FaBriefcase />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-[#1f2738] leading-snug">Onboarding &amp; Project Creation</h3>
+                  <p className="text-[11px] text-[#505b6f] mt-1 leading-relaxed">Sign up and create a confidential project with industry and revenue metrics—hidden from the public.</p>
+                </div>
+              </div>
             </div>
 
-            <div className="relative bg-gradient-to-br from-white via-[#f3f8ff] to-[#e5f0ff] p-5 sm:p-6 rounded-2xl shadow-md border border-[#cfe0ff]">
-              <div className="absolute -left-12 top-6 w-10 h-10 rounded-full bg-[#2563eb] text-white ring-4 ring-white shadow flex items-center justify-center text-xs font-extrabold">02</div>
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-9 h-9 rounded-lg bg-[#2563eb] text-white flex items-center justify-center text-sm"><FaFileContract /></div>
-                <h3 className="text-lg font-bold text-[#1f2738]">VDR Setup & Teaser Publishing</h3>
+            {/* Dot 1 on Left Curve + Step 1 Pill */}
+            <div className={`absolute left-[14.5%] top-[208px] -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#1e293b] ring-3 ring-white shadow z-20 transition-all duration-500 ${roadProgress >= 0.12 ? "opacity-100 scale-100" : "opacity-0 scale-75"}`} />
+            <div className={`absolute left-[20%] right-2 top-[184px] z-20 flex items-center gap-2.5 bg-white/95 px-3 py-2 rounded-2xl shadow-sm border border-slate-200/80 transition-all duration-500 ${roadProgress >= 0.14 ? "opacity-100 translate-x-0" : "opacity-0 translate-x-2"}`}>
+              <div className="w-7 h-7 rounded-lg bg-[#eaf1ff] flex items-center justify-center text-[#1f6fb2] text-xs shrink-0">
+                <FaUserTie />
               </div>
-              <p className="text-[#505b6f] text-sm leading-relaxed mb-3">Publish an anonymous Teaser, approve buyer requests, enforce NDAs, and organize your Virtual Data Room.</p>
-              <ul className="space-y-1 text-xs font-semibold text-[#1f2738]">
-                <li className="flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-[#2563eb]" />2. Create Teaser &amp; Accept Buyer Requests</li>
-                <li className="flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-[#2563eb]" />3. Sign NDA &amp; Create Deal Room</li>
-                <li className="flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-[#2563eb]" />4. VDR (Virtual Data Room)</li>
-              </ul>
+              <div>
+                <p className="text-xs font-bold text-[#1f2738] leading-tight">1. Register &amp; Setup Project</p>
+                <p className="text-[11px] text-[#505b6f]">Confidential deal profile</p>
+              </div>
             </div>
 
-            <div className="relative bg-gradient-to-br from-white via-[#f2fbfc] to-[#e3f5f7] p-5 sm:p-6 rounded-2xl shadow-md border border-[#cbeaf0]">
-              <div className="absolute -left-12 top-6 w-10 h-10 rounded-full bg-[var(--brand-secondary)] text-white ring-4 ring-white shadow flex items-center justify-center text-xs font-extrabold">03</div>
-              <div className="flex items-center gap-3 mb-2">
-                <div className="w-9 h-9 rounded-lg bg-[var(--brand-secondary)] text-white flex items-center justify-center text-sm"><FaHandshake /></div>
-                <h3 className="text-lg font-bold text-[#1f2738]">Monitor, Q&A & Close</h3>
+            {/* Dot 2 on Right Curve + Step 2 Pill */}
+            <div className={`absolute left-[82%] top-[325px] -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#1e293b] ring-3 ring-white shadow z-20 transition-all duration-500 ${roadProgress >= 0.28 ? "opacity-100 scale-100" : "opacity-0 scale-75"}`} />
+            <div className={`absolute left-2 right-[23%] top-[304px] z-20 flex items-center gap-2.5 bg-white/95 px-3 py-2 rounded-2xl shadow-sm border border-slate-200/80 transition-all duration-500 ${roadProgress >= 0.30 ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-2"}`}>
+              <span className="w-2.5 h-2.5 rounded-full bg-[#0ea5e9] shrink-0" />
+              <p className="text-xs font-bold text-[#1f2738] leading-snug">2. Create Teaser &amp; Accept Requests</p>
+            </div>
+
+            {/* Dot 3 on Right Curve + Step 3 Pill */}
+            <div className={`absolute left-[88%] top-[392px] -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#1e293b] ring-3 ring-white shadow z-20 transition-all duration-500 ${roadProgress >= 0.35 ? "opacity-100 scale-100" : "opacity-0 scale-75"}`} />
+            <div className={`absolute left-2 right-[18%] top-[371px] z-20 flex items-center gap-2.5 bg-white/95 px-3 py-2 rounded-2xl shadow-sm border border-slate-200/80 transition-all duration-500 ${roadProgress >= 0.37 ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-2"}`}>
+              <span className="w-2.5 h-2.5 rounded-full bg-[#0ea5e9] shrink-0" />
+              <p className="text-xs font-bold text-[#1f2738] leading-snug">3. Sign NDA &amp; Create Deal Room</p>
+            </div>
+
+            {/* Dot 4 on Right Curve + Step 4 Pill */}
+            <div className={`absolute left-[82%] top-[460px] -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#1e293b] ring-3 ring-white shadow z-20 transition-all duration-500 ${roadProgress >= 0.42 ? "opacity-100 scale-100" : "opacity-0 scale-75"}`} />
+            <div className={`absolute left-2 right-[23%] top-[439px] z-20 flex items-center gap-2.5 bg-white/95 px-3 py-2 rounded-2xl shadow-sm border border-slate-200/80 transition-all duration-500 ${roadProgress >= 0.44 ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-2"}`}>
+              <span className="w-2.5 h-2.5 rounded-full bg-[#0ea5e9] shrink-0" />
+              <p className="text-xs font-bold text-[#1f2738] leading-snug">4. VDR (Virtual Data Room)</p>
+            </div>
+
+            {/* Milestone 02 Badge (Next to Card 02 on the left curve) + Card 02 */}
+            <div className={`absolute left-[11.8%] top-[600px] -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[#2563eb] text-white ring-4 ring-white shadow flex items-center justify-center text-xs font-extrabold z-30 transition-all duration-500 ${roadProgress >= 0.48 ? "opacity-100 scale-100" : "opacity-0 scale-75"}`}>
+              02
+            </div>
+            <div className={`absolute left-[22%] right-1 top-[550px] bg-gradient-to-br from-white via-[#f3f8ff] to-[#e5f0ff] p-3 rounded-2xl shadow-md border border-[#cfe0ff] z-20 transition-all duration-500 ${roadProgress >= 0.50 ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3 pointer-events-none"}`}>
+              <div className="pointer-events-none absolute top-0 left-0 right-0 h-1 rounded-t-2xl bg-gradient-to-r from-[#2563eb] to-[#38bdf8]" />
+              <div className="flex items-start gap-2.5">
+                <div className="w-7 h-7 rounded-lg bg-[#2563eb] text-white flex items-center justify-center text-xs shrink-0 shadow-xs">
+                  <FaFileContract />
+                </div>
+                <div>
+                  <h3 className="text-xs sm:text-sm font-bold text-[#1f2738] leading-snug">VDR Setup &amp; Teaser Publishing</h3>
+                  <p className="text-[10.5px] text-[#505b6f] mt-0.5 leading-snug">Publish an anonymous Teaser, approve investor requests, enforce NDAs, and organize your Virtual Data Room.</p>
+                </div>
               </div>
-              <p className="text-[#505b6f] text-sm leading-relaxed mb-3">Manage due diligence Q&amp;As, compare buyer offers, and close the deal with a digitally signed SPA.</p>
-              <ul className="space-y-1 text-xs font-semibold text-[#1f2738]">
-                <li className="flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-[var(--brand-secondary)]" />5. Due Diligence (Q&amp;A &amp; Review)</li>
-                <li className="flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-[var(--brand-secondary)]" />6. Bidding (Offer Comparison)</li>
-                <li className="flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-[var(--brand-secondary)]" />7. Closing (SPA &amp; Deal Done!)</li>
-              </ul>
+            </div>
+
+            {/* Milestone 03 Badge (Next to Card 03 on the bottom road) */}
+            <div className={`absolute left-[11.1%] top-[965px] -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[var(--brand-secondary)] text-white ring-4 ring-white shadow flex items-center justify-center text-xs font-extrabold z-30 transition-all duration-500 ${roadProgress >= 0.86 ? "opacity-100 scale-100" : "opacity-0 scale-75"}`}>
+              03
+            </div>
+
+            {/* Dot 5 on Right Curve + Step 5 Pill */}
+            <div className={`absolute left-[82%] top-[735px] -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#1e293b] ring-3 ring-white shadow z-20 transition-all duration-500 ${roadProgress >= 0.70 ? "opacity-100 scale-100" : "opacity-0 scale-75"}`} />
+            <div className={`absolute left-2 right-[23%] top-[714px] z-20 flex items-center gap-2.5 bg-white/95 px-3 py-2 rounded-2xl shadow-sm border border-slate-200/80 transition-all duration-500 ${roadProgress >= 0.72 ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-2"}`}>
+              <span className="w-2.5 h-2.5 rounded-full bg-[var(--brand-secondary)] shrink-0" />
+              <p className="text-xs font-bold text-[#1f2738] leading-snug">5. Due Diligence (Q&amp;A &amp; Review)</p>
+            </div>
+
+            {/* Dot 6 on Right Curve + Step 6 Pill */}
+            <div className={`absolute left-[88%] top-[788px] -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#1e293b] ring-3 ring-white shadow z-20 transition-all duration-500 ${roadProgress >= 0.76 ? "opacity-100 scale-100" : "opacity-0 scale-75"}`} />
+            <div className={`absolute left-2 right-[18%] top-[767px] z-20 flex items-center gap-2.5 bg-white/95 px-3 py-2 rounded-2xl shadow-sm border border-slate-200/80 transition-all duration-500 ${roadProgress >= 0.78 ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-2"}`}>
+              <span className="w-2.5 h-2.5 rounded-full bg-[var(--brand-secondary)] shrink-0" />
+              <p className="text-xs font-bold text-[#1f2738] leading-snug">6. Bidding (Offer Comparison)</p>
+            </div>
+
+            {/* Dot 7 on Right Curve + Step 7 Pill */}
+            <div className={`absolute left-[82%] top-[840px] -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-[#1e293b] ring-3 ring-white shadow z-20 transition-all duration-500 ${roadProgress >= 0.82 ? "opacity-100 scale-100" : "opacity-0 scale-75"}`} />
+            <div className={`absolute left-2 right-[23%] top-[819px] z-20 flex items-center gap-2.5 bg-white/95 px-3 py-2 rounded-2xl shadow-sm border border-slate-200/80 transition-all duration-500 ${roadProgress >= 0.84 ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-2"}`}>
+              <span className="w-2.5 h-2.5 rounded-full bg-[var(--brand-secondary)] shrink-0" />
+              <p className="text-xs font-bold text-[#1f2738] leading-snug">7. Closing (SPA &amp; Deal Done!)</p>
+            </div>
+
+            {/* Card 03 (Bottom) */}
+            <div className={`absolute left-[20%] right-1 top-[920px] bg-gradient-to-br from-white via-[#f2fbfc] to-[#e3f5f7] p-3 rounded-2xl shadow-md border border-[#cbeaf0] z-20 transition-all duration-500 ${roadProgress >= 0.88 ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3 pointer-events-none"}`}>
+              <div className="pointer-events-none absolute top-0 left-0 right-0 h-1 rounded-t-2xl bg-gradient-to-r from-[var(--brand-secondary)] to-[#0ea5e9]" />
+              <div className="flex items-start gap-2.5">
+                <div className="w-7 h-7 rounded-lg bg-[var(--brand-secondary)] text-white flex items-center justify-center text-xs shrink-0 shadow-xs">
+                  <FaHandshake />
+                </div>
+                <div>
+                  <h3 className="text-xs sm:text-sm font-bold text-[#1f2738] leading-snug">Monitor, Q&amp;A &amp; Close</h3>
+                  <p className="text-[10.5px] text-[#505b6f] mt-0.5 leading-snug">Manage due diligence Q&amp;As, compare investor offers, and close the deal with a digitally signed SPA.</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1284,7 +1404,7 @@ export default function DMSLanding() {
       <section className="py-24 px-4 md:px-16 bg-gradient-to-br from-[#0F4EA5] via-[#1d63cc] to-[#2b7fff] relative overflow-hidden">
         <div className="max-w-7xl mx-auto relative z-10">
           <div className="mb-12" data-aos="fade-up">
-            <h2 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-3">The Buyer&apos;s Journey</h2>
+            <h2 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-3">The Investors Journey</h2>
             <p className="text-lg md:text-xl text-blue-100 max-w-2xl">Discover, analyze, and acquire premium businesses with confidence.</p>
           </div>
 
@@ -1361,7 +1481,7 @@ export default function DMSLanding() {
                 <div className="text-center relative z-10" data-aos="fade-up" data-aos-delay="100">
                   <span className="text-xs font-bold uppercase tracking-wider text-[var(--brand)]">Phase 2</span>
                   <h3 className="text-xl font-extrabold text-[#111827] mt-1 mb-2">Request Access &amp; Sign NDA</h3>
-                  <p className="text-sm text-[#4b5563] leading-relaxed">Express interest and instantly sign a digital e-Signature NDA upon Seller approval.</p>
+                  <p className="text-sm text-[#4b5563] leading-relaxed">Express interest and instantly sign a digital e-Signature NDA upon Company approval.</p>
                 </div>
 
                 {/* Wave Node + Insight Pill (Desktop) */}
@@ -1454,7 +1574,7 @@ export default function DMSLanding() {
             Ready to Streamline Your Next M&amp;A Deal?
           </h2>
           <p className="text-[#4b5568] text-lg md:text-xl max-w-2xl mx-auto mb-9 leading-relaxed">
-            Join thousands of sellers and investors who trust our secure Deal Management System.
+            Join thousands of companies, startups, and investors who trust our secure Deal Management System.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
             <Link
@@ -1477,39 +1597,93 @@ export default function DMSLanding() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-900 text-gray-400 py-12 px-4 md:px-16">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
-            <div>
-              <h3 className="text-white text-xl font-bold"><i className="fas fa-shield-alt mr-2"></i> SecureVDR</h3>
-              <p className="mt-3">Enterprise Data Rooms <br />with next-gen security.</p>
+      <footer className="bg-gradient-to-br from-[#061835] via-[#071a3a] to-[#040f24] text-slate-300 py-8 md:py-10 px-5 md:px-16 relative overflow-hidden">
+        {/* Subtle Corner Wave Accents */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 260"
+          fill="none"
+          preserveAspectRatio="none"
+          className="pointer-events-none hidden md:block absolute inset-0 w-full h-full opacity-40"
+        >
+          <path d="M-40,70 C120,40 220,10 340,-10" stroke="#0ea5e9" strokeOpacity="0.35" strokeWidth="1.5" />
+          <path d="M-40,90 C130,55 240,20 380,-10" stroke="#0ea5e9" strokeOpacity="0.22" strokeWidth="1.2" />
+          <path d="M1160,270 C1260,240 1360,220 1480,210" stroke="#0ea5e9" strokeOpacity="0.3" strokeWidth="1.5" />
+        </svg>
+
+        <div className="max-w-6xl mx-auto relative z-10">
+          <div className="grid grid-cols-1 md:grid-cols-[1.05fr_1.45fr_0.95fr] gap-6 md:gap-0 items-start md:items-center">
+            {/* Brand */}
+            <div className="border-b border-slate-800/90 pb-4 md:border-b-0 md:pb-0 md:pr-8">
+              <h3 className="text-white text-xl md:text-2xl font-bold flex items-center gap-2.5">
+                <FaShieldAlt className="text-[#0ea5e9]" />
+                <span>SecureVDR</span>
+              </h3>
+              <p className="mt-2.5 text-xs sm:text-sm text-slate-300/90 leading-relaxed">
+                Enterprise Data Rooms with next-gen security.
+              </p>
             </div>
-            <div>
-              <h4 className="text-white font-semibold mb-3">Product</h4>
-              <p className="hover:text-white cursor-pointer transition-colors">Features</p>
-              <p className="hover:text-white cursor-pointer transition-colors mt-2">Security</p>
-              <p className="hover:text-white cursor-pointer transition-colors mt-2">Pricing</p>
-              <p className="hover:text-white cursor-pointer transition-colors mt-2">API</p>
+
+            {/* Resources (Desktop UI: 2x2 Grid with Vertical Dividers) */}
+            <div className="hidden md:block md:border-l md:border-r md:border-slate-700/60 md:px-10">
+              <h4 className="text-white text-base font-bold">Resources</h4>
+              <div className="w-9 h-0.5 bg-[#0ea5e9] rounded-full mt-1 mb-4" />
+              <div className="grid grid-cols-2 gap-x-8 gap-y-3 text-sm text-slate-200">
+                {[
+                  { label: "Help Center", Icon: FaHeadset },
+                  { label: "Compliance", Icon: FaFileAlt },
+                  { label: "Webinars", Icon: FaCalendarAlt },
+                  { label: "Blog", Icon: FaBookOpen },
+                ].map(({ label, Icon }) => (
+                  <div
+                    key={label}
+                    className="flex items-center gap-2.5 hover:text-white cursor-pointer transition-colors"
+                  >
+                    <Icon className="text-slate-300/80 text-sm shrink-0" />
+                    <span>{label}</span>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div>
-              <h4 className="text-white font-semibold mb-3">Resources</h4>
-              <p className="hover:text-white cursor-pointer transition-colors">Help Center</p>
-              <p className="hover:text-white cursor-pointer transition-colors mt-2">Webinars</p>
-              <p className="hover:text-white cursor-pointer transition-colors mt-2">Compliance</p>
-              <p className="hover:text-white cursor-pointer transition-colors mt-2">Blog</p>
-            </div>
-            <div>
-              <h4 className="text-white font-semibold mb-3">Contact</h4>
-              <p><i className="fas fa-envelope mr-2"></i> hello@securevdr.com</p>
-              <p className="mt-2"><i className="fas fa-phone-alt mr-2"></i> +1 (888) 452-8637</p>
-              <div className="flex gap-4 mt-4 text-xl">
-                <i className="fab fa-linkedin hover:text-white cursor-pointer transition-colors"></i>
-                <i className="fab fa-twitter hover:text-white cursor-pointer transition-colors"></i>
-                <i className="fab fa-github hover:text-white cursor-pointer transition-colors"></i>
+
+            {/* Contact */}
+            <div className="md:pl-10">
+              <h4 className="text-white text-base font-bold">Contact</h4>
+              <div className="w-9 h-0.5 bg-[#0ea5e9] rounded-full mt-1 mb-3.5" />
+              <div className="space-y-2 text-xs sm:text-sm text-slate-200">
+                <p className="flex items-center gap-2.5">
+                  <span className="w-7 h-7 rounded-lg bg-slate-800/80 flex items-center justify-center text-slate-200 shrink-0">
+                    <FaEnvelope className="text-[11px]" />
+                  </span>
+                  <span>hello@securevdr.com</span>
+                </p>
+                <p className="flex items-center gap-2.5">
+                  <span className="w-7 h-7 rounded-lg bg-slate-800/80 flex items-center justify-center text-slate-200 shrink-0">
+                    <FaPhoneAlt className="text-[11px]" />
+                  </span>
+                  <span>+1 (888) 452-8637</span>
+                </p>
+              </div>
+              <div className="flex gap-2.5 mt-3.5">
+                <a
+                  href="#linkedin"
+                  aria-label="LinkedIn"
+                  className="w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-[#0ea5e9] text-white flex items-center justify-center transition-colors"
+                >
+                  <FaLinkedinIn className="text-sm" />
+                </a>
+                <a
+                  href="#twitter"
+                  aria-label="Twitter"
+                  className="w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-[#0ea5e9] text-white flex items-center justify-center transition-colors"
+                >
+                  <FaTwitter className="text-sm" />
+                </a>
               </div>
             </div>
           </div>
-          <div className="border-t border-gray-800 mt-8 pt-6 text-center text-sm">
+
+          <div className="border-t border-slate-800/90 mt-6 md:mt-8 pt-4 md:pt-5 text-center text-xs text-slate-400">
             &copy; 2026 SecureVDR — All rights reserved. Data protection at its core.
           </div>
         </div>

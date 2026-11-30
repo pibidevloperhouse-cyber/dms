@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { FaArrowLeft, FaEye, FaEyeSlash, FaShieldAlt, FaEnvelope, FaLock } from "react-icons/fa";
+import { FaArrowLeft, FaEye, FaEyeSlash, FaShieldAlt, FaEnvelope, FaLock, FaUsers } from "react-icons/fa";
 
 export default function DMSLogin() {
   const router = useRouter();
@@ -212,7 +212,45 @@ export default function DMSLogin() {
   };
 
   return (
-    <div className="min-h-dvh md:h-screen w-full bg-gradient-to-b from-slate-50 via-[#eef4fb] to-slate-100 md:bg-none md:bg-gray-100 flex flex-col md:flex-row md:items-center justify-center md:p-8 font-sans overflow-x-hidden md:overflow-hidden relative">
+    <div className="min-h-dvh w-full bg-gradient-to-br from-[#f5f9ff] via-[#ecf3ff] to-[#dceaff] flex flex-col font-sans overflow-x-hidden relative">
+      {/* Decorative Soft Flowing Background Waves */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 900"
+        fill="none"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 w-full h-full"
+      >
+        <path
+          d="M-100,720 C260,560 520,860 920,700 C1180,595 1340,680 1540,610 L1540,920 L-100,920 Z"
+          fill="#cfe2ff"
+          fillOpacity="0.4"
+        />
+        <path
+          d="M-100,800 C320,680 620,890 1040,760 C1260,690 1390,740 1540,700 L1540,920 L-100,920 Z"
+          fill="#bdd7ff"
+          fillOpacity="0.35"
+        />
+        <circle cx="1180" cy="180" r="260" fill="#dbeafe" fillOpacity="0.45" />
+      </svg>
+
+      {/* Subtle Bottom-Left Architectural Building Accent (Desktop) */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 320 220"
+        fill="none"
+        className="pointer-events-none hidden md:block absolute left-0 bottom-0 w-64 lg:w-72 opacity-25"
+      >
+        <polygon points="0,220 0,85 95,45 95,220" fill="#60a5fa" />
+        <polygon points="95,220 95,45 165,75 165,220" fill="#3b82f6" />
+        <polygon points="150,220 150,125 225,100 225,220" fill="#93c5fd" />
+        <line x1="20" y1="95" x2="20" y2="220" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.6" />
+        <line x1="45" y1="82" x2="45" y2="220" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.6" />
+        <line x1="70" y1="68" x2="70" y2="220" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.6" />
+        <line x1="120" y1="65" x2="120" y2="220" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.5" />
+        <line x1="145" y1="78" x2="145" y2="220" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.5" />
+      </svg>
+
       {/* Real-time Toast/Card Notification Modal - Center of Screen with Light Grey Tint & Subtle Blur */}
       {modal && (
         <div
@@ -288,66 +326,127 @@ export default function DMSLogin() {
         </div>
       )}
 
-      <div className="w-full max-w-6xl min-h-dvh md:h-[95vh] md:max-h-[900px] md:min-h-[500px] md:rounded-3xl md:shadow-2xl md:border-0 md:overflow-hidden flex flex-col md:flex-row bg-transparent md:bg-white">
-        {/* Mobile Minimal Top Bar */}
-        <div className="flex md:hidden items-center justify-between px-5 pt-5 pb-2">
-          <Link
-            href="/dms"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 hover:text-[#0f4ea5] bg-white/90 border border-slate-200/80 shadow-xs px-3.5 py-2 rounded-full transition-all group"
-          >
-            <FaArrowLeft className="text-[11px] group-hover:-translate-x-0.5 transition-transform" />
-            <span>Back to DMS</span>
-          </Link>
+      {/* Top Navigation Bar */}
+      <header className="relative z-20 w-full max-w-7xl mx-auto px-5 md:px-10 pt-5 md:pt-7 flex items-center justify-between">
+        {/* Mobile: Back to DMS Left, Secure DMS Right */}
+        <Link
+          href="/dms"
+          className="inline-flex md:hidden items-center gap-2 text-xs font-semibold text-slate-700 hover:text-[#0f4ea5] bg-white/95 border border-slate-200/80 shadow-xs px-3.5 py-2 rounded-full transition-all group"
+        >
+          <FaArrowLeft className="text-[11px] group-hover:-translate-x-0.5 transition-transform" />
+          <span>Back to DMS</span>
+        </Link>
 
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0f4ea5]">
-            <span className="w-7 h-7 rounded-lg bg-[#0f4ea5]/10 flex items-center justify-center text-[#0f4ea5]">
-              <FaShieldAlt className="text-xs" />
-            </span>
-            <span>Secure DMS</span>
-          </div>
-        </div>
+        {/* Desktop: Secure DMS Left */}
+        <Link href="/dms" className="hidden md:inline-flex items-center gap-2.5 text-xl font-bold text-[#0f172a]">
+          <span className="w-8 h-8 rounded-lg bg-[#0b63e5] text-white flex items-center justify-center shadow-xs">
+            <FaShieldAlt className="text-sm" />
+          </span>
+          <span>Secure DMS</span>
+        </Link>
 
-        {/* Desktop Left Panel */}
-        <div className="hidden md:flex relative md:w-[50%] lg:w-[45%] bg-[#0b1120] text-white p-16 flex-col justify-center">
-          <Link
-            href="/dms"
-            className="absolute top-16 left-16 flex items-center text-gray-400 hover:text-white transition-colors group w-fit"
-          >
-            <FaArrowLeft className="mr-2 group-hover:-translate-x-1 transition-transform" />
-            <span className="font-medium">Back to DMS</span>
-          </Link>
+        {/* Mobile: Secure DMS Right */}
+        <Link href="/dms" className="inline-flex md:hidden items-center gap-2 text-base font-bold text-[#0f172a]">
+          <span className="w-7 h-7 rounded-lg bg-[#0b63e5] text-white flex items-center justify-center shadow-xs">
+            <FaShieldAlt className="text-xs" />
+          </span>
+          <span>
+            Secure <span className="text-[#0b63e5]">DMS</span>
+          </span>
+        </Link>
 
-          <div>
-            <h1 className="text-5xl font-bold mb-6 tracking-tight">Welcome Back</h1>
-            <p className="text-gray-300 text-lg leading-relaxed">
-              Sign in to your Secure DMS account to access your confidential data rooms, manage deals, and review NDAs in one unified environment.
-            </p>
-          </div>
-        </div>
+        {/* Desktop: Back to DMS Right */}
+        <Link
+          href="/dms"
+          className="hidden md:inline-flex items-center gap-2 text-sm font-medium text-slate-700 hover:text-[#0b63e5] bg-white/95 border border-slate-200/80 shadow-xs px-4 py-2 rounded-full transition-all group"
+        >
+          <FaArrowLeft className="text-xs group-hover:-translate-x-0.5 transition-transform" />
+          <span>Back to DMS</span>
+        </Link>
+      </header>
 
-        {/* Form Panel */}
-        <div className="relative z-20 flex-1 md:w-[50%] lg:w-[55%] flex items-center justify-center px-4 py-6 md:p-12 lg:p-16 md:bg-white md:overflow-y-auto">
-          <div className="w-full max-w-[420px] md:max-w-md bg-white rounded-2xl md:rounded-none shadow-[0_18px_50px_-12px_rgba(15,78,165,0.16)] md:shadow-none border border-slate-200/80 md:border-0 p-6 sm:p-8 md:p-0 md:py-8">
-            <div className="mb-6 md:mb-10">
-              <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 md:text-gray-900 md:mb-3 tracking-tight">
-                Sign in
-              </h2>
-              <p className="mt-1.5 md:mt-0 text-sm md:text-lg text-slate-500 md:text-gray-500">
-                Don&apos;t have an account?{" "}
-                <Link href="/dms/register" className="text-[#0f4ea5] md:text-[#3b82f6] font-semibold hover:underline">
-                  Create one
-                </Link>
-              </p>
+      {/* Main Content Container */}
+      <div className="relative z-20 flex-1 w-full max-w-7xl mx-auto px-4 md:px-10 py-6 md:py-10 flex flex-col md:flex-row items-center justify-center md:justify-between gap-8 lg:gap-12">
+        {/* Desktop Left Info Column */}
+        <div className="hidden md:flex flex-col justify-center md:w-[50%] lg:w-[50%]">
+          <span className="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-semibold bg-[#e6f0ff] text-[#1a66cc] w-fit mb-6 border border-blue-200/60">
+            Enterprise Deal Network
+          </span>
+
+          <h1 className="text-4xl md:text-5xl lg:text-[54px] font-extrabold text-[#0f172a] leading-[1.12] tracking-tight mb-5">
+            Secure, Private &amp; Compliant{" "}
+            <span className="text-[#0b63e5]">Data Rooms</span>
+          </h1>
+
+          <p className="text-base md:text-lg lg:text-xl text-slate-600 leading-relaxed max-w-xl mb-9">
+            Manage sensitive deal documents, collaborate securely, and accelerate your transactions.
+          </p>
+
+          <div className="space-y-5">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-white/95 border border-blue-100 shadow-xs flex items-center justify-center text-[#0b63e5] shrink-0">
+                <FaLock className="text-base" />
+              </div>
+              <div>
+                <h3 className="text-base lg:text-lg font-bold text-[#0f172a]">Enterprise Security</h3>
+                <p className="text-sm text-slate-500 mt-0.5">End-to-end encryption &amp; access control.</p>
+              </div>
             </div>
 
-            <form className="space-y-4 md:space-y-6" onSubmit={handleSubmit}>
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-white/95 border border-blue-100 shadow-xs flex items-center justify-center text-[#0b63e5] shrink-0">
+                <FaUsers className="text-base" />
+              </div>
               <div>
-                <label htmlFor="login-email" className="block text-xs sm:text-sm font-semibold text-slate-700 md:text-gray-700 mb-1.5 md:mb-2">
+                <h3 className="text-base lg:text-lg font-bold text-[#0f172a]">Secure Collaboration</h3>
+                <p className="text-sm text-slate-500 mt-0.5">Work with your team and external partners.</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-white/95 border border-blue-100 shadow-xs flex items-center justify-center text-[#0b63e5] shrink-0">
+                <FaShieldAlt className="text-base" />
+              </div>
+              <div>
+                <h3 className="text-base lg:text-lg font-bold text-[#0f172a]">Compliance Ready</h3>
+                <p className="text-sm text-slate-500 mt-0.5">Built for regulatory and audit requirements.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right / Mobile Center Sign-In Card */}
+        <div className="w-full md:w-[48%] lg:w-[46%] flex justify-center md:justify-end">
+          <div className="relative w-full max-w-[440px] md:max-w-[500px] lg:max-w-[520px] bg-white rounded-3xl shadow-[0_20px_55px_-12px_rgba(15,78,165,0.18)] border border-slate-200/80 px-6 sm:px-8 md:px-10 pt-10 md:pt-12 pb-7 md:pb-9 mt-6 md:mt-0">
+            {/* Floating Top Shield Icon */}
+            <div className="absolute -top-7 md:-top-8 left-1/2 -translate-x-1/2 w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-white shadow-md border border-slate-100 flex items-center justify-center">
+              <div className="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-[#e8f1ff] text-[#0b63e5] flex items-center justify-center">
+                <FaShieldAlt className="text-lg md:text-xl" />
+              </div>
+            </div>
+
+            {/* Card Heading */}
+            <div className="text-center mb-6 md:mb-7">
+              <h2 className="hidden md:block text-3xl font-extrabold text-[#0f172a] tracking-tight">
+                Sign in to Secure DMS
+              </h2>
+              <p className="hidden md:block text-sm text-slate-500 mt-2">
+                Access your data rooms and deal documents.
+              </p>
+
+              <h2 className="md:hidden text-2xl font-extrabold text-[#0f172a] tracking-tight">
+                Sign In
+              </h2>
+            </div>
+
+            <form className="space-y-4 md:space-y-5" onSubmit={handleSubmit}>
+              <div>
+                <label htmlFor="login-email" className="block text-xs sm:text-sm md:text-[15px] font-semibold text-slate-700 mb-1.5">
                   Work Email
                 </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 inset-y-0 flex md:hidden items-center text-slate-400">
-                    <FaEnvelope className="text-sm" />
+                  <span className="pointer-events-none absolute left-3.5 inset-y-0 flex items-center text-slate-400">
+                    <FaEnvelope className="text-sm md:text-base" />
                   </span>
                   <input
                     id="login-email"
@@ -355,7 +454,7 @@ export default function DMSLogin() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full pl-10 md:pl-4 pr-4 py-3 text-sm sm:text-base text-slate-900 md:text-gray-900 rounded-xl md:rounded-lg border border-slate-200 md:border-gray-300 bg-slate-50/80 md:bg-gray-50 focus:bg-white focus:border-[#0f4ea5] md:focus:border-[#3b82f6] focus:ring-4 md:focus:ring-2 focus:ring-[#0f4ea5]/10 md:focus:ring-[#3b82f6] outline-none transition-all placeholder:text-slate-400"
+                    className="w-full pl-10 md:pl-11 pr-4 py-3 md:py-3.5 text-sm md:text-base text-slate-900 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-[#0b63e5] focus:ring-4 focus:ring-[#0b63e5]/10 outline-none transition-all placeholder:text-slate-400"
                     placeholder="example@company.com"
                     required
                     disabled={isSubmitting}
@@ -364,22 +463,12 @@ export default function DMSLogin() {
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1.5 md:mb-2">
-                  <label htmlFor="login-password" className="block text-xs sm:text-sm font-semibold text-slate-700 md:text-gray-700">
-                    Password
-                  </label>
-                  <button
-                    type="button"
-                    disabled={isResetting || isSubmitting || resetCooldown > 0}
-                    onClick={handleForgotPassword}
-                    className="md:hidden text-xs sm:text-sm font-medium text-[#0f4ea5] hover:text-[#0b3c80] hover:underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
-                  >
-                    {isResetting ? "Sending reset link..." : (resetCooldown > 0 ? `Resend in ${resetCooldown}s` : "Forgot password?")}
-                  </button>
-                </div>
+                <label htmlFor="login-password" className="block text-xs sm:text-sm md:text-[15px] font-semibold text-slate-700 mb-1.5">
+                  Password
+                </label>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 inset-y-0 flex md:hidden items-center text-slate-400">
-                    <FaLock className="text-sm" />
+                  <span className="pointer-events-none absolute left-3.5 inset-y-0 flex items-center text-slate-400">
+                    <FaLock className="text-sm md:text-base" />
                   </span>
                   <input
                     id="login-password"
@@ -387,7 +476,7 @@ export default function DMSLogin() {
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-10 md:pl-4 pr-11 md:pr-12 py-3 text-sm sm:text-base text-slate-900 md:text-gray-900 rounded-xl md:rounded-lg border border-slate-200 md:border-gray-300 bg-slate-50/80 md:bg-gray-50 focus:bg-white focus:border-[#0f4ea5] md:focus:border-[#3b82f6] focus:ring-4 md:focus:ring-2 focus:ring-[#0f4ea5]/10 md:focus:ring-[#3b82f6] outline-none transition-all placeholder:text-slate-400"
+                    className="w-full pl-10 md:pl-11 pr-11 py-3 md:py-3.5 text-sm md:text-base text-slate-900 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white focus:border-[#0b63e5] focus:ring-4 focus:ring-[#0b63e5]/10 outline-none transition-all placeholder:text-slate-400"
                     placeholder="••••••••"
                     required
                     disabled={isSubmitting}
@@ -395,20 +484,20 @@ export default function DMSLogin() {
                   <button
                     type="button"
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-0 inset-y-0 w-11 grid place-items-center text-slate-400 md:text-gray-500 hover:text-slate-700 md:hover:text-gray-700 transition-colors cursor-pointer"
+                    className="absolute right-0 inset-y-0 w-11 grid place-items-center text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
                     onClick={() => setShowPassword(!showPassword)}
                   >
                     {showPassword ? <FaEyeSlash size={18} /> : <FaEye size={18} />}
                   </button>
                 </div>
-                <div className="hidden md:flex justify-end mt-2">
+                <div className="flex justify-end mt-1.5">
                   <button
                     type="button"
                     disabled={isResetting || isSubmitting || resetCooldown > 0}
                     onClick={handleForgotPassword}
-                    className="text-sm font-medium text-[#3b82f6] hover:underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
+                    className="text-xs sm:text-sm font-medium text-[#0b63e5] hover:text-[#0953c2] hover:underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
                   >
-                    {isResetting ? "Sending reset link..." : (resetCooldown > 0 ? `Resend link in ${resetCooldown}s` : "Forgot password?")}
+                    {isResetting ? "Sending reset link..." : (resetCooldown > 0 ? `Resend in ${resetCooldown}s` : "Forgot password?")}
                   </button>
                 </div>
               </div>
@@ -416,18 +505,29 @@ export default function DMSLogin() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-gradient-to-r from-[#0f4ea5] to-[#1a66cc] hover:from-[#0c3f87] hover:to-[#1554ab] md:bg-none md:bg-[#3b82f6] md:hover:bg-blue-700 active:scale-[0.99] md:active:scale-100 text-white font-semibold md:font-bold py-3.5 md:py-4 px-4 rounded-xl md:rounded-lg transition-all md:transition-colors mt-2 md:mt-8 shadow-lg shadow-blue-900/20 md:shadow-md md:hover:shadow-lg text-base md:text-lg flex justify-center items-center h-[50px] md:h-[60px] cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+                className="w-full bg-gradient-to-r from-[#0b63e5] to-[#0077ff] hover:from-[#0953c2] hover:to-[#0066db] active:scale-[0.99] text-white font-semibold py-3.5 px-4 rounded-xl transition-all mt-2 shadow-md shadow-blue-600/20 text-base md:text-lg flex justify-center items-center h-[48px] md:h-[54px] cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
-                  <div className="w-5 h-5 md:w-6 md:h-6 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
                 ) : (
                   "Sign In"
                 )}
               </button>
             </form>
 
-            <p className="md:hidden mt-5 pt-4 border-t border-slate-100 text-center text-xs text-slate-400">
-              Protected by Secure DMS encryption &amp; session verification
+            {/* Divider */}
+            <div className="flex items-center gap-3 my-4 md:my-5">
+              <div className="flex-1 h-px bg-slate-200" />
+              <span className="text-xs md:text-sm font-medium text-slate-400">or</span>
+              <div className="flex-1 h-px bg-slate-200" />
+            </div>
+
+            {/* Create Account Link (Both Desktop & Mobile below divider) */}
+            <p className="text-center text-xs sm:text-sm md:text-[15px] text-slate-500">
+              Don&apos;t have an account?{" "}
+              <Link href="/dms/register" className="text-[#0b63e5] font-semibold hover:underline">
+                Create one
+              </Link>
             </p>
           </div>
         </div>

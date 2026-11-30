@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { FaArrowLeft, FaEye, FaEyeSlash } from "react-icons/fa";
+import { FaArrowLeft, FaEye, FaEyeSlash, FaShieldAlt, FaLock, FaUsers } from "react-icons/fa";
 import { Country, State, City } from 'country-state-city';
 
 export default function DMSRegister() {
@@ -238,43 +238,164 @@ export default function DMSRegister() {
     }
   };
   return (
-    <div className="min-h-dvh md:h-screen bg-gray-100 flex items-center justify-center md:p-8 font-sans md:overflow-hidden">
-      <div className="w-full max-w-6xl min-h-dvh md:h-[95vh] md:max-h-[900px] md:min-h-[500px] bg-white md:rounded-3xl md:shadow-2xl md:overflow-hidden flex flex-col md:flex-row">
-        {/* Left Panel */}
-        <div className="relative md:w-[50%] lg:w-[45%] bg-[#0b1120] text-white px-5 py-6 md:p-16 flex flex-col justify-center">
-          <Link href="/dms" className="mb-5 md:mb-0 md:absolute md:top-16 md:left-16 flex items-center text-gray-400 hover:text-white transition-colors group w-fit">
-            <FaArrowLeft className="mr-2 group-hover:-translate-x-1 transition-transform" />
-            <span className="font-medium">Back to DMS</span>
-          </Link>
+    <div className="min-h-dvh w-full bg-gradient-to-br from-[#f5f9ff] via-[#ecf3ff] to-[#dceaff] flex flex-col font-sans overflow-x-hidden relative">
+      {/* Decorative Soft Flowing Background Waves */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 900"
+        fill="none"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 w-full h-full"
+      >
+        <path
+          d="M-100,720 C260,560 520,860 920,700 C1180,595 1340,680 1540,610 L1540,920 L-100,920 Z"
+          fill="#cfe2ff"
+          fillOpacity="0.4"
+        />
+        <path
+          d="M-100,800 C320,680 620,890 1040,760 C1260,690 1390,740 1540,700 L1540,920 L-100,920 Z"
+          fill="#bdd7ff"
+          fillOpacity="0.35"
+        />
+        <circle cx="1180" cy="180" r="260" fill="#dbeafe" fillOpacity="0.45" />
+      </svg>
 
-          <div>
-            <h1 className="text-3xl md:text-5xl font-bold mb-3 md:mb-6 tracking-tight">Join Secure DMS</h1>
-          <p className="text-gray-300 text-base md:text-lg leading-relaxed">
-            Create an account to browse confidential acquisition opportunities, execute NDAs, and manage end-to-end deal workflows in a single secure environment.
+      {/* Subtle Bottom-Left Architectural Building Accent (Desktop) */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 320 220"
+        fill="none"
+        className="pointer-events-none hidden md:block absolute left-0 bottom-0 w-64 lg:w-72 opacity-25"
+      >
+        <polygon points="0,220 0,85 95,45 95,220" fill="#60a5fa" />
+        <polygon points="95,220 95,45 165,75 165,220" fill="#3b82f6" />
+        <polygon points="150,220 150,125 225,100 225,220" fill="#93c5fd" />
+        <line x1="20" y1="95" x2="20" y2="220" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.6" />
+        <line x1="45" y1="82" x2="45" y2="220" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.6" />
+        <line x1="70" y1="68" x2="70" y2="220" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.6" />
+        <line x1="120" y1="65" x2="120" y2="220" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.5" />
+        <line x1="145" y1="78" x2="145" y2="220" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.5" />
+      </svg>
+
+      {/* Top Navigation Bar */}
+      <header className="relative z-20 w-full max-w-7xl mx-auto px-5 md:px-10 pt-5 md:pt-7 flex items-center justify-between">
+        {/* Mobile: Back to DMS Left, Secure DMS Right */}
+        <Link
+          href="/dms"
+          className="inline-flex md:hidden items-center gap-2 text-xs font-semibold text-slate-700 hover:text-[#0f4ea5] bg-white/95 border border-slate-200/80 shadow-xs px-3.5 py-2 rounded-full transition-all group"
+        >
+          <FaArrowLeft className="text-[11px] group-hover:-translate-x-0.5 transition-transform" />
+          <span>Back to DMS</span>
+        </Link>
+
+        {/* Desktop: Secure DMS Left */}
+        <Link href="/dms" className="hidden md:inline-flex items-center gap-2.5 text-xl font-bold text-[#0f172a]">
+          <span className="w-8 h-8 rounded-lg bg-[#0b63e5] text-white flex items-center justify-center shadow-xs">
+            <FaShieldAlt className="text-sm" />
+          </span>
+          <span>Secure DMS</span>
+        </Link>
+
+        {/* Mobile: Secure DMS Right */}
+        <Link href="/dms" className="inline-flex md:hidden items-center gap-2 text-base font-bold text-[#0f172a]">
+          <span className="w-7 h-7 rounded-lg bg-[#0b63e5] text-white flex items-center justify-center shadow-xs">
+            <FaShieldAlt className="text-xs" />
+          </span>
+          <span>
+            Secure <span className="text-[#0b63e5]">DMS</span>
+          </span>
+        </Link>
+
+        {/* Desktop: Back to DMS Right */}
+        <Link
+          href="/dms"
+          className="hidden md:inline-flex items-center gap-2 text-sm font-medium text-slate-700 hover:text-[#0b63e5] bg-white/95 border border-slate-200/80 shadow-xs px-4 py-2 rounded-full transition-all group"
+        >
+          <FaArrowLeft className="text-xs group-hover:-translate-x-0.5 transition-transform" />
+          <span>Back to DMS</span>
+        </Link>
+      </header>
+
+      {/* Main Content Container */}
+      <div className="relative z-20 flex-1 w-full max-w-7xl mx-auto px-4 md:px-10 py-6 md:py-10 flex flex-col md:flex-row items-center justify-center md:justify-between gap-8 lg:gap-12">
+        {/* Desktop Left Info Column */}
+        <div className="hidden md:flex flex-col justify-center md:w-[46%] lg:w-[46%]">
+          <span className="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-semibold bg-[#e6f0ff] text-[#1a66cc] w-fit mb-6 border border-blue-200/60">
+            Enterprise Deal Network
+          </span>
+
+          <h1 className="text-4xl md:text-5xl lg:text-[54px] font-extrabold text-[#0f172a] leading-[1.12] tracking-tight mb-5">
+            Secure, Private &amp; Compliant{" "}
+            <span className="text-[#0b63e5]">Data Rooms</span>
+          </h1>
+
+          <p className="text-base md:text-lg lg:text-xl text-slate-600 leading-relaxed max-w-xl mb-9">
+            Manage sensitive deal documents, collaborate securely, and accelerate your transactions.
           </p>
-        </div>
-      </div>
 
-      {/* Right Panel - Form */}
-      <div className="md:w-[50%] lg:w-[55%] flex min-w-0 p-5 md:p-12 lg:p-16 bg-white md:overflow-y-auto">
-        <div className="w-full max-w-lg m-auto py-3 md:py-8">
-          {!isSubmitting && (
-            <div className="mb-10 text-center md:text-left">
-              <h2 className="text-3xl font-bold text-gray-900 mb-3 tracking-tight">
-                {currentStep === 2 ? "Company Profile" : (inviteToken ? "Accept Deal Invitation" : "Create an account")}
-              </h2>
-              {currentStep === 1 && (
-                inviteToken ? (
-                  <div className="bg-blue-50 border border-blue-200 text-blue-700 p-4 rounded-lg flex items-start gap-3 text-sm">
-                    <i className="fas fa-info-circle mt-0.5"></i>
-                    <p>You have been invited to securely access a confidential deal. Please create your buyer account to proceed.</p>
-                  </div>
-                ) : (
-                  <p className="text-gray-500 text-lg">Already have an account? <Link href="/dms/login" className="text-[#3b82f6] font-semibold hover:underline">Sign in</Link></p>
-                )
-              )}
+          <div className="space-y-5">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-white/95 border border-blue-100 shadow-xs flex items-center justify-center text-[#0b63e5] shrink-0">
+                <FaLock className="text-base" />
+              </div>
+              <div>
+                <h3 className="text-base lg:text-lg font-bold text-[#0f172a]">Enterprise Security</h3>
+                <p className="text-sm text-slate-500 mt-0.5">End-to-end encryption &amp; access control.</p>
+              </div>
             </div>
-          )}
+
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-white/95 border border-blue-100 shadow-xs flex items-center justify-center text-[#0b63e5] shrink-0">
+                <FaUsers className="text-base" />
+              </div>
+              <div>
+                <h3 className="text-base lg:text-lg font-bold text-[#0f172a]">Secure Collaboration</h3>
+                <p className="text-sm text-slate-500 mt-0.5">Work with your team and external partners.</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-white/95 border border-blue-100 shadow-xs flex items-center justify-center text-[#0b63e5] shrink-0">
+                <FaShieldAlt className="text-base" />
+              </div>
+              <div>
+                <h3 className="text-base lg:text-lg font-bold text-[#0f172a]">Compliance Ready</h3>
+                <p className="text-sm text-slate-500 mt-0.5">Built for regulatory and audit requirements.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right / Mobile Center Registration Card */}
+        <div className="w-full md:w-[52%] lg:w-[52%] flex justify-center md:justify-end">
+          <div className="relative w-full max-w-[540px] md:max-w-[580px] bg-white rounded-3xl shadow-[0_20px_55px_-12px_rgba(15,78,165,0.18)] border border-slate-200/80 px-5 sm:px-8 md:px-10 pt-10 md:pt-12 pb-7 md:pb-8 mt-6 md:mt-0">
+            {/* Floating Top Shield Icon */}
+            <div className="absolute -top-7 md:-top-8 left-1/2 -translate-x-1/2 w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-white shadow-md border border-slate-100 flex items-center justify-center">
+              <div className="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-[#e8f1ff] text-[#0b63e5] flex items-center justify-center">
+                <FaShieldAlt className="text-lg md:text-xl" />
+              </div>
+            </div>
+
+            <div className="w-full md:max-h-[calc(100dvh-210px)] md:overflow-y-auto md:pr-1">
+              {!isSubmitting && (
+                <div className="mb-6 md:mb-7 text-center">
+                  <h2 className="text-2xl md:text-3xl font-extrabold text-[#0f172a] tracking-tight">
+                    {currentStep === 2 ? "Company Profile" : (inviteToken ? "Accept Deal Invitation" : "Create an account")}
+                  </h2>
+                  {currentStep === 1 && (
+                    inviteToken ? (
+                      <div className="mt-3 bg-blue-50 border border-blue-200 text-blue-700 p-4 rounded-xl flex items-start gap-3 text-sm text-left">
+                        <i className="fas fa-info-circle mt-0.5"></i>
+                        <p>You have been invited to securely access a confidential deal. Please create your buyer account to proceed.</p>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-slate-500 mt-2">
+                        Access your data rooms and deal documents.
+                      </p>
+                    )
+                  )}
+                </div>
+              )}
 
           {isSubmitting ? (
             <div className="py-20 flex flex-col justify-center h-full min-h-[400px] animate-fade-in">
@@ -688,7 +809,7 @@ export default function DMSRegister() {
                 </label>
               </div>
 
-              <button type="submit" className="w-full bg-[#3b82f6] hover:bg-blue-700 text-white font-bold py-4 px-4 rounded-lg transition-colors mt-8 shadow-md hover:shadow-lg text-lg">
+              <button type="submit" className="w-full bg-gradient-to-r from-[#0b63e5] to-[#0077ff] hover:from-[#0953c2] hover:to-[#0066db] active:scale-[0.99] text-white font-semibold py-3.5 px-4 rounded-xl transition-all mt-6 shadow-md shadow-blue-600/20 text-base md:text-lg cursor-pointer">
                 {participantType === "Buyer" ? "Next" : "Create Account"}
               </button>
               </div>
@@ -1037,18 +1158,38 @@ export default function DMSRegister() {
                   ></textarea>
                 </div>
                 <div className="flex gap-4 mt-8">
-                  <button type="button" onClick={() => setCurrentStep(1)} className="w-1/3 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-4 px-4 rounded-lg transition-colors shadow-sm hover:shadow text-lg">
+                  <button type="button" onClick={() => setCurrentStep(1)} className="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-3.5 px-4 rounded-xl transition-colors shadow-xs text-base md:text-lg cursor-pointer">
                     Back
                   </button>
-                  <button type="submit" className="w-2/3 bg-[#3b82f6] hover:bg-blue-700 text-white font-bold py-4 px-4 rounded-lg transition-colors shadow-md hover:shadow-lg text-lg">
+                  <button type="submit" className="w-2/3 bg-gradient-to-r from-[#0b63e5] to-[#0077ff] hover:from-[#0953c2] hover:to-[#0066db] active:scale-[0.99] text-white font-semibold py-3.5 px-4 rounded-xl transition-all shadow-md shadow-blue-600/20 text-base md:text-lg cursor-pointer">
                     Create Account
                   </button>
                 </div>
               </div>
             </form>
           )}
+
+              {!isSubmitting && currentStep === 1 && !inviteToken && (
+                <>
+                  {/* Divider */}
+                  <div className="flex items-center gap-3 my-4 md:my-5">
+                    <div className="flex-1 h-px bg-slate-200" />
+                    <span className="text-xs md:text-sm font-medium text-slate-400">or</span>
+                    <div className="flex-1 h-px bg-slate-200" />
+                  </div>
+
+                  {/* Sign In Link */}
+                  <p className="text-center text-xs sm:text-sm md:text-[15px] text-slate-500">
+                    Already have an account?{" "}
+                    <Link href="/dms/login" className="text-[#0b63e5] font-semibold hover:underline">
+                      Sign in
+                    </Link>
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
       </div>
     </div>
   );

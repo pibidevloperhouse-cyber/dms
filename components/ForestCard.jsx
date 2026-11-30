@@ -17,7 +17,7 @@ export default function ForestCard() {
       titleLine2: "PLACE",
       singleLineTitle: true,
       fullTitle: "Market Place",
-      subtitle: "Curated M&A Opportunities & Verified Buyer-Seller Discovery",
+      subtitle: "Curated M&A Opportunities & Verified Company-Investor Discovery",
       urlPath: "dms/marketplace",
       buttonText: "Explore Marketplace",
       renderScreen: () =>
@@ -25,7 +25,7 @@ export default function ForestCard() {
           <div className="w-full h-full bg-[#f8fafc] p-2 sm:p-2.5 flex flex-col justify-between select-none font-sans overflow-hidden">
             {/* Top App Bar */}
             <div className="flex items-center justify-between border-b border-slate-200/80 pb-1 shrink-0">
-              <span className="text-[8.5px] font-bold text-slate-800">Find Buyers</span>
+              <span className="text-[8.5px] font-bold text-slate-800">Find Investors</span>
               <div className="flex items-center gap-1.5">
                 <span className="text-[8px] text-slate-400">🔔</span>
                 <span className="w-4 h-4 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-[6.5px] font-bold text-slate-700">VR</span>
@@ -40,7 +40,7 @@ export default function ForestCard() {
             <div className="flex items-center justify-between gap-2 pt-1 shrink-0">
               <div>
                 <h3 className="text-[11px] sm:text-[12px] font-extrabold text-slate-900 leading-tight">
-                  Find <span className="text-[#0d9488]">Buyers</span>
+                  Find <span className="text-[#0d9488]">Investors</span>
                 </h3>
                 <p className="text-[6.5px] text-slate-500 leading-tight">
                   Discover premium, vetted acquisition targets. Filter by your exact mandate and request access to anonymous teasers.
@@ -48,7 +48,7 @@ export default function ForestCard() {
               </div>
               <span className="px-2 py-0.5 rounded-full text-[6.5px] font-semibold bg-white text-slate-700 border border-slate-200 shadow-2xs flex items-center gap-1 shrink-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                6 active matching buyers
+                6 active matching investors
               </span>
             </div>
 
@@ -615,7 +615,7 @@ export default function ForestCard() {
                     <div className="flex items-center gap-1">
                       {st.invite && (
                         <span className="px-1 py-0.2 rounded bg-emerald-50 text-[#0d9488] border border-emerald-200/70 font-semibold text-[5px]">
-                          🔑 Invite Buyer
+                          🔑 Invite Investor
                         </span>
                       )}
                       {st.statusRight && (
@@ -768,8 +768,8 @@ export default function ForestCard() {
               {isSeller && (
                 <div className="flex items-center gap-1 bg-white border border-slate-200/80 rounded-md p-0.5 text-[5px] font-semibold">
                   <span className="px-1.5 py-0.2 rounded bg-slate-900 text-white font-bold">All Sides</span>
-                  <span className="px-1 text-sky-600">• Buyer Side</span>
-                  <span className="px-1 text-indigo-600">• Seller Side</span>
+                  <span className="px-1 text-sky-600">• Investor Side</span>
+                  <span className="px-1 text-indigo-600">• Company Side</span>
                 </div>
               )}
             </div>
@@ -1275,7 +1275,7 @@ export default function ForestCard() {
     {
       idx: 0,
       title: "Market Place",
-      desc: "Discover verified buyer-seller opportunities",
+      desc: "Discover verified company & investor opportunities",
       CardIcon: Store,
       iconColor: "text-teal-600",
       activeBorder: "border-teal-400 bg-teal-50/40 ring-2 ring-teal-400/20",
@@ -1411,24 +1411,24 @@ export default function ForestCard() {
                 <button
                   type="button"
                   onClick={() => setRoleMode("seller")}
-                  className={`px-5 sm:px-6 py-2 rounded-xl text-sm font-extrabold tracking-wide transition-all cursor-pointer ${
+                  className={`px-3 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold tracking-wide whitespace-nowrap transition-all cursor-pointer ${
                     roleMode === "seller"
                       ? "bg-gradient-to-r from-[#1f6fb2] to-[#2ec4b6] text-white shadow-md shadow-[#1f6fb2]/30 scale-[1.03]"
                       : "text-slate-700 hover:text-slate-950 hover:bg-slate-100"
                   }`}
                 >
-                  Seller
+                  Companies &amp; Startups
                 </button>
                 <button
                   type="button"
                   onClick={() => setRoleMode("buyer")}
-                  className={`px-5 sm:px-6 py-2 rounded-xl text-sm font-extrabold tracking-wide transition-all cursor-pointer ${
+                  className={`px-3 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold tracking-wide whitespace-nowrap transition-all cursor-pointer ${
                     roleMode === "buyer"
                       ? "bg-gradient-to-r from-[#1f6fb2] to-[#2ec4b6] text-white shadow-md shadow-[#1f6fb2]/30 scale-[1.03]"
                       : "text-slate-700 hover:text-slate-950 hover:bg-slate-100"
                   }`}
                 >
-                  Buyer
+                  Investors
                 </button>
               </div>
 
