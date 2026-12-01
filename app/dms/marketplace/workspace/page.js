@@ -1135,9 +1135,9 @@ export default function WorkspacePage() {
 
         {/* Logged-in Workspace View */}
         {userRole && activeTab === 'workspace' && (
-          <div className="pt-5 md:pt-8 px-4 md:px-8 lg:px-12 max-w-[1500px] w-full mx-auto pb-20">
+          <div className="h-[calc(100dvh-56px)] md:h-[calc(100vh-72px)] flex flex-col overflow-hidden pt-5 md:pt-8 px-4 md:px-8 lg:px-12 max-w-[1500px] w-full mx-auto">
             {/* Header Row */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 md:mb-8">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 md:mb-8 shrink-0">
               <div>
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-gray-900">
@@ -1158,7 +1158,7 @@ export default function WorkspacePage() {
             </div>
 
             {/* Project Filter Tabs */}
-            <div className="grid grid-cols-4 md:flex items-center overflow-x-auto gap-0 sm:gap-2 mb-6 md:mb-8 border-b border-gray-200 pb-px">
+            <div className="grid grid-cols-4 md:flex items-center overflow-x-auto gap-0 sm:gap-2 mb-6 md:mb-8 border-b border-gray-200 pb-px shrink-0">
               {['All', 'Approved', 'Pending', 'Rejected'].map((tab) => (
                 <button
                   key={tab}
@@ -1173,8 +1173,10 @@ export default function WorkspacePage() {
               ))}
             </div>
 
-            {/* Content Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            {/* Scrollable Cards Area Only */}
+            <div className="flex-1 min-h-0 overflow-y-auto pb-10 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+              {/* Content Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
 
               {isLoadingWorkspaces ? (
                 // Realistic skeleton cards matching the card layout and design
@@ -1471,6 +1473,7 @@ export default function WorkspacePage() {
                   </p>
                 </div>
               )}
+              </div>
             </div>
           </div>
         )}
