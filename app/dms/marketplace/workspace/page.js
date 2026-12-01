@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FaArrowLeft, FaSearch, FaCheck, FaShieldAlt, FaLink, FaArrowRight, FaLock, FaBriefcase, FaPowerOff, FaEllipsisV, FaMapMarkerAlt, FaRegBookmark, FaFilter, FaChevronDown, FaRedoAlt, FaThLarge, FaUser, FaUserCircle, FaSignOutAlt, FaRegBell, FaBell, FaHandshake, FaEnvelope, FaBuilding, FaPhone, FaGlobe, FaEdit, FaCheckCircle, FaTimes, FaChartLine, FaFolderOpen, FaRegClock, FaPlus, FaDatabase, FaCog } from "react-icons/fa";
 import NDAModal from "../../../../components/NDAModal";
+import { Eye, Pencil, Trash2 } from "lucide-react";
 
 const industrySubcategories = {
   "Technology / SaaS": ["Software Development", "Cloud Computing", "AI & Machine Learning", "Cybersecurity", "FinTech", "HealthTech", "EdTech"],
@@ -381,6 +382,28 @@ export default function WorkspacePage() {
 
   const [openDropdownId, setOpenDropdownId] = useState(null);
   const [projectFilter, setProjectFilter] = useState('All');
+  const [viewDetailsProject, setViewDetailsProject] = useState(null);
+  const [viewDetailsTeaser, setViewDetailsTeaser] = useState(null);
+  const [isLoadingDetails, setIsLoadingDetails] = useState(false);
+
+  const handleViewProjectDetails = async (workspace) => {
+    const pid = workspace.projectId || workspace.id;
+    setViewDetailsProject(workspace);
+    setViewDetailsTeaser(null);
+    if (!pid) return;
+    setIsLoadingDetails(true);
+    try {
+      const res = await fetch(`/api/dms/teasers?projectId=${pid}`);
+      if (res.ok) {
+        const data = await res.json();
+        setViewDetailsTeaser(data.teaser || null);
+      }
+    } catch (err) {
+      console.error("Failed to fetch project details", err);
+    } finally {
+      setIsLoadingDetails(false);
+    }
+  };
 
   const filteredWorkspaces = workspaces.filter(ws => {
     if (projectFilter === 'All') return true;
@@ -1112,19 +1135,22 @@ export default function WorkspacePage() {
 
         {/* Logged-in Workspace View */}
         {userRole && activeTab === 'workspace' && (
-          <div className="pt-8 px-4 md:px-8 lg:px-12 max-w-[1500px] w-full mx-auto pb-20">
+          <div className="pt-5 md:pt-8 px-4 md:px-8 lg:px-12 max-w-[1500px] w-full mx-auto pb-20">
             {/* Header Row */}
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
-              <div className="flex items-center gap-3">
-                <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">
-                  {userRole.toLowerCase() === 'buyer' ? 'Buyer Workspace' : profileData.companyName || 'My Workspace'}
-                </h1>
-                <span className="px-3 py-1 bg-[#e6fbf2] text-[#00c875] text-xs font-bold rounded-full tracking-wide capitalize">{userRole}</span>
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 md:mb-8">
+              <div>
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-gray-900">
+                    {userRole.toLowerCase() === 'buyer' ? 'Buyer Workspace' : profileData.companyName || 'My Workspace'}
+                  </h1>
+                  <span className="px-3 py-1 bg-[#e6fbf2] text-[#008f70] text-xs font-bold rounded-full tracking-wide capitalize">{userRole}</span>
+                </div>
+                <p className="md:hidden text-xs text-gray-500 mt-1">Manage your workspace projects</p>
               </div>
               {userRole !== 'buyer' && !userRole.includes('guest') && vdrRole === 'super_admin' && (
                 <button
                   onClick={() => setIsCreateProjectOpen(true)}
-                  className="flex items-center gap-2 bg-[#008f70] hover:bg-[#007058] text-white px-5 py-2.5 rounded-lg text-sm font-bold transition-colors shadow-sm"
+                  className="w-full md:w-auto flex items-center justify-center gap-2 bg-[#008f70] hover:bg-[#007058] text-white px-5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm font-bold transition-colors shadow-sm cursor-pointer"
                 >
                   <FaPlus className="text-xs" /> Create Project
                 </button>
@@ -1132,12 +1158,12 @@ export default function WorkspacePage() {
             </div>
 
             {/* Project Filter Tabs */}
-            <div className="flex items-center overflow-x-auto gap-0 sm:gap-2 mb-8 border-b border-gray-200 pb-px">
+            <div className="grid grid-cols-4 md:flex items-center overflow-x-auto gap-0 sm:gap-2 mb-6 md:mb-8 border-b border-gray-200 pb-px">
               {['All', 'Approved', 'Pending', 'Rejected'].map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setProjectFilter(tab)}
-                  className={`shrink-0 px-2 sm:px-4 py-2.5 text-sm font-bold border-b-2 transition-colors ${projectFilter === tab
+                  className={`shrink-0 px-2 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition-colors text-center cursor-pointer ${projectFilter === tab
                     ? 'border-[#008f70] text-[#008f70]'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                     }`}
@@ -1148,7 +1174,7 @@ export default function WorkspacePage() {
             </div>
 
             {/* Content Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
 
               {isLoadingWorkspaces ? (
                 // Realistic skeleton cards matching the card layout and design
@@ -1231,7 +1257,7 @@ export default function WorkspacePage() {
                         router.push(`/dms/deal?projectId=${pid}&projectName=${encodeURIComponent(workspace.name)}`);
                       }}
                       key={index}
-                      className={`block h-56 bg-white rounded-2xl border p-5 relative flex flex-col justify-between transition-all duration-300 group cursor-pointer ${
+                      className={`h-auto sm:h-56 bg-white rounded-2xl border p-4 sm:p-5 relative flex flex-col justify-between transition-all duration-300 group cursor-pointer ${
                         hasPendingProposal
                           ? 'border-[#00c875] ring-2 ring-[#008f70]/20 shadow-[0_4px_20px_-4px_rgba(0,143,112,0.18)] hover:-translate-y-1'
                           : isActive
@@ -1241,24 +1267,30 @@ export default function WorkspacePage() {
                           : 'border-gray-200 cursor-not-allowed bg-gray-50/40 shadow-[0_2px_12px_-4px_rgba(0,0,0,0.04)]'
                       }`}
                     >
-                      {/* Top Row: Left Top (Shield Icon & Workspace Name below it) | Right Top (Proposal Notification & Menu) */}
+                      {/* Top Row: Mobile horizontal icon + title + created date | Desktop vertical */}
                       <div className="flex items-start justify-between gap-3">
-                        {/* Left Top: Shield Icon from First Image and down Workspace Name */}
-                        <div className="flex flex-col items-start min-w-0 flex-1">
-                          <div className="w-14 h-14 rounded-2xl bg-teal-50 border border-teal-100/60 flex items-center justify-center text-teal-600 shadow-sm group-hover:bg-teal-100/50 group-hover:scale-105 transition-all duration-300 relative">
-                            <FaShieldAlt className="text-[26px] text-teal-600 drop-shadow-sm" />
+                        <div className="flex flex-row sm:flex-col items-center sm:items-start gap-3 sm:gap-0 min-w-0 flex-1">
+                          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-teal-50 border border-teal-100/60 flex items-center justify-center text-teal-600 shadow-sm group-hover:bg-teal-100/50 group-hover:scale-105 transition-all duration-300 relative shrink-0">
+                            <FaShieldAlt className="text-[22px] sm:text-[26px] text-teal-600 drop-shadow-sm" />
                             {userRole === 'buyer' && !isNdaSigned && (
                               <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-amber-500 text-white flex items-center justify-center text-[8px] shadow-xs" title="NDA signature required">
                                 <FaLock />
                               </div>
                             )}
                           </div>
-                          <h3 
-                            className="font-bold text-slate-800 text-[16px] tracking-tight leading-snug line-clamp-2 mt-2.5 group-hover:text-teal-700 transition-colors"
-                            title={workspace.name}
-                          >
-                            {workspace.name}
-                          </h3>
+                          <div className="min-w-0 flex-1">
+                            <h3 
+                              className="font-bold text-slate-800 text-[15px] sm:text-[16px] tracking-tight leading-snug line-clamp-2 sm:mt-2.5 group-hover:text-teal-700 transition-colors"
+                              title={workspace.name}
+                            >
+                              {workspace.name}
+                            </h3>
+                            {workspace.createdAt && (
+                              <p className="sm:hidden text-xs text-slate-400 font-medium mt-0.5">
+                                Created {new Date(workspace.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                              </p>
+                            )}
+                          </div>
                         </div>
 
                         {/* Right Top: Proposal Notification & Options */}
@@ -1298,26 +1330,62 @@ export default function WorkspacePage() {
                           {userRole !== 'buyer' && !userRole.includes('guest') && vdrRole === 'super_admin' && (
                             <div className="relative">
                               <button
+                                type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setOpenDropdownId(openDropdownId === workspace.id ? null : workspace.id);
                                 }}
-                                className="text-gray-400 hover:text-gray-600 p-1 rounded-full hover:bg-gray-100 transition-colors"
+                                className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+                                  openDropdownId === workspace.id
+                                    ? 'border-[#00c875] bg-[#e6fbf2]/70 text-[#008f70]'
+                                    : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-100'
+                                }`}
                                 title="Options"
                               >
                                 <FaEllipsisV className="text-[12px]" />
                               </button>
 
                               {openDropdownId === workspace.id && (
-                                <div className="absolute right-0 mt-1 w-24 bg-white rounded-md shadow-lg border border-gray-100 z-20 overflow-hidden py-0.5">
+                                <div
+                                  className="absolute right-0 mt-1.5 w-48 bg-white rounded-2xl shadow-[0_12px_32px_rgba(15,23,42,0.14)] border border-gray-100 z-30 py-2 px-1.5 space-y-0.5"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
                                   <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenDropdownId(null);
+                                      handleViewProjectDetails(workspace);
+                                    }}
+                                    className="w-full text-left px-3 py-2 rounded-xl text-[13px] text-slate-700 hover:bg-slate-50 transition-colors font-medium flex items-center gap-2.5 cursor-pointer"
+                                  >
+                                    <Eye size={15} className="text-slate-500 shrink-0" />
+                                    <span>View Details</span>
+                                  </button>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenDropdownId(null);
+                                      router.push(`/dms/marketplace/teaser?projectId=${pid}`);
+                                    }}
+                                    className="w-full text-left px-3 py-2 rounded-xl text-[13px] text-slate-700 hover:bg-slate-50 transition-colors font-medium flex items-center gap-2.5 cursor-pointer"
+                                  >
+                                    <Pencil size={15} className="text-slate-500 shrink-0" />
+                                    <span>Edit Project</span>
+                                  </button>
+
+                                  <div className="my-1 border-t border-gray-100" />
+
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenDropdownId(null);
                                       handleDeleteProject(workspace.id, workspace.name);
                                     }}
-                                    className="w-full text-left px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 transition-colors font-medium flex items-center gap-1.5"
+                                    className="w-full text-left px-3 py-2 rounded-xl text-[13px] text-red-600 bg-red-50/80 hover:bg-red-100/80 transition-colors font-semibold flex items-center gap-2.5 cursor-pointer"
                                   >
-                                    <FaTimes className="text-[10px]" /> Delete
+                                    <Trash2 size={15} className="text-red-500 shrink-0" />
+                                    <span>Delete Project</span>
                                   </button>
                                 </div>
                               )}
@@ -1326,8 +1394,32 @@ export default function WorkspacePage() {
                         </div>
                       </div>
 
-                      {/* Bottom Row: Left Bottom (Current Deal Number & Created At) | Right Bottom (Deal : status of project) */}
-                      <div className="pt-3 border-t border-slate-100 mt-auto flex flex-col gap-1.5">
+                      {/* Mobile Bottom Row: Current Deals | Active Pill */}
+                      <div className="sm:hidden pt-3 mt-3 border-t border-slate-100 grid grid-cols-2 items-center">
+                        <div className="border-r border-slate-100 pr-3">
+                          <p className="text-xs text-slate-500 font-medium">Current Deals</p>
+                          <p className="text-lg font-extrabold text-slate-900 mt-0.5">
+                            {workspace.approvedDealsCount ?? 0}
+                          </p>
+                        </div>
+                        <div className="pl-3 flex justify-end">
+                          <span className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-full border ${
+                            isActive
+                              ? 'bg-[#e6fbf2] text-[#008f70] border-[#00c875]/30'
+                              : isRejected
+                              ? 'bg-red-50 text-red-600 border-red-200/50'
+                              : 'bg-orange-50 text-orange-600 border-orange-200/50'
+                          }`}>
+                            <span className={`w-1.5 h-1.5 rounded-full ${
+                              isActive ? 'bg-[#008f70]' : isRejected ? 'bg-red-500' : 'bg-orange-500'
+                            }`}></span>
+                            {workspace.status ? (workspace.status.charAt(0).toUpperCase() + workspace.status.slice(1).toLowerCase()) : 'Active'}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Desktop Bottom Row */}
+                      <div className="hidden sm:flex pt-3 border-t border-slate-100 mt-auto flex-col gap-1.5">
                         <div className="flex items-center justify-between">
                           {/* Left: Current Deals count */}
                           <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
@@ -2324,6 +2416,148 @@ export default function WorkspacePage() {
           }
         }}
       />
+      {/* View Details Modal (Shows All Project & Teaser Data) */}
+      {viewDetailsProject && (
+        <div
+          className="fixed inset-0 z-[100] flex items-end md:items-center justify-center p-0 md:p-4 bg-[#0b1120]/60 backdrop-blur-sm animate-in fade-in duration-200"
+          onClick={() => setViewDetailsProject(null)}
+        >
+          <div
+            className="bg-[#f8fafc] md:bg-white rounded-t-3xl md:rounded-2xl shadow-2xl w-full md:max-w-3xl overflow-hidden flex flex-col max-h-[92dvh] md:max-h-[88vh] border border-gray-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Mobile Drag Handle */}
+            <div className="md:hidden pt-3 pb-1 bg-white flex justify-center shrink-0">
+              <div className="w-10 h-1 rounded-full bg-slate-300" />
+            </div>
+
+            {/* Header */}
+            <div className="px-5 pt-3 pb-4 md:p-6 bg-white border-b border-gray-100 flex items-start justify-between gap-3 shrink-0">
+              <div className="flex items-start gap-3.5 min-w-0">
+                <div className="w-12 h-12 rounded-2xl bg-[#e6fbf2] text-[#008f70] flex items-center justify-center shrink-0">
+                  <FaShieldAlt className="text-xl" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap mb-1">
+                    <span className="px-2.5 py-0.5 bg-[#e6fbf2] text-[#008f70] text-[10px] font-bold uppercase tracking-wider rounded-md">
+                      Project Details
+                    </span>
+                    <span className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-md ${
+                      viewDetailsProject.status?.toLowerCase() === 'active'
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : viewDetailsProject.status?.toLowerCase() === 'rejected'
+                          ? 'bg-red-50 text-red-600'
+                          : 'bg-orange-50 text-orange-600'
+                    }`}>
+                      {viewDetailsProject.status || 'Active'}
+                    </span>
+                  </div>
+                  <h2 className="text-xl md:text-2xl font-extrabold text-gray-900 break-words">
+                    {viewDetailsProject.name || 'Project'}
+                  </h2>
+                  {viewDetailsProject.createdAt && (
+                    <p className="text-xs text-gray-500 mt-0.5">
+                      Created on {new Date(viewDetailsProject.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewDetailsProject(null)}
+                className="text-gray-400 hover:text-gray-700 p-1.5 rounded-full hover:bg-gray-100 cursor-pointer shrink-0"
+              >
+                <FaTimes className="text-lg" />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="p-4 md:p-6 overflow-y-auto space-y-4 flex-1 bg-[#f8fafc]">
+              {/* Overview */}
+              <div className="bg-white rounded-2xl border border-gray-200/80 p-4 sm:p-5">
+                <h3 className="text-sm font-bold text-gray-900 mb-2">Project Description</h3>
+                <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                  {viewDetailsProject.description || viewDetailsTeaser?.businessSummary || 'No description provided.'}
+                </p>
+              </div>
+
+              {/* Key Stats */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="bg-white rounded-xl border border-gray-200/80 p-3.5">
+                  <p className="text-[11px] font-medium text-gray-500">Current Deals</p>
+                  <p className="text-base font-extrabold text-gray-900 mt-0.5">{viewDetailsProject.approvedDealsCount ?? 0}</p>
+                </div>
+                <div className="bg-white rounded-xl border border-gray-200/80 p-3.5">
+                  <p className="text-[11px] font-medium text-gray-500">Pending Proposals</p>
+                  <p className="text-base font-extrabold text-gray-900 mt-0.5">{viewDetailsProject.pendingProposalsCount ?? 0}</p>
+                </div>
+                <div className="bg-white rounded-xl border border-gray-200/80 p-3.5">
+                  <p className="text-[11px] font-medium text-gray-500">Project Type</p>
+                  <p className="text-sm font-bold text-gray-900 mt-0.5 truncate">{viewDetailsProject.projectType || 'M&A'}</p>
+                </div>
+                <div className="bg-white rounded-xl border border-gray-200/80 p-3.5">
+                  <p className="text-[11px] font-medium text-gray-500">Asking Price / Value</p>
+                  <p className="text-sm font-bold text-[#008f70] mt-0.5 truncate">
+                    {viewDetailsTeaser?.askingPrice || viewDetailsTeaser?.valuationExpectation || 'N/A'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Detailed Teaser / Company Information */}
+              <div className="bg-white rounded-2xl border border-gray-200/80 p-4 sm:p-5">
+                <h3 className="text-sm font-bold text-gray-900 mb-3">Company &amp; Financial Information</h3>
+                {isLoadingDetails ? (
+                  <p className="text-xs text-gray-400 py-4 text-center">Loading full project data...</p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    {[
+                      { label: 'Business Model', value: viewDetailsTeaser?.businessModel },
+                      { label: 'Industry', value: viewDetailsTeaser?.industry },
+                      { label: 'Sub-Industry', value: viewDetailsTeaser?.subIndustry },
+                      { label: 'Legal Structure', value: viewDetailsTeaser?.legalStructure },
+                      { label: 'Year Founded', value: viewDetailsTeaser?.yearFounded },
+                      { label: 'Employees / Team', value: viewDetailsTeaser?.employees },
+                      { label: 'Headquarters', value: viewDetailsTeaser?.headquarters },
+                      {
+                        label: 'Operating Locations',
+                        value: Array.isArray(viewDetailsTeaser?.operationsLocation)
+                          ? viewDetailsTeaser.operationsLocation.join(', ')
+                          : viewDetailsTeaser?.operationsLocation,
+                      },
+                      { label: 'Revenue Band', value: viewDetailsTeaser?.revenueBand || viewDetailsTeaser?.revenue },
+                      { label: 'EBITDA Band', value: viewDetailsTeaser?.ebitdaBand },
+                      { label: 'Reason for Sale', value: viewDetailsTeaser?.reasonForSale },
+                      { label: 'Key Highlights', value: viewDetailsTeaser?.keyHighlights },
+                    ].map((row) => (
+                      <div key={row.label} className="bg-[#f8fafc] rounded-xl p-3 border border-gray-100">
+                        <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-0.5">{row.label}</p>
+                        <p className="text-xs sm:text-sm font-bold text-gray-900 break-words">{row.value || 'N/A'}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Footer Actions */}
+            <div className="p-4 md:px-6 bg-white border-t border-gray-100 flex shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  const pid = viewDetailsProject.projectId || viewDetailsProject.id;
+                  const pname = viewDetailsProject.name;
+                  setViewDetailsProject(null);
+                  sessionStorage.removeItem(`deal_activeTab_${pid}`);
+                  router.push(`/dms/deal?projectId=${pid}&projectName=${encodeURIComponent(pname)}`);
+                }}
+                className="w-full py-3 px-5 rounded-xl bg-[#008f70] hover:bg-[#007058] text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer"
+              >
+                Open Deal Room
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

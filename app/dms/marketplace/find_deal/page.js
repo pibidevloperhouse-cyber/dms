@@ -24,6 +24,7 @@ export default function MarketplacePage() {
   const [buyerProfiles, setBuyerProfiles] = useState([]);
   const [sentInterests, setSentInterests] = useState([]);
   const [savedBuyers, setSavedBuyers] = useState([]);
+  const [savePopupBuyer, setSavePopupBuyer] = useState(null);
   const [workspaces, setWorkspaces] = useState([]);
   const [vdrRole, setVdrRole] = useState('external_user');
   const [verificationStatus, setVerificationStatus] = useState('unverified');
@@ -745,18 +746,18 @@ export default function MarketplacePage() {
               </div>
             </div>
 
-            {/* Mobile Sort By Bottom Sheet */}
+            {/* Sort By Bottom Sheet (Mobile) / Modal (Desktop) */}
             {showMobileSort && (
               <div
-                className="fixed inset-0 z-50 md:hidden bg-slate-900/40 backdrop-blur-[1px] flex items-end"
+                className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-end md:items-center justify-center p-0 md:p-4"
                 onClick={() => setShowMobileSort(false)}
               >
                 <div
-                  className="w-full bg-white rounded-t-3xl pt-3 pb-6 px-5 shadow-2xl max-h-[85dvh] overflow-y-auto"
+                  className="w-full md:max-w-[440px] bg-white rounded-t-3xl md:rounded-3xl pt-3 md:pt-6 pb-6 px-5 md:px-6 shadow-2xl max-h-[85dvh] overflow-y-auto"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {/* Drag Handle */}
-                  <div className="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-4" />
+                  <div className="md:hidden w-10 h-1 rounded-full bg-slate-300 mx-auto mb-4" />
 
                   {/* Header */}
                   <div className="flex items-start justify-between gap-3">
@@ -844,6 +845,94 @@ export default function MarketplacePage() {
                       className="flex-1 py-3.5 rounded-2xl bg-[#008f70] hover:bg-[#007058] text-white text-sm font-bold shadow-sm transition-colors cursor-pointer"
                     >
                       Apply Sorting
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Save Company Success Popup (Mobile Bottom Sheet + Desktop Centered Modal) */}
+            {savePopupBuyer && (
+              <div
+                className="fixed inset-0 z-[9999] bg-slate-900/25 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-4 animate-in fade-in"
+                onClick={() => setSavePopupBuyer(null)}
+              >
+                <style>{`
+                  @keyframes saveModalScale {
+                    0% { opacity: 0; transform: scale(0.8); }
+                    100% { opacity: 1; transform: scale(1); }
+                  }
+                  @keyframes saveSheetUp {
+                    0% { opacity: 0; transform: translateY(100%); }
+                    100% { opacity: 1; transform: translateY(0); }
+                  }
+                  @keyframes saveIconPop {
+                    0% { opacity: 0; transform: scale(0.5); }
+                    60% { opacity: 1; transform: scale(1.08); }
+                    100% { transform: scale(1); }
+                  }
+                  @keyframes saveTickDraw {
+                    0% { stroke-dashoffset: 1; opacity: 0; }
+                    15% { opacity: 1; }
+                    100% { stroke-dashoffset: 0; opacity: 1; }
+                  }
+                  @keyframes saveTickBounce {
+                    0%, 100% { transform: scale(1); }
+                    50% { transform: scale(1.12); }
+                  }
+                  @keyframes savePulseRing {
+                    0% { transform: scale(0.85); opacity: 0.7; }
+                    100% { transform: scale(1.4); opacity: 0; }
+                  }
+                `}</style>
+                <div
+                  className="bg-white shadow-2xl flex flex-col items-center text-center w-full md:w-[430px] max-w-none md:max-w-[430px] rounded-t-3xl md:rounded-3xl pt-3 pb-7 px-6 md:pt-8 md:pb-8 md:px-8 animate-[saveSheetUp_0.28s_cubic-bezier(0.16,1,0.3,1)] md:animate-[saveModalScale_0.2s_cubic-bezier(0.16,1,0.3,1)]"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {/* Mobile Drag Handle */}
+                  <div className="md:hidden w-11 h-1 rounded-full bg-slate-300/80 mb-6" />
+
+                  {/* Animated Mint-Green Check Circle */}
+                  <div className="relative flex w-20 h-20 rounded-full bg-[#e3f7ef] items-center justify-center mb-5 animate-[saveIconPop_0.35s_cubic-bezier(0.16,1,0.3,1)] select-none">
+                    <span className="absolute inset-0 rounded-full bg-[#10b981]/25 animate-[savePulseRing_0.9s_ease-out_0.2s_forwards]" />
+                    <div className="relative w-10 h-10 rounded-full border-[2.5px] border-[#10b981] flex items-center justify-center bg-[#e3f7ef] animate-[saveTickBounce_0.35s_ease-out_0.7s]">
+                      <svg className="w-5 h-5 text-[#10b981]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+                        <polyline
+                          pathLength="1"
+                          points="4 12 9 17 20 6"
+                          style={{ strokeDasharray: 1, strokeDashoffset: 1, animation: "saveTickDraw 0.55s cubic-bezier(0.65, 0, 0.35, 1) 0.2s forwards" }}
+                        />
+                      </svg>
+                    </div>
+                  </div>
+
+                  {/* Title & Message */}
+                  <h3 className="tracking-tight text-2xl font-bold text-[#0f172a] mb-1.5">
+                    Company Saved
+                  </h3>
+                  <p className="text-sm text-slate-500 font-normal leading-relaxed max-w-[330px] mb-6">
+                    <span className="font-semibold text-slate-700">{savePopupBuyer.name || 'This company'}</span> has been saved. You can view it anytime in the Saved tab under Teasers.
+                  </p>
+
+                  {/* Action Buttons: OK + View in Teasers */}
+                  <div className="w-full flex flex-col sm:flex-row gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setSavePopupBuyer(null)}
+                      className="w-full sm:w-1/3 py-3.5 px-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-sm transition-colors cursor-pointer"
+                    >
+                      OK
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSavePopupBuyer(null);
+                        router.push('/dms/marketplace/teaser?tab=saved');
+                      }}
+                      className="w-full sm:w-2/3 py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#0b63e5] via-[#0e8aa3] to-[#00a884] hover:opacity-95 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-teal-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <span>View in Saved Company</span>
+                      <FaArrowRight className="text-xs" />
                     </button>
                   </div>
                 </div>
@@ -1160,14 +1249,17 @@ export default function MarketplacePage() {
 
               <div className="hidden md:block w-[1px] h-8 bg-gray-200 mx-1"></div>
 
-              <div className="relative w-full md:w-[240px] shrink-0">
-                <select className="w-full appearance-none bg-[#f8fafc] hover:bg-gray-50 border border-gray-200 rounded-lg py-3 pl-5 pr-10 text-[13px] font-bold text-gray-800 focus:outline-none transition-colors cursor-pointer">
-                  <option>Sort by: Newest First</option>
-                  <option>Sort by: Revenue (High to Low)</option>
-                  <option>Sort by: EBITDA (High to Low)</option>
-                </select>
-                <FaChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-[10px] pointer-events-none" />
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setPendingSortBy(sortBy);
+                  setShowMobileSort(true);
+                }}
+                className="w-full md:w-[240px] shrink-0 flex items-center justify-between gap-2 bg-[#f8fafc] hover:bg-gray-50 border border-gray-200 rounded-lg py-3 px-4 text-[13px] font-bold text-gray-800 transition-colors cursor-pointer"
+              >
+                <span className="truncate">Sort by: {sortBy}</span>
+                <FaChevronDown className="text-gray-400 text-[10px] shrink-0" />
+              </button>
             </div>
 
             {/* Main Content Grid (Full width) */}
@@ -1285,6 +1377,9 @@ export default function MarketplacePage() {
                                       localStorage.setItem(`saved_buyers_${uid}`, JSON.stringify(next));
                                       window.dispatchEvent(new Event('saved-buyers-updated'));
                                     } catch (e) {}
+                                    if (!isSaved) {
+                                      setSavePopupBuyer(buyer);
+                                    }
                                   }}
                                   className={`transition-colors cursor-pointer p-1 rounded-lg ${isSaved ? 'text-[#008f70]' : 'text-gray-400 hover:text-gray-600'}`}
                                   title={isSaved ? "Saved" : "Save company"}

@@ -203,6 +203,10 @@ export default function TeasersList() {
   useEffect(() => {
     const loadBuyerLists = () => {
       try {
+        const tabParam = new URLSearchParams(window.location.search).get("tab");
+        if (tabParam === "saved" || tabParam === "interests" || tabParam === "archived" || tabParam === "active") {
+          setActiveTab(tabParam);
+        }
         const uid = localStorage.getItem("userId") || "default";
         const rawSaved = localStorage.getItem(`saved_buyers_${uid}`);
         const parsedSaved = rawSaved ? JSON.parse(rawSaved) : [];
@@ -311,7 +315,9 @@ export default function TeasersList() {
           const list = data.projects || [];
           setProjects(list);
           if (list.length > 0) {
-            setSelectedProjectId(list[0].id);
+            const paramPid = new URLSearchParams(window.location.search).get("projectId");
+            const matched = paramPid ? list.find((p) => String(p.id) === String(paramPid)) : null;
+            setSelectedProjectId(matched ? matched.id : list[0].id);
           }
         }
       } catch (e) {
