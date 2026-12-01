@@ -41,8 +41,12 @@ export default function TeasersList() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedProjectId, setSelectedProjectId] = useState(null);
-  const [activeTab, setActiveTab] = useState("active"); // 'active' | 'archived'
+  const [activeTab, setActiveTab] = useState("active"); // 'active' | 'archived' | 'saved'
   const [bookmarkedIds, setBookmarkedIds] = useState([]);
+  const [savedBuyers, setSavedBuyers] = useState([]);
+  const [selectedSavedBuyerKey, setSelectedSavedBuyerKey] = useState(null);
+  const [sentInterestBuyers, setSentInterestBuyers] = useState([]);
+  const [selectedInterestBuyerKey, setSelectedInterestBuyerKey] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [showSearchInput, setShowSearchInput] = useState(false);
   const [teaserData, setTeaserData] = useState(null);
@@ -195,6 +199,39 @@ export default function TeasersList() {
       setIsSavingTeaser(false);
     }
   };
+
+  useEffect(() => {
+    const loadBuyerLists = () => {
+      try {
+        const uid = localStorage.getItem("userId") || "default";
+        const rawSaved = localStorage.getItem(`saved_buyers_${uid}`);
+        const parsedSaved = rawSaved ? JSON.parse(rawSaved) : [];
+        const savedList = Array.isArray(parsedSaved) ? parsedSaved : [];
+        setSavedBuyers(savedList);
+        if (savedList.length > 0) {
+          setSelectedSavedBuyerKey((prev) => prev || (savedList[0].id || savedList[0].name));
+        }
+
+        const rawSent = localStorage.getItem(`sent_interest_buyers_${uid}`);
+        const parsedSent = rawSent ? JSON.parse(rawSent) : [];
+        const sentList = Array.isArray(parsedSent) ? parsedSent : [];
+        setSentInterestBuyers(sentList);
+        if (sentList.length > 0) {
+          setSelectedInterestBuyerKey((prev) => prev || (sentList[0].id || sentList[0].name));
+        }
+      } catch (e) {}
+    };
+
+    loadBuyerLists();
+    window.addEventListener("storage", loadBuyerLists);
+    window.addEventListener("saved-buyers-updated", loadBuyerLists);
+    window.addEventListener("sent-interests-updated", loadBuyerLists);
+    return () => {
+      window.removeEventListener("storage", loadBuyerLists);
+      window.removeEventListener("saved-buyers-updated", loadBuyerLists);
+      window.removeEventListener("sent-interests-updated", loadBuyerLists);
+    };
+  }, []);
 
   // Fetch teaser details from dms_teasers table for the selected project
   useEffect(() => {
@@ -349,6 +386,45 @@ export default function TeasersList() {
               0
             </span>
             {activeTab === "archived" && (
+              <span className="absolute bottom-[-9px] sm:bottom-[-15px] left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#1f6fb2] to-[#2ec4b6] rounded-t-full"></span>
+            )}
+          </button>
+
+          <button
+            onClick={() => setActiveTab("saved")}
+            className={`flex items-center gap-1.5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold transition-all relative whitespace-nowrap cursor-pointer ${
+              activeTab === "saved"
+                ? "text-[#1f6fb2]"
+                : "text-gray-500 hover:text-gray-900"
+            }`}
+          >
+            <span>Saved</span>
+            <span className={`text-xs font-semibold px-1.5 py-0.2 rounded-full ${
+              activeTab === "saved" ? "bg-sky-50 text-[#1f6fb2]" : "bg-gray-100 text-gray-500"
+            }`}>
+              {savedBuyers.length}
+            </span>
+            {activeTab === "saved" && (
+              <span className="absolute bottom-[-9px] sm:bottom-[-15px] left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#1f6fb2] to-[#2ec4b6] rounded-t-full"></span>
+            )}
+          </button>
+
+          <button
+            onClick={() => setActiveTab("interests")}
+            className={`flex items-center gap-1.5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold transition-all relative whitespace-nowrap cursor-pointer ${
+              activeTab === "interests"
+                ? "text-[#1f6fb2]"
+                : "text-gray-500 hover:text-gray-900"
+            }`}
+          >
+            <span className="hidden sm:inline">Interest Sent</span>
+            <span className="sm:hidden">Interests</span>
+            <span className={`text-xs font-semibold px-1.5 py-0.2 rounded-full ${
+              activeTab === "interests" ? "bg-sky-50 text-[#1f6fb2]" : "bg-gray-100 text-gray-500"
+            }`}>
+              {sentInterestBuyers.length}
+            </span>
+            {activeTab === "interests" && (
               <span className="absolute bottom-[-9px] sm:bottom-[-15px] left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#1f6fb2] to-[#2ec4b6] rounded-t-full"></span>
             )}
           </button>
@@ -573,6 +649,467 @@ export default function TeasersList() {
             </div>
           </div>
         </div>
+      ) : activeTab === "saved" ? (
+        (() => {
+          const filteredSaved = savedBuyers.filter((b) => {
+            if (!searchQuery.trim()) return true;
+            const q = searchQuery.toLowerCase();
+            return (
+              b.name?.toLowerCase().includes(q) ||
+              b.companyName?.toLowerCase().includes(q) ||
+              b.companyType?.toLowerCase().includes(q) ||
+              b.country?.toLowerCase().includes(q) ||
+              b.investorType?.toLowerCase().includes(q)
+            );
+          });
+          const activeSavedBuyer =
+            filteredSaved.find((b) => (b.id || b.name) === selectedSavedBuyerKey) ||
+            filteredSaved[0] ||
+            null;
+
+          const removeSavedBuyer = (buyerToRemove) => {
+            const removeKey = buyerToRemove.id || buyerToRemove.name;
+            const next = savedBuyers.filter((b) => (b.id || b.name) !== removeKey);
+            setSavedBuyers(next);
+            try {
+              const uid = localStorage.getItem("userId") || "default";
+              localStorage.setItem(`saved_buyers_${uid}`, JSON.stringify(next));
+              window.dispatchEvent(new Event("saved-buyers-updated"));
+            } catch (e) {}
+            if ((selectedSavedBuyerKey || "") === removeKey) {
+              setSelectedSavedBuyerKey(next[0] ? (next[0].id || next[0].name) : null);
+            }
+          };
+
+          if (filteredSaved.length === 0) {
+            return (
+              <div className="p-12 sm:p-16 text-center max-w-md mx-auto">
+                <div className="w-14 h-14 bg-sky-50 rounded-xl flex items-center justify-center mb-4 text-[#1f6fb2] mx-auto">
+                  <FaBookmark className="text-xl" />
+                </div>
+                <h2 className="text-base font-bold text-gray-900 mb-1">No Saved Companies</h2>
+                <p className="text-gray-500 text-xs mb-6">
+                  Bookmark a buyer in Find Buyers to view all their company details here.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => router.push("/dms/marketplace/find_deal")}
+                  className="px-4 py-2 bg-gradient-to-br from-[#1f6fb2] to-[#2ec4b6] hover:opacity-90 text-white text-xs font-semibold rounded-lg transition-opacity cursor-pointer"
+                >
+                  Browse Buyers
+                </button>
+              </div>
+            );
+          }
+
+          return (
+            <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
+              {/* Left Column: Saved Companies List */}
+              <div className="w-full md:w-80 lg:w-[340px] border-b md:border-b-0 md:border-r border-gray-200 bg-white flex flex-col shrink-0 max-h-[260px] md:max-h-none md:h-full overflow-hidden">
+                <div className="px-4 md:px-6 pt-4 md:pt-6 pb-2.5 shrink-0">
+                  <span className="text-[11px] font-bold text-gray-400 tracking-wider uppercase">
+                    Saved Companies ({filteredSaved.length})
+                  </span>
+                </div>
+                <div className="flex-1 overflow-y-auto px-3 md:px-4 pb-4 space-y-2">
+                  {filteredSaved.map((buyer, idx) => {
+                    const key = buyer.id || buyer.name || idx;
+                    const isSelected = activeSavedBuyer && (activeSavedBuyer.id || activeSavedBuyer.name) === (buyer.id || buyer.name);
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setSelectedSavedBuyerKey(buyer.id || buyer.name)}
+                        className={`w-full text-left p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                          isSelected
+                            ? "bg-sky-50/70 border-[#1f6fb2]/40 shadow-xs"
+                            : "bg-white border-gray-200/80 hover:border-gray-300"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1f6fb2] to-[#2ec4b6] text-white font-bold text-sm flex items-center justify-center shrink-0">
+                            {buyer.name ? buyer.name.substring(0, 2).toUpperCase() : "CO"}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold text-gray-900 truncate">{buyer.name || "Saved Company"}</p>
+                            <p className="text-xs text-gray-500 truncate">
+                              {buyer.companyType || buyer.investorType || "Investor"} &bull; {buyer.country || buyer.headquarters || "Global"}
+                            </p>
+                          </div>
+                        </div>
+                        <FaChevronRight className={`text-xs shrink-0 ${isSelected ? "text-[#1f6fb2]" : "text-gray-300"}`} />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Right Column: Selected Saved Company Details */}
+              {activeSavedBuyer && (
+                <div className="flex-1 overflow-y-auto bg-[#f8fafc] p-4 sm:p-6 md:p-8 space-y-5">
+                  {/* Header Card */}
+                  <div className="bg-white rounded-2xl border border-gray-200/80 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4 shadow-2xs">
+                    <div className="flex items-start gap-4 min-w-0">
+                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#1f6fb2] to-[#2ec4b6] text-white font-bold text-xl flex items-center justify-center shrink-0 shadow-sm">
+                        {activeSavedBuyer.name ? activeSavedBuyer.name.substring(0, 2).toUpperCase() : "CO"}
+                      </div>
+                      <div className="min-w-0">
+                        <span className="inline-block px-2.5 py-0.5 bg-[#e0f2fe] text-[#0369a1] text-[10px] font-bold tracking-wider rounded-md uppercase mb-1.5">
+                          Saved Company
+                        </span>
+                        <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900 break-words">
+                          {activeSavedBuyer.name || "Anonymous Buyer"}
+                        </h2>
+                        <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                          {activeSavedBuyer.companyType && (
+                            <span className="text-xs font-semibold text-gray-700 bg-gray-50 px-3 py-1 rounded-full border border-gray-200">
+                              {activeSavedBuyer.companyType}
+                            </span>
+                          )}
+                          {(activeSavedBuyer.headquarters || activeSavedBuyer.location || activeSavedBuyer.country) && (
+                            <span className="text-xs font-semibold text-gray-700 bg-gray-50 px-3 py-1 rounded-full border border-gray-200">
+                              {activeSavedBuyer.headquarters || activeSavedBuyer.location || activeSavedBuyer.country}
+                            </span>
+                          )}
+                          {activeSavedBuyer.investorType && (
+                            <span className="text-xs font-semibold text-[#0284c7] bg-[#e0f2fe] px-3 py-1 rounded-full">
+                              {activeSavedBuyer.investorType}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => removeSavedBuyer(activeSavedBuyer)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors cursor-pointer"
+                      >
+                        <FaBookmark className="text-[#008f70]" />
+                        <span>Remove</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => router.push("/dms/marketplace/find_deal")}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#1f6fb2] to-[#2ec4b6] text-white text-xs font-bold shadow-xs hover:opacity-95 transition-opacity cursor-pointer"
+                      >
+                        <span>Open in Find Buyers</span>
+                        <FaArrowRight className="text-[10px]" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Company Overview */}
+                  <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-2xs">
+                    <h3 className="text-sm sm:text-base font-bold text-gray-900 mb-2.5 flex items-center gap-2">
+                      <FaBuilding className="text-[#1f6fb2]" /> Company Overview
+                    </h3>
+                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed bg-[#f8fafc] p-4 rounded-xl border border-gray-100">
+                      {activeSavedBuyer.companyDescription || activeSavedBuyer.description || "No company description provided."}
+                    </p>
+                  </div>
+
+                  {/* Financial & Mandate Snapshot */}
+                  <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-2xs">
+                    <h3 className="text-sm sm:text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
+                      <FaChartLine className="text-[#1f6fb2]" /> Financial &amp; Mandate Snapshot
+                    </h3>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                      <div className="bg-[#f8fafc] border border-gray-200/70 rounded-xl p-3">
+                        <p className="text-[11px] font-medium text-gray-500">Capital Value</p>
+                        <p className="text-sm sm:text-base font-extrabold text-gray-900 mt-0.5 truncate">
+                          {activeSavedBuyer.capitalValue
+                            ? (!isNaN(Number(activeSavedBuyer.capitalValue))
+                                ? `$${Number(activeSavedBuyer.capitalValue).toLocaleString()}`
+                                : (String(activeSavedBuyer.capitalValue).startsWith("$") ? activeSavedBuyer.capitalValue : `$${activeSavedBuyer.capitalValue}`))
+                            : "N/A"}
+                        </p>
+                      </div>
+                      <div className="bg-[#f8fafc] border border-gray-200/70 rounded-xl p-3">
+                        <p className="text-[11px] font-medium text-gray-500">Team Size</p>
+                        <p className="text-sm sm:text-base font-extrabold text-gray-900 mt-0.5 truncate">
+                          {activeSavedBuyer.teamSize
+                            ? `${activeSavedBuyer.teamSize} ${/^\d+$/.test(String(activeSavedBuyer.teamSize).trim()) ? "Members" : ""}`
+                            : "N/A"}
+                        </p>
+                      </div>
+                      <div className="bg-[#f8fafc] border border-gray-200/70 rounded-xl p-3">
+                        <p className="text-[11px] font-medium text-gray-500">Founded Date</p>
+                        <p className="text-sm sm:text-base font-extrabold text-gray-900 mt-0.5 truncate">
+                          {activeSavedBuyer.foundedYear || "N/A"}
+                        </p>
+                      </div>
+                      <div className="bg-[#f8fafc] border border-gray-200/70 rounded-xl p-3">
+                        <p className="text-[11px] font-medium text-gray-500">Headquarters</p>
+                        <p className="text-sm sm:text-base font-extrabold text-gray-900 mt-0.5 truncate">
+                          {activeSavedBuyer.headquarters || activeSavedBuyer.country || "N/A"}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="bg-[#e6fbf2]/70 border border-emerald-200/70 rounded-xl p-3 flex items-center justify-between">
+                      <span className="text-xs font-semibold text-gray-600">Time to Close</span>
+                      <span className="text-sm font-extrabold text-[#008f70]">
+                        {activeSavedBuyer.timelineToCloseDays ? `${activeSavedBuyer.timelineToCloseDays} Days` : "30 Days"}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Company & Verification Details */}
+                  <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-2xs">
+                    <h3 className="text-sm sm:text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
+                      <FaBriefcase className="text-[#1f6fb2]" /> Company &amp; Verification Details
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs bg-[#f8fafc] p-4 rounded-xl border border-gray-200/70">
+                      {activeSavedBuyer.companyName && (
+                        <div>
+                          <p className="font-bold text-gray-400 uppercase tracking-wider mb-1">Company</p>
+                          <p className="font-semibold text-gray-900 text-sm">{activeSavedBuyer.companyName}</p>
+                        </div>
+                      )}
+                      {activeSavedBuyer.jobTitle && (
+                        <div>
+                          <p className="font-bold text-gray-400 uppercase tracking-wider mb-1">Job Title</p>
+                          <p className="font-semibold text-gray-900 text-sm">{activeSavedBuyer.jobTitle}</p>
+                        </div>
+                      )}
+                      {activeSavedBuyer.companyType && (
+                        <div>
+                          <p className="font-bold text-gray-400 uppercase tracking-wider mb-1">Company Type</p>
+                          <p className="font-semibold text-gray-900 text-sm">{activeSavedBuyer.companyType}</p>
+                        </div>
+                      )}
+                      {activeSavedBuyer.location && (
+                        <div>
+                          <p className="font-bold text-gray-400 uppercase tracking-wider mb-1">Location</p>
+                          <p className="font-semibold text-gray-900 text-sm">{activeSavedBuyer.location}</p>
+                        </div>
+                      )}
+                      {activeSavedBuyer.websiteUrl && (
+                        <div>
+                          <p className="font-bold text-gray-400 uppercase tracking-wider mb-1">Website</p>
+                          <a href={activeSavedBuyer.websiteUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#1f6fb2] hover:underline text-sm break-all">
+                            {activeSavedBuyer.websiteUrl}
+                          </a>
+                        </div>
+                      )}
+                      {activeSavedBuyer.linkedinUrl && (
+                        <div>
+                          <p className="font-bold text-gray-400 uppercase tracking-wider mb-1">LinkedIn</p>
+                          <a href={activeSavedBuyer.linkedinUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#1f6fb2] hover:underline text-sm break-all">
+                            {activeSavedBuyer.linkedinUrl}
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })()
+      ) : activeTab === "interests" ? (
+        (() => {
+          const filteredInterests = sentInterestBuyers.filter((b) => {
+            if (!searchQuery.trim()) return true;
+            const q = searchQuery.toLowerCase();
+            return (
+              b.name?.toLowerCase().includes(q) ||
+              b.companyName?.toLowerCase().includes(q) ||
+              b.companyType?.toLowerCase().includes(q) ||
+              b.country?.toLowerCase().includes(q) ||
+              b.investorType?.toLowerCase().includes(q)
+            );
+          });
+          const activeInterestBuyer =
+            filteredInterests.find((b) => (b.id || b.name) === selectedInterestBuyerKey) ||
+            filteredInterests[0] ||
+            null;
+
+          const handleRejectInterest = (buyerToReject) => {
+            const rejectKey = buyerToReject.id || buyerToReject.name;
+            const nextBuyers = sentInterestBuyers.filter((b) => (b.id || b.name) !== rejectKey);
+            setSentInterestBuyers(nextBuyers);
+            try {
+              const uid = localStorage.getItem("userId") || "default";
+              localStorage.setItem(`sent_interest_buyers_${uid}`, JSON.stringify(nextBuyers));
+              const rawIds = JSON.parse(localStorage.getItem(`sent_interests_${uid}`) || "[]");
+              const nextIds = (Array.isArray(rawIds) ? rawIds : []).filter((id) => id !== rejectKey);
+              localStorage.setItem(`sent_interests_${uid}`, JSON.stringify(nextIds));
+              window.dispatchEvent(new Event("sent-interests-updated"));
+            } catch (e) {}
+            if ((selectedInterestBuyerKey || "") === rejectKey) {
+              setSelectedInterestBuyerKey(nextBuyers[0] ? (nextBuyers[0].id || nextBuyers[0].name) : null);
+            }
+          };
+
+          if (filteredInterests.length === 0) {
+            return (
+              <div className="p-12 sm:p-16 text-center max-w-md mx-auto">
+                <div className="w-14 h-14 bg-sky-50 rounded-xl flex items-center justify-center mb-4 text-[#1f6fb2] mx-auto">
+                  <FaHandshake className="text-2xl" />
+                </div>
+                <h2 className="text-base font-bold text-gray-900 mb-1">No Sent Interests</h2>
+                <p className="text-gray-500 text-xs mb-6">
+                  When you click Send Interest on a buyer in Find Buyers, it will appear here.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => router.push("/dms/marketplace/find_deal")}
+                  className="px-4 py-2 bg-gradient-to-br from-[#1f6fb2] to-[#2ec4b6] hover:opacity-90 text-white text-xs font-semibold rounded-lg transition-opacity cursor-pointer"
+                >
+                  Browse Buyers
+                </button>
+              </div>
+            );
+          }
+
+          return (
+            <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">
+              {/* Left Column: Sent Interest Buyers List */}
+              <div className="w-full md:w-80 lg:w-[340px] border-b md:border-b-0 md:border-r border-gray-200 bg-white flex flex-col shrink-0 max-h-[260px] md:max-h-none md:h-full overflow-hidden">
+                <div className="px-4 md:px-6 pt-4 md:pt-6 pb-2.5 shrink-0">
+                  <span className="text-[11px] font-bold text-gray-400 tracking-wider uppercase">
+                    Sent Interests ({filteredInterests.length})
+                  </span>
+                </div>
+                <div className="flex-1 overflow-y-auto px-3 md:px-4 pb-4 space-y-2">
+                  {filteredInterests.map((buyer, idx) => {
+                    const key = buyer.id || buyer.name || idx;
+                    const isSelected = activeInterestBuyer && (activeInterestBuyer.id || activeInterestBuyer.name) === (buyer.id || buyer.name);
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setSelectedInterestBuyerKey(buyer.id || buyer.name)}
+                        className={`w-full text-left p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                          isSelected
+                            ? "bg-sky-50/70 border-[#1f6fb2]/40 shadow-xs"
+                            : "bg-white border-gray-200/80 hover:border-gray-300"
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1f6fb2] to-[#2ec4b6] text-white font-bold text-sm flex items-center justify-center shrink-0">
+                            {buyer.name ? buyer.name.substring(0, 2).toUpperCase() : "CO"}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold text-gray-900 truncate">{buyer.name || "Buyer"}</p>
+                            <p className="text-xs text-emerald-600 font-semibold truncate">
+                              Interest Sent &bull; {buyer.country || buyer.headquarters || "Global"}
+                            </p>
+                          </div>
+                        </div>
+                        <FaChevronRight className={`text-xs shrink-0 ${isSelected ? "text-[#1f6fb2]" : "text-gray-300"}`} />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Right Column: Selected Sent Interest Buyer Details + Reject Interest */}
+              {activeInterestBuyer && (
+                <div className="flex-1 overflow-y-auto bg-[#f8fafc] p-4 sm:p-6 md:p-8 space-y-5">
+                  <div className="bg-white rounded-2xl border border-gray-200/80 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4 shadow-2xs">
+                    <div className="flex items-start gap-4 min-w-0">
+                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#1f6fb2] to-[#2ec4b6] text-white font-bold text-xl flex items-center justify-center shrink-0 shadow-sm">
+                        {activeInterestBuyer.name ? activeInterestBuyer.name.substring(0, 2).toUpperCase() : "CO"}
+                      </div>
+                      <div className="min-w-0">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#e6fbf2] text-[#007058] text-[10px] font-bold tracking-wider rounded-md uppercase mb-1.5">
+                          <FaCheckCircle className="text-[10px]" /> Interest Sent
+                        </span>
+                        <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900 break-words">
+                          {activeInterestBuyer.name || "Anonymous Buyer"}
+                        </h2>
+                        <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                          {activeInterestBuyer.companyType && (
+                            <span className="text-xs font-semibold text-gray-700 bg-gray-50 px-3 py-1 rounded-full border border-gray-200">
+                              {activeInterestBuyer.companyType}
+                            </span>
+                          )}
+                          {(activeInterestBuyer.headquarters || activeInterestBuyer.location || activeInterestBuyer.country) && (
+                            <span className="text-xs font-semibold text-gray-700 bg-gray-50 px-3 py-1 rounded-full border border-gray-200">
+                              {activeInterestBuyer.headquarters || activeInterestBuyer.location || activeInterestBuyer.country}
+                            </span>
+                          )}
+                          {activeInterestBuyer.investorType && (
+                            <span className="text-xs font-semibold text-[#0284c7] bg-[#e0f2fe] px-3 py-1 rounded-full">
+                              {activeInterestBuyer.investorType}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleRejectInterest(activeInterestBuyer)}
+                      className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 hover:border-red-600 text-xs font-bold transition-all shrink-0 cursor-pointer"
+                    >
+                      <FaTimes />
+                      <span>Reject Interest</span>
+                    </button>
+                  </div>
+
+                  {/* Company Overview */}
+                  <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-2xs">
+                    <h3 className="text-sm sm:text-base font-bold text-gray-900 mb-2.5 flex items-center gap-2">
+                      <FaBuilding className="text-[#1f6fb2]" /> Company Overview
+                    </h3>
+                    <p className="text-xs sm:text-sm text-gray-600 leading-relaxed bg-[#f8fafc] p-4 rounded-xl border border-gray-100">
+                      {activeInterestBuyer.companyDescription || activeInterestBuyer.description || "No company description provided."}
+                    </p>
+                  </div>
+
+                  {/* Financial & Mandate Snapshot */}
+                  <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-2xs">
+                    <h3 className="text-sm sm:text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
+                      <FaChartLine className="text-[#1f6fb2]" /> Financial &amp; Mandate Snapshot
+                    </h3>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+                      <div className="bg-[#f8fafc] border border-gray-200/70 rounded-xl p-3">
+                        <p className="text-[11px] font-medium text-gray-500">Capital Value</p>
+                        <p className="text-sm sm:text-base font-extrabold text-gray-900 mt-0.5 truncate">
+                          {activeInterestBuyer.capitalValue
+                            ? (!isNaN(Number(activeInterestBuyer.capitalValue))
+                                ? `$${Number(activeInterestBuyer.capitalValue).toLocaleString()}`
+                                : (String(activeInterestBuyer.capitalValue).startsWith("$") ? activeInterestBuyer.capitalValue : `$${activeInterestBuyer.capitalValue}`))
+                            : "N/A"}
+                        </p>
+                      </div>
+                      <div className="bg-[#f8fafc] border border-gray-200/70 rounded-xl p-3">
+                        <p className="text-[11px] font-medium text-gray-500">Team Size</p>
+                        <p className="text-sm sm:text-base font-extrabold text-gray-900 mt-0.5 truncate">
+                          {activeInterestBuyer.teamSize
+                            ? `${activeInterestBuyer.teamSize} ${/^\d+$/.test(String(activeInterestBuyer.teamSize).trim()) ? "Members" : ""}`
+                            : "N/A"}
+                        </p>
+                      </div>
+                      <div className="bg-[#f8fafc] border border-gray-200/70 rounded-xl p-3">
+                        <p className="text-[11px] font-medium text-gray-500">Founded Date</p>
+                        <p className="text-sm sm:text-base font-extrabold text-gray-900 mt-0.5 truncate">
+                          {activeInterestBuyer.foundedYear || "N/A"}
+                        </p>
+                      </div>
+                      <div className="bg-[#f8fafc] border border-gray-200/70 rounded-xl p-3">
+                        <p className="text-[11px] font-medium text-gray-500">Headquarters</p>
+                        <p className="text-sm sm:text-base font-extrabold text-gray-900 mt-0.5 truncate">
+                          {activeInterestBuyer.headquarters || activeInterestBuyer.country || "N/A"}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="bg-[#e6fbf2]/70 border border-emerald-200/70 rounded-xl p-3 flex items-center justify-between">
+                      <span className="text-xs font-semibold text-gray-600">Time to Close</span>
+                      <span className="text-sm font-extrabold text-[#008f70]">
+                        {activeInterestBuyer.timelineToCloseDays ? `${activeInterestBuyer.timelineToCloseDays} Days` : "30 Days"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })()
       ) : projects.length === 0 ? (
         <div className="p-16 text-center max-w-md mx-auto">
           <div className="w-14 h-14 bg-sky-50 rounded-xl flex items-center justify-center mb-4 text-[#1f6fb2] mx-auto">

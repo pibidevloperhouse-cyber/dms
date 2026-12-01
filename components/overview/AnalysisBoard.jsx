@@ -45,31 +45,34 @@ export default function AnalysisBoard({
   const accentColor = metricConfig.accentColor;
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 shadow-[0_2px_15px_rgb(0,0,0,0.02)] p-6 md:p-8 mb-10 transition-all duration-300">
+    <div
+      className="bg-white rounded-2xl border border-gray-200/90 shadow-[0_6px_24px_rgba(15,23,42,0.05)] p-4 sm:p-6 md:p-8 mb-8 md:mb-10 transition-all duration-300"
+      style={{ borderTop: `3px solid ${accentColor}` }}
+    >
       {/* Header with Title and Timeframe Filter */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 md:mb-6">
         <div>
-          <h2 className="text-lg font-bold text-gray-900 tracking-tight">
+          <h2 className="text-lg md:text-xl font-extrabold text-gray-900 tracking-tight">
             {metricConfig.chartTitle}
           </h2>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs md:text-sm text-gray-500 mt-1">
             {metricConfig.subtitle}
           </p>
         </div>
 
         {/* Timeframe Tabs */}
-        <div className="flex items-center bg-gray-100 p-1 rounded-lg self-start sm:self-auto">
-          {Object.values(TIMEFRAMES).map((tf) => (
+        <div className="w-full sm:w-auto grid grid-cols-3 sm:flex items-center bg-gray-100 p-1 rounded-xl gap-1">
+          {[TIMEFRAMES.WEEKLY, TIMEFRAMES.MONTHLY, TIMEFRAMES.QUARTERLY].map((tf) => (
             <button
               key={tf}
               type="button"
               onClick={() => setTimeframe(tf)}
-              className={`px-3 py-1 rounded-md text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3.5 py-2 sm:py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-center ${
                 timeframe === tf
-                  ? "bg-white text-gray-900 shadow-sm"
-                  : "text-gray-500 hover:text-gray-900"
+                  ? "text-white shadow-sm"
+                  : "text-gray-600 hover:text-gray-900"
               }`}
-              style={timeframe === tf ? { color: accentColor } : {}}
+              style={timeframe === tf ? { backgroundColor: accentColor } : {}}
             >
               {tf}
             </button>

@@ -1,9 +1,9 @@
 "use client";
 
-import MobileNavigation from "@/components/MobileNavigation";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
+import { Menu, X, ChevronRight } from "lucide-react";
 import { FaThLarge, FaSearch, FaBriefcase, FaFolderOpen, FaChartLine, FaEnvelope, FaUser, FaPowerOff, FaRegBell, FaFileAlt } from "react-icons/fa";
 
 export default function MarketplaceLayout({ children }) {
@@ -14,6 +14,7 @@ export default function MarketplaceLayout({ children }) {
   const [isMounted, setIsMounted] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState([]);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     if (!isMounted || !userRole) return;
@@ -158,11 +159,9 @@ export default function MarketplaceLayout({ children }) {
   if (!isMounted || !userRole) {
     return (
       <div className="flex min-h-screen bg-[#f8fafc]">
-        <MobileNavigation label="Marketplace menu" variant="icons">
-          <aside className="w-[72px] bg-[#111827] flex flex-col items-center py-6 shrink-0 h-screen sticky top-0 z-50">
+        <aside className="hidden md:flex w-[72px] bg-[#111827] flex-col items-center py-6 shrink-0 h-screen sticky top-0 z-50">
           <div className="w-10 h-10 bg-[#008f70] rounded-md mb-8"></div>
-          </aside>
-        </MobileNavigation>
+        </aside>
         <div className="flex-1 flex flex-col min-w-0 bg-[#f8fafc]"></div>
       </div>
     );
@@ -178,11 +177,24 @@ export default function MarketplaceLayout({ children }) {
   else if (pathname.includes('/my_teaser')) title = "My Teaser";
   else if (pathname.includes('/teaser')) title = "Teasers";
 
+  const mobileNavItems = [
+    { href: "/dms/marketplace/overview", label: "Overview", icon: FaThLarge },
+    { href: "/dms/marketplace/find_deal", label: userRole === "seller" ? "Find Buyers" : "Find Deals", icon: FaSearch },
+    ...(userRole !== "seller" ? [{ href: "/dms/marketplace/tracker", label: "Deal Pipeline", icon: FaFolderOpen }] : []),
+    { href: "/dms/marketplace/inbox", label: "Messages", icon: FaEnvelope },
+    { href: "/dms/marketplace/workspace", label: "My Deals", icon: FaBriefcase },
+    ...(userRole === "seller"
+      ? [
+          { href: "/dms/marketplace/teaser", label: "Documents", icon: FaFileAlt },
+          { href: "/dms/marketplace/templates", label: "Message Templates", icon: FaChartLine },
+        ]
+      : [{ href: "/dms/marketplace/my_teaser", label: "Documents", icon: FaFileAlt }]),
+  ];
+
   return (
     <div className="flex min-h-screen bg-[#f8fafc] font-sans text-gray-900 selection:bg-teal-600/20">
-      {/* Sidebar */}
-      <MobileNavigation label="Marketplace menu" variant="icons">
-        <aside className="w-[72px] bg-[#111827] flex flex-col items-center py-6 shrink-0 h-screen sticky top-0 z-50">
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:flex w-[72px] bg-[#111827] flex-col items-center py-6 shrink-0 h-screen sticky top-0 z-50">
         <Link href="/dms/marketplace/overview" className="w-10 h-10 bg-[#008f70] rounded-md flex items-center justify-center text-white font-bold text-xl mb-8 shadow-sm cursor-pointer hover:bg-[#007058] transition-colors">
           D
         </Link>
@@ -255,14 +267,119 @@ export default function MarketplaceLayout({ children }) {
             <FaPowerOff className="w-[22px] h-[22px]" />
           </button>
         </div>
-        </aside>
-      </MobileNavigation>
+      </aside>
+
+      {/* Mobile Slide-Over Sidebar Drawer */}
+      {isMobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-50 md:hidden bg-slate-900/50 backdrop-blur-[1px] flex"
+          onClick={() => setIsMobileMenuOpen(false)}
+        >
+          <aside
+            className="w-[280px] max-w-[82vw] h-full bg-[#111827] text-white flex flex-col py-5 px-4 shadow-2xl overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Drawer Header */}
+            <div className="flex items-center justify-between mb-7">
+              <Link
+                href="/dms/marketplace/overview"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center gap-3 min-w-0"
+              >
+                <div className="w-10 h-10 bg-[#008f70] rounded-lg flex items-center justify-center text-white font-bold text-lg shrink-0 shadow-sm">
+                  D
+                </div>
+                <div className="min-w-0">
+                  <div className="text-base font-bold text-white leading-tight">DMS</div>
+                  <div className="text-xs text-slate-400 truncate">Deal Management System</div>
+                </div>
+              </Link>
+              <button
+                type="button"
+                aria-label="Close navigation menu"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Section Label */}
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-3 mb-2">
+              WORKSPACE
+            </div>
+
+            {/* Menu Items */}
+            <nav className="flex flex-col gap-1.5">
+              {mobileNavItems.map((item) => {
+                const Icon = item.icon;
+                const active = getIsActive(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold transition-colors ${
+                      active
+                        ? "bg-[#008f70] text-white shadow-sm"
+                        : "text-slate-200 hover:bg-white/5 hover:text-white"
+                    }`}
+                  >
+                    <span className="flex items-center gap-3">
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span>{item.label}</span>
+                    </span>
+                    {active && <ChevronRight size={16} className="shrink-0" />}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* Bottom Profile & Logout */}
+            <div className="mt-auto pt-4 border-t border-slate-800/80 flex flex-col gap-1.5">
+              <Link
+                href="/dms/marketplace/profile"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className={`flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold transition-colors ${
+                  getIsActive("/dms/marketplace/profile")
+                    ? "bg-[#008f70] text-white shadow-sm"
+                    : "text-slate-200 hover:bg-white/5 hover:text-white"
+                }`}
+              >
+                <span className="flex items-center gap-3">
+                  <FaUser className="w-4 h-4 shrink-0" />
+                  <span>My Profile</span>
+                </span>
+                {getIsActive("/dms/marketplace/profile") && <ChevronRight size={16} className="shrink-0" />}
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  handleLogout();
+                }}
+                className="w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors text-left cursor-pointer"
+              >
+                <FaPowerOff className="w-4 h-4 shrink-0" />
+                <span>Logout</span>
+              </button>
+            </div>
+          </aside>
+        </div>
+      )}
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         <header className="h-14 md:h-[72px] border-b border-gray-200/80 flex items-center justify-between gap-2 px-4 md:px-8 bg-white/95 backdrop-blur-md shrink-0 z-40 sticky top-0">
           <div className="flex min-w-0 items-center gap-2.5 md:gap-6">
-            <span className="w-1 h-4 rounded-full bg-[#008f70] md:hidden shrink-0" aria-hidden="true"></span>
+            <button
+              type="button"
+              aria-label="Open navigation menu"
+              onClick={() => setIsMobileMenuOpen(true)}
+              className="md:hidden p-1.5 -ml-1.5 text-slate-700 hover:text-slate-900 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer"
+            >
+              <Menu size={22} />
+            </button>
             <div className="truncate text-[15px] md:text-[17px] font-bold text-gray-900 tracking-tight capitalize">{title}</div>
           </div>
           <div className="flex min-w-0 items-center gap-2.5 md:gap-8">
@@ -364,13 +481,13 @@ export default function MarketplaceLayout({ children }) {
                 </div>
               )}
             </div>
-            <div className="flex min-w-0 items-center gap-2.5 md:gap-3 bg-gray-50/90 md:bg-transparent border border-gray-200/80 md:border-0 rounded-full md:rounded-none py-1 pl-1 pr-3 md:p-0">
-              <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-[#e6fbf2] md:bg-gray-100 border border-[#008f70]/20 md:border-0 flex items-center justify-center text-[#007058] md:text-[#003b5c] font-bold text-xs md:text-[15px] shrink-0">
+            <div className="flex min-w-0 items-center gap-2.5 md:gap-3">
+              <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-gray-100 border border-gray-200/80 md:border-0 flex items-center justify-center text-[#003b5c] font-bold text-xs md:text-[15px] shrink-0">
                 {userName ? userName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'VP'}
               </div>
-              <div className="hidden min-[400px]:flex flex-col min-w-0">
-                <span className="text-gray-900 font-bold text-xs md:text-[15px] leading-tight truncate tracking-tight">{userName || 'Vairajothi P.'}</span>
-                <span className="text-[#008f70] md:text-gray-500 font-semibold md:font-medium text-[10px] md:text-[13px] uppercase md:normal-case tracking-wider md:tracking-normal leading-tight truncate">{userRole === 'admin' ? 'Super Admin' : (userRole || 'Buyer')}</span>
+              <div className="hidden md:flex flex-col min-w-0">
+                <span className="text-gray-900 font-bold text-[15px] leading-tight truncate tracking-tight">{userName || 'Vairajothi P.'}</span>
+                <span className="text-gray-500 font-medium text-[13px] leading-tight truncate">{userRole === 'admin' ? 'Super Admin' : (userRole || 'Buyer')}</span>
               </div>
             </div>
           </div>

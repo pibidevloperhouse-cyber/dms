@@ -94,43 +94,100 @@ export default function LineChartAnalysis({
   const accent = metricConfig?.accentColor || "#008f70";
   const gradientId = `grad_${metricConfig?.id || 'default'}`;
 
-  return (
-    <div className="relative w-full select-none">
-      <div className="relative w-full overflow-hidden">
+  const renderChart = (svgW, svgH, labelFontSize, isMobile = false) => {
+    const padL = isMobile ? 34 : PL;
+    const padR = isMobile ? 16 : PR;
+    const padT = isMobile ? 18 : PT;
+    const padB = isMobile ? 32 : PB;
+    const cW = svgW - padL - padR;
+    const cH = svgH - padT - padB;
+    const step = cW / Math.max(data.length - 1, 1);
+
+    const pts = data.map((d, i) => {
+      const x = padL + i * step;
+      const normalizedY = (d.value - minVal) / (maxVal - minVal || 1);
+      const y = padT + cH - normalizedY * cH;
+      return { x, y, data: d, index: i };
+    });
+
+    const lPath = buildSmoothSvgPath(pts);
+    const aPath = buildSmoothSvgAreaPath(pts, padT + cH);
+    const gradId = `${gradientId}_${isMobile ? 'm' : 'd'}`;
+
+    const updateHoveredFromClientX = (svg, clientX) => {
+      if (!svg || pts.length === 0) return;
+      const rect = svg.getBoundingClientRect();
+      const scaleX = svgW / rect.width;
+      const mouseX = (clientX - rect.left) * scaleX;
+      let closest = pts[0];
+      let minDist = Math.abs(mouseX - pts[0].x);
+      for (let i = 1; i < pts.length; i++) {
+        const dist = Math.abs(mouseX - pts[i].x);
+        if (dist < minDist) {
+          minDist = dist;
+          closest = pts[i];
+        }
+      }
+      setHoveredPoint({
+        ...closest,
+        percentX: (closest.x / svgW) * 100,
+        percentY: (closest.y / svgH) * 100
+      });
+    };
+
+    const tooltipHorizontalStyle = hoveredPoint
+      ? hoveredPoint.percentX < 18
+        ? { left: "0px" }
+        : hoveredPoint.percentX > 82
+          ? { right: "0px" }
+          : { left: `${hoveredPoint.percentX}%`, transform: "translateX(-50%)" }
+      : {};
+
+    const showBelow = hoveredPoint ? hoveredPoint.percentY < 35 : false;
+
+    return (
+      <div className="relative w-full overflow-visible">
         <svg
-          ref={svgRef}
-          viewBox={`0 0 ${W} ${H}`}
+          ref={!isMobile ? svgRef : undefined}
+          viewBox={`0 0 ${svgW} ${svgH}`}
           className="w-full h-auto cursor-crosshair overflow-visible"
-          onMouseMove={handleMouseMove}
+          onMouseMove={(e) => updateHoveredFromClientX(e.currentTarget, e.clientX)}
+          onClick={(e) => updateHoveredFromClientX(e.currentTarget, e.clientX)}
+          onTouchStart={(e) => {
+            if (e.touches && e.touches[0]) {
+              updateHoveredFromClientX(e.currentTarget, e.touches[0].clientX);
+            }
+          }}
           onMouseLeave={handleMouseLeave}
         >
           <defs>
-            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={accent} stopOpacity="0.22" />
-              <stop offset="100%" stopColor={accent} stopOpacity="0.0" />
+            <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={accent} stopOpacity="0.32" />
+              <stop offset="100%" stopColor={accent} stopOpacity="0.02" />
             </linearGradient>
           </defs>
 
           {/* Grid lines and Y-axis labels */}
           {yTicks.map((val) => {
-            const y = PT + chartH - ((val - minVal) / (maxVal - minVal || 1)) * chartH;
+            const y = padT + cH - ((val - minVal) / (maxVal - minVal || 1)) * cH;
             return (
               <g key={`y-${val}`}>
                 <line
-                  x1={PL}
-                  x2={W - PR}
+                  x1={padL}
+                  x2={svgW - padR}
                   y1={y}
                   y2={y}
-                  stroke="#f1f5f9"
+                  stroke="#e2e8f0"
+                  strokeDasharray="3 3"
                   strokeWidth="1"
                 />
                 <text
-                  x={PL - 10}
+                  x={padL - 8}
                   y={y + 4}
                   textAnchor="end"
-                  fontSize="11"
+                  fontSize={labelFontSize}
                   fontWeight="600"
-                  fill="#94a3b8"
+                  fill="#64748b"
                 >
                   {val}
                 </text>
@@ -139,21 +196,21 @@ export default function LineChartAnalysis({
           })}
 
           {/* Area Fill */}
-          {areaPath && (
+          {aPath && (
             <path
-              d={areaPath}
-              fill={`url(#${gradientId})`}
+              d={aPath}
+              fill={`url(#${gradId})`}
               className="transition-all duration-300 ease-out"
             />
           )}
 
           {/* Main Line */}
-          {linePath && (
+          {lPath && (
             <path
-              d={linePath}
+              d={lPath}
               fill="none"
               stroke={accent}
-              strokeWidth="2.75"
+              strokeWidth="3"
               strokeLinecap="round"
               strokeLinejoin="round"
               className="transition-all duration-300 ease-out"
@@ -161,36 +218,36 @@ export default function LineChartAnalysis({
           )}
 
           {/* Points */}
-          {points.map((pt, idx) => (
+          {pts.map((pt, idx) => (
             <circle
               key={`pt-${idx}`}
               cx={pt.x}
               cy={pt.y}
-              r={hoveredPoint?.index === idx ? 5.5 : 3.5}
+              r={hoveredPoint?.index === idx ? 6 : 4}
               fill="#ffffff"
               stroke={accent}
-              strokeWidth={hoveredPoint?.index === idx ? 3 : 2}
+              strokeWidth={hoveredPoint?.index === idx ? 3 : 2.25}
               className="transition-all duration-150"
             />
           ))}
 
           {/* Hover Crosshair indicator */}
-          {hoveredPoint && (
+          {hoveredPoint && pts[hoveredPoint.index] && (
             <g className="pointer-events-none">
               <line
-                x1={hoveredPoint.x}
-                x2={hoveredPoint.x}
-                y1={PT}
-                y2={PT + chartH}
+                x1={pts[hoveredPoint.index].x}
+                x2={pts[hoveredPoint.index].x}
+                y1={padT}
+                y2={padT + cH}
                 stroke={accent}
                 strokeWidth="1"
                 strokeDasharray="3 3"
                 opacity="0.6"
               />
               <circle
-                cx={hoveredPoint.x}
-                cy={hoveredPoint.y}
-                r="5"
+                cx={pts[hoveredPoint.index].x}
+                cy={pts[hoveredPoint.index].y}
+                r="5.5"
                 fill={accent}
                 stroke="#ffffff"
                 strokeWidth="2.5"
@@ -199,15 +256,15 @@ export default function LineChartAnalysis({
           )}
 
           {/* X-axis labels */}
-          {points.map((pt, idx) => (
+          {pts.map((pt, idx) => (
             <text
               key={`x-${idx}`}
               x={pt.x}
-              y={H - 12}
+              y={svgH - 10}
               textAnchor="middle"
-              fontSize="11"
+              fontSize={labelFontSize}
               fontWeight="600"
-              fill={hoveredPoint?.index === idx ? accent : "#94a3b8"}
+              fill={hoveredPoint?.index === idx ? accent : "#64748b"}
               className="transition-colors duration-150"
             >
               {pt.data.label}
@@ -218,10 +275,12 @@ export default function LineChartAnalysis({
         {/* Clean, minimalist tooltip */}
         {hoveredPoint && (
           <div
-            className="absolute z-30 pointer-events-none transform -translate-x-1/2 -translate-y-full mb-2 px-3 py-1.5 bg-gray-900 text-white rounded-lg shadow-lg text-xs transition-all duration-75"
+            className="absolute z-30 pointer-events-none px-3 py-1.5 bg-gray-900 text-white rounded-lg shadow-lg text-xs whitespace-nowrap transition-all duration-75"
             style={{
-              left: `${hoveredPoint.percentX}%`,
-              top: `${Math.max(10, hoveredPoint.percentY - 2)}%`
+              ...tooltipHorizontalStyle,
+              top: `${hoveredPoint.percentY}%`,
+              marginTop: showBelow ? "12px" : "-12px",
+              transform: `${tooltipHorizontalStyle.transform || ""} ${showBelow ? "translateY(0)" : "translateY(-100%)"}`.trim()
             }}
           >
             <div className="font-semibold text-gray-300 text-[10px]">
@@ -233,6 +292,13 @@ export default function LineChartAnalysis({
           </div>
         )}
       </div>
+    );
+  };
+
+  return (
+    <div className="relative w-full select-none">
+      <div className="sm:hidden">{renderChart(400, 195, 11, true)}</div>
+      <div className="hidden sm:block">{renderChart(W, H, 11, false)}</div>
     </div>
   );
 }

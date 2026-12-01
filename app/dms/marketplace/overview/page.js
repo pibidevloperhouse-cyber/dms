@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { FaArrowLeft, FaSearch, FaCheck, FaShieldAlt, FaLink, FaArrowRight, FaLock, FaBriefcase, FaPowerOff, FaEllipsisV, FaMapMarkerAlt, FaRegBookmark, FaFilter, FaChevronDown, FaRedoAlt, FaThLarge, FaUser, FaUserCircle, FaSignOutAlt, FaRegBell, FaBell, FaHandshake, FaEnvelope, FaBuilding, FaPhone, FaGlobe, FaEdit, FaCheckCircle, FaTimes, FaChartLine, FaFolderOpen, FaRegClock, FaPlus, FaDatabase, FaCog } from "react-icons/fa";
 import { OverviewStatCard, AnalysisBoard } from "@/components/overview";
 import { METRIC_IDS } from "@/services/overviewAnalyticsService";
+import { getBestBuyerMatch } from "@/lib/signalScore";
 
 export default function OverviewPage() {
   const [userRole, setUserRole] = useState(null);
@@ -72,14 +73,39 @@ export default function OverviewPage() {
     setUserRole(lowerRole);
     setUserName(localStorage.getItem('userName') || 'bala kumar');
 
-    // Fetch active data from the database
+    const currentUserId = localStorage.getItem('userId') || '';
+    const cacheKey = `overview_cache_${currentUserId}_${lowerRole}`;
+
+    // Instant hydration from sessionStorage cache so counts render immediately
+    try {
+      const cachedRaw = sessionStorage.getItem(cacheKey);
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (cached.opportunities) setOpportunities(cached.opportunities);
+        if (cached.buyerProfiles) setBuyerProfiles(cached.buyerProfiles);
+        if (cached.workspaces) setWorkspaces(cached.workspaces);
+        if (cached.overviewMetrics) setOverviewMetrics(cached.overviewMetrics);
+      }
+    } catch (e) {}
+
+    const saveCache = (patch) => {
+      try {
+        const prev = JSON.parse(sessionStorage.getItem(cacheKey) || '{}');
+        sessionStorage.setItem(cacheKey, JSON.stringify({ ...prev, ...patch }));
+      } catch (e) {}
+    };
+
+    // Fetch active data from the database in parallel
     const fetchData = async () => {
       try {
         const res = await fetch('/api/dms/marketplace');
         if (res.ok) {
           const data = await res.json();
-          setOpportunities(data.teasers || []);
-          setBuyerProfiles(data.buyers || []);
+          const teasers = data.teasers || [];
+          const buyers = data.buyers || [];
+          setOpportunities(teasers);
+          setBuyerProfiles(buyers);
+          saveCache({ opportunities: teasers, buyerProfiles: buyers });
         }
       } catch (err) {
         console.error("Failed to fetch marketplace deals:", err);
@@ -88,30 +114,32 @@ export default function OverviewPage() {
 
     const fetchWorkspaces = async () => {
       if (lowerRole === 'buyer') {
-        const userId = localStorage.getItem('userId');
-        if (!userId) return;
+        if (!currentUserId) return;
         try {
-          const res = await fetch(`/api/dms/buyer-deals?buyerId=${userId}`);
+          const res = await fetch(`/api/dms/buyer-deals?buyerId=${currentUserId}`);
           if (res.ok) {
             const data = await res.json();
-            setWorkspaces(data.deals || []);
+            const deals = data.deals || [];
+            setWorkspaces(deals);
+            saveCache({ workspaces: deals });
           }
         } catch (error) {
           console.error("Failed to fetch buyer deals", error);
         }
       } else {
         const companyId = localStorage.getItem('companyId');
-        const userId = localStorage.getItem('userId');
         const vdrRoleItem = localStorage.getItem('vdrRole') || 'external_user';
         setVdrRole(vdrRoleItem);
 
         if (!companyId) return;
 
         try {
-          const res = await fetch(`/api/dms/projects?companyId=${companyId}&userId=${userId}&role=${vdrRoleItem}`);
+          const res = await fetch(`/api/dms/projects?companyId=${companyId}&userId=${currentUserId}&role=${vdrRoleItem}`);
           if (res.ok) {
             const data = await res.json();
-            setWorkspaces(data.projects || []);
+            const projects = data.projects || [];
+            setWorkspaces(projects);
+            saveCache({ workspaces: projects });
           }
         } catch (error) {
           console.error("Failed to fetch projects", error);
@@ -122,25 +150,23 @@ export default function OverviewPage() {
     const fetchOverviewMetrics = async () => {
       try {
         const companyId = localStorage.getItem('companyId');
-        const userId = localStorage.getItem('userId');
         const params = new URLSearchParams();
         if (companyId) params.set('companyId', companyId);
-        if (userId) params.set('userId', userId);
+        if (currentUserId) params.set('userId', currentUserId);
         if (lowerRole) params.set('role', lowerRole);
 
         const res = await fetch(`/api/dms/overview?${params.toString()}`);
         if (res.ok) {
           const data = await res.json();
           setOverviewMetrics(data);
+          saveCache({ overviewMetrics: data });
         }
       } catch (err) {
         console.error("Failed to fetch overview metrics:", err);
       }
     };
 
-    fetchData();
-    fetchWorkspaces();
-    fetchOverviewMetrics();
+    Promise.all([fetchData(), fetchWorkspaces(), fetchOverviewMetrics()]);
   }, [router]);
 
   const [openDropdownId, setOpenDropdownId] = useState(null);
@@ -203,24 +229,24 @@ export default function OverviewPage() {
 
         {/* Logged-in Overview View */}
         {userRole && activeTab === 'overview' && (
-          <div className="pt-8 px-4 md:px-8 lg:px-12 max-w-[1500px] w-full mx-auto pb-20">
+          <div className="pt-5 md:pt-8 px-4 md:px-8 lg:px-12 max-w-[1500px] w-full mx-auto pb-20">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-6">
-              <div className="space-y-2">
-                <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 md:mb-8 gap-4 md:gap-6">
+              <div className="space-y-1.5 md:space-y-2">
+                <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-gray-900">
                   Welcome back, {userName ? userName.split(' ')[0] : 'Vairajothi'}
                 </h1>
                 <p className="text-gray-500 text-sm md:text-base">Here is a snapshot of your deal pipeline and new opportunities.</p>
               </div>
-              <div className="flex gap-3">
-                <button onClick={() => router.push('/dms/marketplace/find_deal')} className="flex items-center gap-2 bg-[#008f70] hover:bg-[#007058] text-white px-5 py-2.5 rounded-lg text-sm font-bold transition-colors shadow-sm">
+              <div className="flex gap-3 w-full md:w-auto">
+                <button onClick={() => router.push('/dms/marketplace/find_deal')} className="w-full md:w-auto flex items-center justify-center gap-2 bg-[#008f70] hover:bg-[#007058] text-white px-5 py-3 md:py-2.5 rounded-xl md:rounded-lg text-sm font-bold transition-colors shadow-sm cursor-pointer">
                   <FaSearch /> Find New Deals
                 </button>
               </div>
             </div>
 
             {/* Stats Overview - Interactive Selection */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6 mb-6 md:mb-8">
               <OverviewStatCard
                 id={METRIC_IDS.MATCHING_OPPORTUNITIES}
                 title="Matching Opportunities"
@@ -287,84 +313,246 @@ export default function OverviewPage() {
             />
 
             {/* Bottom Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* Left Column: Recent Activity */}
-              <div className="lg:col-span-2 h-full">
-                <div className="bg-white rounded-xl shadow-[0_2px_15px_rgb(0,0,0,0.02)] border border-gray-200 p-4 sm:p-6 md:p-8 h-full flex flex-col">
-                  <div className="flex justify-between items-center mb-4 sm:mb-6">
-                    <h2 className="text-base sm:text-lg font-bold text-gray-900">Your Active Pipeline</h2>
-                    <button onClick={() => router.push('/dms/marketplace/tracker')} className="text-xs sm:text-sm font-bold text-teal-600 hover:text-teal-700 whitespace-nowrap">View Tracker</button>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
+              {/* Left Column: Workspace Status Counts */}
+              <div className="h-full">
+                <div className="bg-white rounded-2xl shadow-[0_2px_15px_rgb(0,0,0,0.02)] border border-gray-200 p-4 sm:p-6 md:p-8 h-full flex flex-col justify-between relative overflow-hidden">
+                  {/* Subtle Top-Right Mint Wave Accent */}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 220 110"
+                    fill="none"
+                    className="pointer-events-none absolute top-0 right-0 w-44 opacity-50"
+                  >
+                    <path d="M40,0 C95,55 150,20 220,80 L220,0 Z" fill="#e6fbf2" />
+                    <path d="M95,0 C140,42 175,18 220,55 L220,0 Z" fill="#ccf5e4" />
+                  </svg>
+
+                  <div className="relative z-10 flex justify-between items-center mb-5 sm:mb-6 gap-2">
+                    <h2 className="text-base sm:text-lg font-bold text-gray-900">Workspace</h2>
+                    <button
+                      type="button"
+                      onClick={() => router.push('/dms/marketplace/workspace')}
+                      className="text-xs sm:text-sm font-bold text-[#008f70] hover:text-[#007058] whitespace-nowrap cursor-pointer"
+                    >
+                      Open Workspace
+                    </button>
                   </div>
 
-                  <div className="space-y-3 sm:space-y-4">
-                    {overviewMetrics.deals && overviewMetrics.deals.length > 0 ? (
-                      overviewMetrics.deals.slice(0, 3).map((deal, idx) => {
-                        const initials = deal.dealName ? deal.dealName.substring(0, 2).toUpperCase() : 'DL';
-                        const isSigned = deal.ndaStatus === 'signed';
-                        return (
-                          <div 
-                            key={deal.id || idx}
+                  {(() => {
+                    const summaryCards = [
+                      {
+                        label: 'Approved',
+                        count: workspaces.filter((ws) => ws.status?.toLowerCase() === 'active').length,
+                        cardClass: 'bg-emerald-50/50 border-emerald-200/80 hover:border-emerald-300',
+                        valueClass: 'text-emerald-700',
+                        labelClass: 'text-emerald-600',
+                      },
+                      {
+                        label: 'Pending',
+                        count: workspaces.filter((ws) => ws.status?.toLowerCase() === 'inactive' || (ws.pendingProposalsCount || 0) > 0).length,
+                        cardClass: 'bg-amber-50/60 border-amber-200/80 hover:border-amber-300',
+                        valueClass: 'text-amber-700',
+                        labelClass: 'text-amber-600',
+                      },
+                      {
+                        label: 'Rejected',
+                        count: workspaces.filter((ws) => ws.status?.toLowerCase() === 'rejected').length,
+                        cardClass: 'bg-red-50/50 border-red-200/80 hover:border-red-300',
+                        valueClass: 'text-red-600',
+                        labelClass: 'text-red-500',
+                      },
+                    ];
+
+                    return (
+                      <div className="grid grid-cols-3 gap-2.5 sm:gap-4 my-auto">
+                        {summaryCards.map((item) => (
+                          <button
+                            key={item.label}
+                            type="button"
                             onClick={() => router.push('/dms/marketplace/workspace')}
-                            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 p-3.5 sm:p-4 rounded-xl border border-gray-200 bg-gray-50/60 hover:bg-gray-100/70 transition-all cursor-pointer group"
+                            className={`rounded-xl border py-5 px-2 sm:py-6 sm:px-4 flex flex-col items-center justify-center text-center transition-all cursor-pointer hover:shadow-sm ${item.cardClass}`}
                           >
-                            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                              <div className={`w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-lg ${idx % 2 === 0 ? 'bg-[#00527c]' : 'bg-[#008f70]'} text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-sm group-hover:scale-105 transition-transform`}>
-                                {initials}
-                              </div>
-                              <div className="min-w-0 flex-1">
-                                <p className="text-sm font-bold text-gray-900 mb-0.5 truncate">{deal.dealName}</p>
-                                <p className="text-xs font-medium sm:font-semibold text-gray-500 truncate">M&amp;A Transaction &bull; Virtual Data Room</p>
-                              </div>
-                            </div>
-                            <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 sm:gap-1.5 pl-[52px] sm:pl-0 shrink-0">
-                              <span className={`whitespace-nowrap inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider ${
-                                isSigned 
-                                  ? 'bg-green-100 text-green-700 border border-green-200' 
-                                  : 'bg-yellow-100 text-yellow-700 border border-yellow-200'
-                              }`}>
-                                {isSigned ? 'Due Diligence' : 'NDA Pending'}
-                              </span>
-                              <span className="text-[11px] font-medium text-gray-400 whitespace-nowrap">
-                                {isSigned ? 'NDA Cleared' : 'Action Required'}
-                              </span>
-                            </div>
-                          </div>
-                        );
-                      })
-                    ) : (
-                      <div className="p-8 text-center text-gray-400 text-sm">
-                        No active pipeline deals found.
+                            <span className={`text-2xl sm:text-3xl md:text-4xl font-black mb-1 ${item.valueClass}`}>
+                              {item.count}
+                            </span>
+                            <span className={`text-xs md:text-sm font-bold ${item.labelClass}`}>
+                              {item.label}
+                            </span>
+                          </button>
+                        ))}
                       </div>
-                    )}
-                  </div>
+                    );
+                  })()}
                 </div>
               </div>
 
               {/* Right Column: Recommendations */}
               <div className="h-full">
-                <div className="bg-white rounded-xl shadow-[0_2px_15px_rgb(0,0,0,0.02)] border border-gray-200 p-6 md:p-8 text-gray-900 relative overflow-hidden group h-full flex flex-col">
-                  <div className="relative z-10 flex-1 flex flex-col">
-                    <div className="flex items-center gap-2 mb-2">
-                      <FaBriefcase className="text-[#008f70]" />
-                      <h2 className="text-lg font-bold text-gray-900">Recommended for You</h2>
-                    </div>
-                    <p className="text-xs font-medium text-gray-500 mb-6 leading-relaxed">Based on your investment mandate, we found a highly relevant new teaser.</p>
+                {(() => {
+                  const currentCompanyId = isMounted && typeof window !== 'undefined' ? localStorage.getItem('companyId') : null;
+                  const sellerActiveTeasers = opportunities.filter(
+                    (t) =>
+                      (currentCompanyId && t.companyId === currentCompanyId) ||
+                      workspaces.some((ws) => ws.id === t.projectId)
+                  );
 
-                    <div className="bg-gray-100/50 rounded-xl p-5 border border-gray-300 hover:border-[#008f70] hover:shadow-md transition-all cursor-pointer flex-1 flex flex-col" onClick={() => router.push('/dms/marketplace/find_deal')}>
-                      <div className="flex justify-between items-start mb-3">
-                        <span className="px-2.5 py-1 bg-teal-50 text-teal-700 text-[10px] font-bold uppercase tracking-wider rounded-md border border-teal-200">98% Match</span>
-                      </div>
-                      <h3 className="font-bold text-base mb-1.5 text-gray-900">Project Horizon</h3>
-                      <p className="text-xs text-gray-500 mb-4 line-clamp-2 leading-relaxed">SaaS workflow automation platform with $12M ARR. High retention and proven enterprise scalability.</p>
+                  const topBuyer = userRole === 'seller' && buyerProfiles.length > 0
+                    ? [...buyerProfiles]
+                        .map((buyer) => ({
+                          ...buyer,
+                          signalMatch: getBestBuyerMatch(sellerActiveTeasers, buyer)
+                        }))
+                        .sort((a, b) => {
+                          const scoreDiff = (b.signalMatch?.numericScore || 0) - (a.signalMatch?.numericScore || 0);
+                          if (scoreDiff !== 0) return scoreDiff;
+                          return (a.name || '').localeCompare(b.name || '');
+                        })[0]
+                    : null;
 
-                      <div className="mt-auto pt-4">
-                        <button className="w-full py-2.5 bg-gray-800 border border-transparent text-white text-xs font-bold rounded-lg hover:bg-gray-800 transition-colors shadow-sm">
-                          View Teaser
-                        </button>
+                  const topOpportunity = userRole !== 'seller' && opportunities.length > 0 ? opportunities[0] : null;
+
+                  const recTitle = topBuyer
+                    ? topBuyer.name
+                    : topOpportunity
+                      ? (topOpportunity.projectName || topOpportunity.name || 'Featured Opportunity')
+                      : 'Project Horizon';
+
+                  const recDesc = topBuyer
+                    ? (topBuyer.description || topBuyer.investmentMandate || `${topBuyer.investorType || 'M&A'} investor${topBuyer.country ? ` based in ${topBuyer.country}` : ''}.`)
+                    : topOpportunity
+                      ? (topOpportunity.description || topOpportunity.summary || 'Vetted M&A opportunity matching your investment criteria.')
+                      : 'SaaS workflow automation platform with $12M ARR. High retention and proven enterprise scalability.';
+
+                  const recSubtitle = topBuyer
+                    ? 'Highest signal score buyer matching your deal.'
+                    : 'Based on your investment mandate, we found a highly relevant new teaser.';
+
+                  const recTagOne = topBuyer
+                    ? (topBuyer.investorType || 'M&A Investor')
+                    : (topOpportunity?.industry || 'Technology / SaaS');
+
+                  const recTagTwo = topBuyer
+                    ? (topBuyer.country || 'Global')
+                    : (topOpportunity?.country || topOpportunity?.location || 'Global');
+
+                  const scoreLabel = topBuyer
+                    ? (topBuyer.signalMatch?.hasTeaser ? `${topBuyer.signalMatch.score} / 10` : 'Top Fit')
+                    : topOpportunity
+                      ? '9.8 / 10'
+                      : '9.8 / 10';
+
+                  const recButtonText = topBuyer ? 'Explore company' : 'View Teaser';
+
+                  return (
+                    <div className="bg-white rounded-2xl shadow-[0_2px_15px_rgb(0,0,0,0.02)] border border-gray-200 p-4 sm:p-6 text-gray-900 relative overflow-hidden group h-full flex flex-col">
+                      {/* Subtle Top-Right Mint Wave Accent */}
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 220 110"
+                        fill="none"
+                        className="pointer-events-none absolute top-0 right-0 w-44 opacity-50"
+                      >
+                        <path d="M40,0 C95,55 150,20 220,80 L220,0 Z" fill="#e6fbf2" />
+                        <path d="M95,0 C140,42 175,18 220,55 L220,0 Z" fill="#ccf5e4" />
+                      </svg>
+
+                      <div className="relative z-10 flex-1 flex flex-col">
+                        {/* Header */}
+                        <div className="flex items-start gap-3 mb-4">
+                          <div className="w-10 h-10 rounded-xl bg-[#e6fbf2] text-[#008f70] flex items-center justify-center shrink-0">
+                            <FaBriefcase className="text-base" />
+                          </div>
+                          <div className="min-w-0">
+                            <h2 className="text-base sm:text-lg font-extrabold text-gray-900 leading-tight">Recommended for You</h2>
+                            <p className="text-xs font-medium text-gray-500 mt-0.5 leading-relaxed">{recSubtitle}</p>
+                          </div>
+                        </div>
+
+                        {/* Inner Recommendation Card */}
+                        <div
+                          className="bg-white rounded-2xl p-4 sm:p-5 border border-gray-200/90 shadow-[0_4px_18px_rgba(15,23,42,0.04)] hover:border-[#008f70]/60 transition-all cursor-pointer flex-1 flex flex-col justify-between gap-4"
+                          onClick={() => router.push('/dms/marketplace/find_deal')}
+                        >
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            {/* Left: Architectural Thumbnail + Info */}
+                            <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-3.5 min-w-0 flex-1">
+                              <div className="w-full h-32 sm:w-[72px] sm:h-[72px] rounded-xl overflow-hidden shrink-0 bg-gradient-to-br from-[#0ea5e9] via-[#0284c7] to-[#0f172a] border border-sky-200/60 shadow-xs relative">
+                                <svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" fill="none" className="w-full h-full">
+                                  <defs>
+                                    <linearGradient id="recBldgSky" x1="0" y1="0" x2="1" y2="1">
+                                      <stop offset="0%" stopColor="#bae6fd" />
+                                      <stop offset="100%" stopColor="#0284c7" />
+                                    </linearGradient>
+                                  </defs>
+                                  <rect width="160" height="90" fill="url(#recBldgSky)" />
+                                  <polygon points="28,90 28,22 88,8 88,90" fill="#0f4c81" />
+                                  <polygon points="88,90 88,8 134,26 134,90" fill="#0369a1" />
+                                  <polygon points="10,90 10,50 36,42 36,90" fill="#38bdf8" fillOpacity="0.5" />
+                                  <line x1="42" y1="20" x2="42" y2="90" stroke="#e0f2fe" strokeWidth="1.4" strokeOpacity="0.6" />
+                                  <line x1="56" y1="16" x2="56" y2="90" stroke="#e0f2fe" strokeWidth="1.4" strokeOpacity="0.6" />
+                                  <line x1="72" y1="12" x2="72" y2="90" stroke="#e0f2fe" strokeWidth="1.4" strokeOpacity="0.6" />
+                                  <line x1="102" y1="16" x2="102" y2="90" stroke="#bae6fd" strokeWidth="1.4" strokeOpacity="0.45" />
+                                  <line x1="118" y1="22" x2="118" y2="90" stroke="#bae6fd" strokeWidth="1.4" strokeOpacity="0.45" />
+                                </svg>
+                              </div>
+
+                              <div className="min-w-0 flex-1">
+                                <h3 className="font-extrabold text-lg text-gray-900 leading-snug break-words">{recTitle}</h3>
+                                <p className="text-xs sm:text-sm text-gray-500 mt-0.5 leading-relaxed">{recDesc}</p>
+                                <div className="flex flex-wrap items-center gap-2 mt-2.5">
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#e6fbf2] text-[#007058] text-[11px] font-bold">
+                                    <FaBuilding className="text-[10px]" />
+                                    <span>{recTagOne}</span>
+                                  </span>
+                                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 text-[11px] font-semibold">
+                                    <FaMapMarkerAlt className="text-[10px] text-slate-400" />
+                                    <span>{recTagTwo}</span>
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Right / Mobile Stacked: Signal Score Badge with Laurel Wreaths */}
+                            <div className="flex flex-col items-center justify-center gap-1.5 bg-[#f0fdf8] sm:bg-transparent rounded-xl py-3 px-4 sm:p-0 sm:pl-4 sm:border-l border-emerald-100/80 sm:border-gray-100 shrink-0">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-slate-400">
+                                SIGNAL SCORE
+                              </span>
+                              <div className="flex items-center gap-1.5">
+                                {/* Left Laurel */}
+                                <svg viewBox="0 0 18 32" fill="none" className="w-4 h-7 sm:w-3.5 sm:h-6 text-[#008f70] shrink-0">
+                                  <path d="M14 28C8 24 5 18 6 10C6.5 6 8.5 3.5 11 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                                  <ellipse cx="7" cy="22" rx="2.5" ry="1.3" transform="rotate(-35 7 22)" fill="currentColor" />
+                                  <ellipse cx="5.5" cy="16" rx="2.5" ry="1.3" transform="rotate(-20 5.5 16)" fill="currentColor" />
+                                  <ellipse cx="6.5" cy="10" rx="2.4" ry="1.2" transform="rotate(5 6.5 10)" fill="currentColor" />
+                                </svg>
+                                <span className="px-4 py-1.5 rounded-full bg-[#008f70] text-white font-extrabold text-base tracking-tight shadow-xs whitespace-nowrap">
+                                  {scoreLabel}
+                                </span>
+                                {/* Right Laurel */}
+                                <svg viewBox="0 0 18 32" fill="none" className="w-4 h-7 sm:w-3.5 sm:h-6 text-[#008f70] shrink-0 -scale-x-100">
+                                  <path d="M14 28C8 24 5 18 6 10C6.5 6 8.5 3.5 11 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                                  <ellipse cx="7" cy="22" rx="2.5" ry="1.3" transform="rotate(-35 7 22)" fill="currentColor" />
+                                  <ellipse cx="5.5" cy="16" rx="2.5" ry="1.3" transform="rotate(-20 5.5 16)" fill="currentColor" />
+                                  <ellipse cx="6.5" cy="10" rx="2.4" ry="1.2" transform="rotate(5 6.5 10)" fill="currentColor" />
+                                </svg>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Explore CTA Button */}
+                          <button
+                            type="button"
+                            className="w-full py-3 bg-[#008f70] hover:bg-[#007058] active:scale-[0.99] text-white text-sm font-bold rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+                          >
+                            <span>{recButtonText}</span>
+                            <FaArrowRight className="text-xs" />
+                          </button>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </div>
+                  );
+                })()}
               </div>
             </div>
           </div>

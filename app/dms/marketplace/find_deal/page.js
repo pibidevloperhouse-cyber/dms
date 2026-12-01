@@ -4,7 +4,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getBestBuyerMatch } from "@/lib/signalScore";
-import { FaArrowLeft, FaSearch, FaCheck, FaShieldAlt, FaLink, FaArrowRight, FaLock, FaBriefcase, FaPowerOff, FaEllipsisV, FaMapMarkerAlt, FaRegBookmark, FaFilter, FaChevronDown, FaChevronLeft, FaChevronRight, FaRedoAlt, FaThLarge, FaUser, FaUserCircle, FaSignOutAlt, FaRegBell, FaBell, FaHandshake, FaEnvelope, FaBuilding, FaPhone, FaGlobe, FaEdit, FaCheckCircle, FaTimes, FaChartLine, FaFolderOpen, FaRegClock, FaPlus, FaDatabase, FaCog, FaCalendarAlt, FaDollarSign, FaUsers } from "react-icons/fa";
+import { Calendar, History, TrendingUp, TrendingDown, ArrowDownAZ, ArrowUpAZ } from "lucide-react";
+import { FaArrowLeft, FaSearch, FaCheck, FaShieldAlt, FaLink, FaArrowRight, FaLock, FaBriefcase, FaPowerOff, FaEllipsisV, FaMapMarkerAlt, FaRegBookmark, FaBookmark, FaFilter, FaChevronDown, FaChevronLeft, FaChevronRight, FaRedoAlt, FaThLarge, FaUser, FaUserCircle, FaSignOutAlt, FaRegBell, FaBell, FaHandshake, FaEnvelope, FaBuilding, FaPhone, FaGlobe, FaEdit, FaCheckCircle, FaTimes, FaChartLine, FaFolderOpen, FaRegClock, FaPlus, FaDatabase, FaCog, FaCalendarAlt, FaDollarSign, FaUsers } from "react-icons/fa";
 
 export default function MarketplacePage() {
   const [userRole, setUserRole] = useState(null);
@@ -22,6 +23,7 @@ export default function MarketplacePage() {
   const [opportunities, setOpportunities] = useState([]);
   const [buyerProfiles, setBuyerProfiles] = useState([]);
   const [sentInterests, setSentInterests] = useState([]);
+  const [savedBuyers, setSavedBuyers] = useState([]);
   const [workspaces, setWorkspaces] = useState([]);
   const [vdrRole, setVdrRole] = useState('external_user');
   const [verificationStatus, setVerificationStatus] = useState('unverified');
@@ -29,6 +31,11 @@ export default function MarketplacePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [selectedBuyer, setSelectedBuyer] = useState(null);
   const [isViewMoreModalOpen, setIsViewMoreModalOpen] = useState(false);
+  const [buyerModalSections, setBuyerModalSections] = useState({
+    overview: true,
+    snapshot: true,
+    details: false,
+  });
   const [selectedDeal, setSelectedDeal] = useState(null);
   const [isDealModalOpen, setIsDealModalOpen] = useState(false);
   const [isRequestFormOpen, setIsRequestFormOpen] = useState(false);
@@ -51,6 +58,10 @@ export default function MarketplacePage() {
   const [companyTypeFilter, setCompanyTypeFilter] = useState('All Company Types');
   const [locationFilter, setLocationFilter] = useState('All Locations');
   const [dealTypeFilter, setDealTypeFilter] = useState('All Deal Types');
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [showMobileSort, setShowMobileSort] = useState(false);
+  const [sortBy, setSortBy] = useState('Newest First');
+  const [pendingSortBy, setPendingSortBy] = useState('Newest First');
   const [currentPage, setCurrentPage] = useState(1);
   const ITEMS_PER_PAGE = 9;
   const router = useRouter();
@@ -96,6 +107,19 @@ export default function MarketplacePage() {
 
   useEffect(() => {
     setIsMounted(true);
+
+    const syncFromStorage = () => {
+      try {
+        const uid = localStorage.getItem('userId') || 'default';
+        const rawSaved = localStorage.getItem(`saved_buyers_${uid}`);
+        if (rawSaved) setSavedBuyers(JSON.parse(rawSaved));
+        const rawSent = localStorage.getItem(`sent_interests_${uid}`);
+        setSentInterests(rawSent ? (JSON.parse(rawSent) || []) : []);
+      } catch (e) {}
+    };
+    syncFromStorage();
+    window.addEventListener('storage', syncFromStorage);
+    window.addEventListener('sent-interests-updated', syncFromStorage);
 
     // Ignore sessionStorage for find_deal to force it to render the marketplace view
     // const savedTab = sessionStorage.getItem('marketplaceTab');
@@ -199,6 +223,10 @@ export default function MarketplacePage() {
 
     fetchData();
     fetchWorkspaces();
+    return () => {
+      window.removeEventListener('storage', syncFromStorage);
+      window.removeEventListener('sent-interests-updated', syncFromStorage);
+    };
   }, [router]);
 
   const [openDropdownId, setOpenDropdownId] = useState(null);
@@ -252,6 +280,23 @@ export default function MarketplacePage() {
       signalMatch: getBestBuyerMatch(sellerActiveTeasers, buyer)
     }))
     .sort((a, b) => {
+      if (sortBy === 'Oldest First') {
+        return new Date(a.createdAt || 0) - new Date(b.createdAt || 0);
+      }
+      if (sortBy === 'Lowest Signal Score') {
+        const diff = (a.signalMatch?.numericScore || 0) - (b.signalMatch?.numericScore || 0);
+        if (diff !== 0) return diff;
+      }
+      if (sortBy === 'Company Name (A–Z)') {
+        return (a.name || '').localeCompare(b.name || '');
+      }
+      if (sortBy === 'Company Name (Z–A)') {
+        return (b.name || '').localeCompare(a.name || '');
+      }
+      if (sortBy === 'Newest First') {
+        const timeDiff = new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+        if (timeDiff !== 0) return timeDiff;
+      }
       const scoreDiff = (b.signalMatch?.numericScore || 0) - (a.signalMatch?.numericScore || 0);
       if (scoreDiff !== 0) return scoreDiff;
       return (a.name || '').localeCompare(b.name || '');
@@ -627,11 +672,11 @@ export default function MarketplacePage() {
 
         {/* Logged-in Marketplace View */}
         {userRole && (
-          <div className="pt-8 px-4 md:px-8 lg:px-12 max-w-[1500px] w-full mx-auto pb-20">
+          <div className="pt-5 md:pt-8 px-4 md:px-8 lg:px-12 max-w-[1500px] w-full mx-auto pb-20">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-6">
-              <div className="space-y-2">
-                <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-5 md:mb-8 gap-3 md:gap-6">
+              <div className="space-y-1.5 md:space-y-2">
+                <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-gray-900">
                   {userRole === 'seller' ? (
                     <>Find <span className="text-transparent bg-clip-text bg-teal-600">Buyers</span></>
                   ) : (
@@ -640,7 +685,7 @@ export default function MarketplacePage() {
                 </h1>
                 <p className="text-gray-500 text-sm md:text-base">Discover premium, vetted acquisition targets. Filter by your exact mandate and request access to anonymous teasers.</p>
               </div>
-              <div className="flex items-center gap-3 text-sm font-semibold text-gray-700 bg-white px-5 py-2.5 rounded-full shadow-sm border border-gray-200/60">
+              <div className="flex items-center gap-2.5 md:gap-3 text-sm font-semibold text-gray-900 md:text-gray-700 bg-transparent md:bg-white px-0 py-0 md:px-5 md:py-2.5 rounded-full md:shadow-sm md:border md:border-gray-200/60">
                 <span className="flex h-2.5 w-2.5 relative">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
@@ -659,8 +704,330 @@ export default function MarketplacePage() {
               </div>
             </div>
 
-            {/* Filters Area Box 1 */}
-            <div className="bg-white rounded-xl p-5 shadow-[0_4px_20px_rgb(0,0,0,0.02)] border border-gray-200 mb-4 flex flex-col md:flex-row gap-4 w-full items-end">
+            {/* Mobile Search + Filters Pill + Sort Pill */}
+            <div className="md:hidden mb-6 space-y-3">
+              <div className="relative bg-white rounded-2xl border border-gray-200 shadow-2xs flex items-center px-4 py-3">
+                <FaSearch className="text-gray-400 w-4 h-4 shrink-0 mr-3" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
+                  placeholder={userRole === 'seller' ? "Search buyers, industry..." : "Search deals, industry..."}
+                  className="w-full bg-transparent border-none text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-0"
+                />
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowMobileFilters((v) => !v)}
+                  className={`shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-full border text-sm font-semibold transition-colors cursor-pointer ${
+                    showMobileFilters
+                      ? 'bg-[#008f70] text-white border-[#008f70]'
+                      : 'bg-white text-gray-800 border-gray-200 shadow-2xs'
+                  }`}
+                >
+                  <FaFilter className="w-3.5 h-3.5" />
+                  <span>Filters</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPendingSortBy(sortBy);
+                    setShowMobileSort(true);
+                  }}
+                  className="flex-1 min-w-0 flex items-center justify-between gap-2 bg-white border border-gray-200 rounded-full py-2.5 px-4 text-sm font-semibold text-gray-800 shadow-2xs cursor-pointer"
+                >
+                  <span className="truncate">{sortBy}</span>
+                  <FaChevronDown className="text-gray-500 text-[11px] shrink-0" />
+                </button>
+              </div>
+            </div>
+
+            {/* Mobile Sort By Bottom Sheet */}
+            {showMobileSort && (
+              <div
+                className="fixed inset-0 z-50 md:hidden bg-slate-900/40 backdrop-blur-[1px] flex items-end"
+                onClick={() => setShowMobileSort(false)}
+              >
+                <div
+                  className="w-full bg-white rounded-t-3xl pt-3 pb-6 px-5 shadow-2xl max-h-[85dvh] overflow-y-auto"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {/* Drag Handle */}
+                  <div className="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-4" />
+
+                  {/* Header */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h2 className="text-xl font-extrabold text-gray-900">Sort By</h2>
+                      <p className="text-sm text-gray-500 mt-0.5">
+                        {userRole === 'seller'
+                          ? 'Choose how you want to view buyers.'
+                          : 'Choose how you want to view deals.'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label="Close sort options"
+                      onClick={() => setShowMobileSort(false)}
+                      className="p-1.5 text-gray-500 hover:text-gray-900 rounded-lg cursor-pointer"
+                    >
+                      <FaTimes className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="border-b border-gray-100 my-4" />
+
+                  {/* Sort Options */}
+                  <div className="space-y-1.5">
+                    {[
+                      { label: 'Newest First', icon: Calendar },
+                      { label: 'Oldest First', icon: History },
+                      { label: 'Highest Signal Score', icon: TrendingUp },
+                      { label: 'Lowest Signal Score', icon: TrendingDown },
+                      { label: 'Company Name (A–Z)', icon: ArrowDownAZ },
+                      { label: 'Company Name (Z–A)', icon: ArrowUpAZ },
+                    ].map((opt) => {
+                      const Icon = opt.icon;
+                      const selected = pendingSortBy === opt.label;
+                      return (
+                        <button
+                          key={opt.label}
+                          type="button"
+                          onClick={() => setPendingSortBy(opt.label)}
+                          className={`w-full flex items-center justify-between px-4 py-3.5 rounded-2xl text-sm font-semibold transition-colors cursor-pointer ${
+                            selected
+                              ? 'bg-[#e6fbf2] text-[#008f70]'
+                              : 'text-gray-700 hover:bg-gray-50'
+                          }`}
+                        >
+                          <span className="flex items-center gap-3">
+                            <Icon size={18} className={selected ? 'text-[#008f70]' : 'text-slate-500'} />
+                            <span>{opt.label}</span>
+                          </span>
+                          <span
+                            className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                              selected ? 'border-[#008f70]' : 'border-slate-300'
+                            }`}
+                          >
+                            {selected && <span className="w-2.5 h-2.5 rounded-full bg-[#008f70]" />}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Bottom Actions: Reset + Apply Sorting */}
+                  <div className="pt-4 mt-5 border-t border-gray-100 flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPendingSortBy('Newest First');
+                        setSortBy('Newest First');
+                        setCurrentPage(1);
+                        setShowMobileSort(false);
+                      }}
+                      className="px-5 py-3 rounded-full border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50 flex items-center gap-2 shrink-0 cursor-pointer"
+                    >
+                      <FaRedoAlt className="w-3.5 h-3.5" />
+                      <span>Reset</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSortBy(pendingSortBy);
+                        setCurrentPage(1);
+                        setShowMobileSort(false);
+                      }}
+                      className="flex-1 py-3.5 rounded-2xl bg-[#008f70] hover:bg-[#007058] text-white text-sm font-bold shadow-sm transition-colors cursor-pointer"
+                    >
+                      Apply Sorting
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Mobile Filter Bottom Sheet */}
+            {showMobileFilters && (
+              <div
+                className="fixed inset-0 z-50 md:hidden bg-slate-900/40 backdrop-blur-[1px] flex items-end"
+                onClick={() => setShowMobileFilters(false)}
+              >
+                <div
+                  className="w-full bg-white rounded-t-3xl pt-3 pb-6 px-5 shadow-2xl max-h-[85dvh] overflow-y-auto"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {/* Drag Handle */}
+                  <div className="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-4" />
+
+                  {/* Header */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h2 className="text-xl font-extrabold text-gray-900">
+                        {userRole === 'seller' ? 'Filter Buyers' : 'Filter Deals'}
+                      </h2>
+                      <p className="text-sm text-gray-500 mt-0.5">
+                        {userRole === 'seller'
+                          ? 'Refine your search to find the right buyers.'
+                          : 'Refine your search to find the right deals.'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label="Close filters"
+                      onClick={() => setShowMobileFilters(false)}
+                      className="p-1.5 text-gray-500 hover:text-gray-900 rounded-lg cursor-pointer"
+                    >
+                      <FaTimes className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="border-b border-gray-100 my-4" />
+
+                  {/* Filter Fields */}
+                  <div className="space-y-4">
+                    {/* Field 1: Company Type / Industry */}
+                    <div>
+                      <label className="flex items-center gap-2 text-sm font-bold text-gray-900 mb-2">
+                        <FaBuilding className="text-[#008f70] text-sm" />
+                        <span>{userRole === 'seller' ? 'Company Type' : 'Industry'}</span>
+                      </label>
+                      <div className="relative">
+                        {userRole === 'seller' ? (
+                          <select
+                            className="w-full appearance-none bg-white border border-gray-200 rounded-full py-3.5 pl-4 pr-10 text-sm font-medium text-gray-800 focus:outline-none focus:border-[#008f70] cursor-pointer"
+                            value={companyTypeFilter}
+                            onChange={(e) => { setCompanyTypeFilter(e.target.value); setCurrentPage(1); }}
+                          >
+                            <option>All Company Types</option>
+                            <option>Technology</option>
+                            <option>IT Services</option>
+                            <option>Software Product</option>
+                            <option>SaaS (Software as a Service)</option>
+                            <option>AI / Machine Learning</option>
+                            <option>Cloud Computing</option>
+                            <option>Cybersecurity</option>
+                            <option>FinTech</option>
+                            <option>Banking & Financial Services</option>
+                            <option>Insurance</option>
+                            <option>Healthcare</option>
+                            <option>Pharmaceuticals</option>
+                            <option>Biotechnology</option>
+                            <option>Manufacturing</option>
+                            <option>Automotive</option>
+                            <option>E-commerce</option>
+                            <option>Retail</option>
+                            <option>Telecommunications</option>
+                            <option>Media & Entertainment</option>
+                            <option>Education / EdTech</option>
+                            <option>Real Estate</option>
+                            <option>Construction</option>
+                            <option>Energy & Utilities</option>
+                            <option>Logistics & Transportation</option>
+                            <option>Agriculture / AgriTech</option>
+                            <option>Food & Beverage</option>
+                            <option>Consulting</option>
+                            <option>Aerospace & Defense</option>
+                            <option>Travel & Hospitality</option>
+                            <option>Other</option>
+                          </select>
+                        ) : (
+                          <select className="w-full appearance-none bg-white border border-gray-200 rounded-full py-3.5 pl-4 pr-10 text-sm font-medium text-gray-800 focus:outline-none focus:border-[#008f70] cursor-pointer">
+                            <option>All Industries</option>
+                            <option>Technology</option>
+                            <option>Healthcare</option>
+                            <option>Industrials</option>
+                          </select>
+                        )}
+                        <FaChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 text-xs pointer-events-none" />
+                      </div>
+                    </div>
+
+                    {/* Field 2: Location */}
+                    <div>
+                      <label className="flex items-center gap-2 text-sm font-bold text-gray-900 mb-2">
+                        <FaMapMarkerAlt className="text-[#008f70] text-sm" />
+                        <span>Location</span>
+                      </label>
+                      <div className="relative">
+                        {userRole === 'seller' ? (
+                          <select
+                            className="w-full appearance-none bg-white border border-gray-200 rounded-full py-3.5 pl-4 pr-10 text-sm font-medium text-gray-800 focus:outline-none focus:border-[#008f70] cursor-pointer"
+                            value={locationFilter}
+                            onChange={(e) => { setLocationFilter(e.target.value); setCurrentPage(1); }}
+                          >
+                            <option>All Locations</option>
+                            {uniqueCountries.map((country, idx) => (
+                              <option key={idx} value={country}>{country}</option>
+                            ))}
+                          </select>
+                        ) : (
+                          <select className="w-full appearance-none bg-white border border-gray-200 rounded-full py-3.5 pl-4 pr-10 text-sm font-medium text-gray-800 focus:outline-none focus:border-[#008f70] cursor-pointer">
+                            <option>All Locations</option>
+                            <option>North America</option>
+                            <option>Europe</option>
+                            <option>Asia</option>
+                          </select>
+                        )}
+                        <FaChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 text-xs pointer-events-none" />
+                      </div>
+                    </div>
+
+                    {/* Field 3: Deal Type */}
+                    <div>
+                      <label className="flex items-center gap-2 text-sm font-bold text-gray-900 mb-2">
+                        <FaBriefcase className="text-[#008f70] text-sm" />
+                        <span>Deal Type</span>
+                      </label>
+                      <div className="relative">
+                        {userRole === 'seller' ? (
+                          <select
+                            className="w-full appearance-none bg-white border border-gray-200 rounded-full py-3.5 pl-4 pr-10 text-sm font-medium text-gray-800 focus:outline-none focus:border-[#008f70] cursor-pointer"
+                            value={dealTypeFilter}
+                            onChange={(e) => { setDealTypeFilter(e.target.value); setCurrentPage(1); }}
+                          >
+                            <option>All Deal Types</option>
+                            <option>M&A</option>
+                          </select>
+                        ) : (
+                          <select className="w-full appearance-none bg-white border border-gray-200 rounded-full py-3.5 pl-4 pr-10 text-sm font-medium text-gray-800 focus:outline-none focus:border-[#008f70] cursor-pointer">
+                            <option>All Deal Types</option>
+                            <option>Majority Acquisition</option>
+                            <option>Minority Investment</option>
+                          </select>
+                        )}
+                        <FaChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 text-xs pointer-events-none" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Bottom Actions: Reset + Apply Filters */}
+                  <div className="pt-4 mt-6 border-t border-gray-100 flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={handleResetFilters}
+                      className="px-5 py-3 rounded-full border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50 flex items-center gap-2 shrink-0 cursor-pointer"
+                    >
+                      <FaRedoAlt className="w-3.5 h-3.5" />
+                      <span>Reset</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowMobileFilters(false)}
+                      className="flex-1 py-3.5 rounded-2xl bg-[#008f70] hover:bg-[#007058] text-white text-sm font-bold shadow-sm transition-colors cursor-pointer"
+                    >
+                      Apply Filters
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Filters Area Box 1 (Desktop) */}
+            <div className="hidden md:flex bg-white rounded-xl p-5 shadow-[0_4px_20px_rgb(0,0,0,0.02)] border border-gray-200 mb-4 flex-col md:flex-row gap-4 w-full items-end">
               <div className="flex-1 w-full grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Dynamic Filter 1: Company Type (for sellers) or Industry (for buyers) */}
                 <div>
@@ -778,8 +1145,8 @@ export default function MarketplacePage() {
               </button>
             </div>
 
-            {/* Search Area Box 2 */}
-            <div className="bg-white rounded-xl p-2.5 shadow-[0_4px_20px_rgb(0,0,0,0.02)] border border-gray-200 mb-10 flex flex-col md:flex-row items-center gap-2">
+            {/* Search Area Box 2 (Desktop) */}
+            <div className="hidden md:flex bg-white rounded-xl p-2.5 shadow-[0_4px_20px_rgb(0,0,0,0.02)] border border-gray-200 mb-10 flex-col md:flex-row items-center gap-2">
               <div className="relative flex-1 w-full pl-2">
                 <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <input
@@ -901,86 +1268,112 @@ export default function MarketplacePage() {
                                 </h3>
                               </div>
                             </div>
-                            <button className="text-gray-400 hover:text-gray-600 transition-colors">
-                              <FaRegBookmark className="text-xl" />
-                            </button>
+                            {(() => {
+                              const buyerKey = buyer.id || buyer.name;
+                              const isSaved = savedBuyers.some((b) => (b.id || b.name) === buyerKey);
+                              return (
+                                <button
+                                  type="button"
+                                  aria-label={isSaved ? "Remove from saved" : "Save company"}
+                                  onClick={() => {
+                                    const uid = localStorage.getItem('userId') || 'default';
+                                    const next = isSaved
+                                      ? savedBuyers.filter((b) => (b.id || b.name) !== buyerKey)
+                                      : [...savedBuyers, buyer];
+                                    setSavedBuyers(next);
+                                    try {
+                                      localStorage.setItem(`saved_buyers_${uid}`, JSON.stringify(next));
+                                      window.dispatchEvent(new Event('saved-buyers-updated'));
+                                    } catch (e) {}
+                                  }}
+                                  className={`transition-colors cursor-pointer p-1 rounded-lg ${isSaved ? 'text-[#008f70]' : 'text-gray-400 hover:text-gray-600'}`}
+                                  title={isSaved ? "Saved" : "Save company"}
+                                >
+                                  {isSaved ? <FaBookmark className="text-xl" /> : <FaRegBookmark className="text-xl" />}
+                                </button>
+                              );
+                            })()}
                           </div>
-
-                          {/* Tags below title */}
-                          <div className="flex gap-2 mb-6">
-                            <span className="inline-flex items-center text-[12px] text-[#1f6fb2] bg-gradient-to-r from-[#1f6fb2]/10 to-[#2ec4b6]/10 px-3 py-1.5 rounded-lg font-medium border border-[#2ec4b6]/20">
-                              <span className="w-1.5 h-1.5 rounded-full bg-gradient-to-br from-[#1f6fb2] to-[#2ec4b6] mr-2"></span>
-                              Growth opportunity
-                            </span>
-                            <span className="inline-flex items-center text-[12px] text-gray-600 bg-white px-3 py-1.5 rounded-lg font-medium border border-gray-200">
-                              {buyer.companyType || 'Corporate Development'}
-                            </span>
-                          </div>
-
-                          {/* Description */}
-                          <p className="text-gray-500 text-[15px] leading-relaxed mb-6 font-medium pr-2">
-                            {buyer.description || buyer.jobTitle ? `${buyer.jobTitle} at ${buyer.companyName || 'a leading firm'}. Seeking strategic acquisitions and growth opportunities.` : 'A fast-growing platform helping modern teams simplify their most important workflows.'}
-                          </p>
 
                           {/* Signal Score Box */}
-                          <div className="bg-gradient-to-r from-[#1f6fb2]/5 to-[#2ec4b6]/5 rounded-xl p-4 flex flex-col gap-3 mb-8 relative overflow-hidden border border-[#2ec4b6]/20">
+                          <div className="bg-white rounded-2xl p-4 mb-6 border border-gray-200/90 shadow-2xs">
                             {match.hasTeaser ? (
                               <>
-                                <div className="flex items-center gap-4">
-                                  <div className="flex flex-col border-r border-gray-300/60 pr-4 relative z-10 shrink-0">
-                                    <div className="flex items-center gap-1.5 text-[#1f6fb2] text-[10px] font-bold uppercase tracking-[0.15em] mb-2">
-                                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" /></svg>
+                                <div className="flex items-start justify-between gap-2">
+                                  <div>
+                                    <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1">
                                       SIGNAL SCORE
                                     </div>
                                     <div className="flex items-baseline gap-1">
-                                      <span className="text-transparent bg-clip-text bg-gradient-to-br from-[#1f6fb2] to-[#2ec4b6] text-[36px] leading-none font-bold">{match.score}</span>
-                                      <span className="text-[#2ec4b6]/70 text-base font-bold">/10</span>
+                                      <span className="text-[#0e8aa3] text-[34px] leading-none font-bold">{match.score}</span>
+                                      <span className="text-gray-500 text-sm font-semibold">/10</span>
                                     </div>
                                   </div>
-                                  <div className="flex flex-col relative z-10 min-w-0 flex-1">
-                                    {match.bestProjectName && (
-                                      <span className="inline-block w-fit max-w-full text-[10px] font-bold uppercase tracking-wider text-[#008f70] bg-[#008f70]/10 px-2 py-0.5 rounded mb-1.5 leading-snug break-words">
-                                        Best fit for: {match.bestProjectName}
-                                      </span>
-                                    )}
-                                    <div className="flex items-start gap-2 mb-1">
-                                      <FaChartLine className="text-[#1f6fb2] text-sm shrink-0 mt-0.5" />
-                                      <span className="text-gray-900 text-[14px] font-bold leading-snug">{match.label}</span>
-                                    </div>
-                                    <p className="text-gray-500 text-[12px] font-medium leading-snug">{match.subtext}</p>
-                                  </div>
+                                  <span
+                                    className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                                      (match.numericScore || 0) >= 7.5
+                                        ? 'bg-[#e6fbf2] text-[#007058]'
+                                        : (match.numericScore || 0) >= 4
+                                          ? 'bg-[#fdf2ea] text-[#9a4d22]'
+                                          : 'bg-gray-100 text-gray-600'
+                                    }`}
+                                  >
+                                    {match.label}
+                                  </span>
                                 </div>
+
+                                {/* 10-Segment Signal Bar */}
+                                <div className="grid grid-cols-10 gap-1.5 my-3">
+                                  {Array.from({ length: 10 }).map((_, segIdx) => {
+                                    const scoreVal = match.numericScore || 0;
+                                    const fillPct = Math.max(0, Math.min(1, scoreVal - segIdx)) * 100;
+                                    return (
+                                      <div key={segIdx} className="h-2 rounded-full bg-[#dcebef] overflow-hidden">
+                                        <div
+                                          className="h-full bg-[#0e8aa3] rounded-full transition-all duration-300"
+                                          style={{ width: `${fillPct}%` }}
+                                        />
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+
+                                <div className="flex items-center justify-between text-[11px] font-medium text-gray-500">
+                                  <span>Low fit</span>
+                                  <span>High fit</span>
+                                </div>
+
+                                <div className="border-t border-gray-100 my-3" />
+
+                                <p className="text-xs text-gray-500 leading-relaxed">{match.subtext}</p>
+
                                 {match.matchedTags?.length > 0 && (
-                                  <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#2ec4b6]/15">
+                                  <div className="flex flex-wrap gap-x-3 gap-y-1.5 mt-2.5">
                                     {match.matchedTags.map((tag) => (
-                                      <span key={tag} className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#008f70] bg-white/80 px-2 py-0.5 rounded-md border border-[#008f70]/20">
-                                        <FaCheck className="text-[9px]" /> {tag}
+                                      <span key={tag} className="inline-flex items-center gap-1 text-xs font-medium text-[#008f70]">
+                                        <FaCheck className="text-[10px]" /> {tag}
                                       </span>
                                     ))}
                                   </div>
                                 )}
+
                                 {match.dealBreakerWarning && (
-                                  <p className="text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2.5 py-1">
+                                  <p className="text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2.5 py-1 mt-2.5">
                                     ⚠ {match.dealBreakerWarning}
                                   </p>
                                 )}
                               </>
                             ) : (
-                              <div className="flex items-center gap-6">
-                                <div className="flex flex-col border-r border-gray-300/60 pr-6 relative z-10">
-                                  <div className="flex items-center gap-1.5 text-[#1f6fb2] text-[10px] font-bold uppercase tracking-[0.15em] mb-2">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" /></svg>
-                                    SIGNAL SCORE
-                                  </div>
-                                  <div className="flex items-baseline gap-1">
-                                    <span className="text-gray-400 text-[34px] leading-none font-bold">—</span>
-                                    <span className="text-gray-400 text-base font-bold">/10</span>
-                                  </div>
+                              <div>
+                                <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 mb-1">
+                                  SIGNAL SCORE
                                 </div>
-                                <div className="flex flex-col relative z-10">
-                                  <span className="text-gray-900 text-[14px] font-bold mb-1">No active teaser yet</span>
-                                  <p className="text-gray-500 text-[12px] font-medium">Publish a teaser to see Signal Score.</p>
+                                <div className="flex items-baseline gap-1 mb-2">
+                                  <span className="text-gray-400 text-[30px] leading-none font-bold">—</span>
+                                  <span className="text-gray-400 text-sm font-semibold">/10</span>
                                 </div>
+                                <p className="text-xs font-bold text-gray-900">No active teaser yet</p>
+                                <p className="text-xs text-gray-500 mt-0.5">Publish a teaser to see Signal Score.</p>
                               </div>
                             )}
                           </div>
@@ -988,8 +1381,26 @@ export default function MarketplacePage() {
                           {/* Spacer */}
                           <div className="flex-grow"></div>
 
-                          {/* Stats Grid Box */}
-                          <div className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-4 mb-6 pt-6 border-t border-gray-100">
+                          {/* Stats: Mobile Key-Value Rows, Desktop 3-Column Grid */}
+                          <div className="md:hidden divide-y divide-gray-100 mb-5 border-t border-gray-100">
+                            <div className="flex items-center justify-between py-2.5 gap-3">
+                              <span className="text-xs font-medium text-gray-500">Sector</span>
+                              <span className="text-xs font-bold text-gray-900 text-right">{buyer.companyType || 'Corporate Development'}</span>
+                            </div>
+                            <div className="flex items-center justify-between py-2.5 gap-3">
+                              <span className="text-xs font-medium text-gray-500">Headquarters</span>
+                              <span className="text-xs font-bold text-gray-900 inline-flex items-center gap-1">
+                                <FaMapMarkerAlt className="text-gray-400 text-[10px]" />
+                                {buyer.country || 'India'}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between py-2.5 gap-3">
+                              <span className="text-xs font-medium text-gray-500">Stage</span>
+                              <span className="text-xs font-bold text-gray-900 text-right">{buyer.investmentRange || 'Series C'}</span>
+                            </div>
+                          </div>
+
+                          <div className="hidden md:grid grid-cols-3 gap-4 mb-6 pt-6 border-t border-gray-100">
                             <div>
                               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5">SECTOR</p>
                               <p className="text-[13px] font-bold text-gray-900">{buyer.companyType || 'Corporate Development'}</p>
@@ -1005,14 +1416,14 @@ export default function MarketplacePage() {
                           </div>
 
                           {/* Footer */}
-                          <div className="border-t border-gray-100 pt-6 mt-2 flex justify-end items-center bg-white">
-                            {sentInterests.includes(buyer.id || idx) ? (
+                          <div className="md:border-t md:border-gray-100 pt-1 md:pt-6 md:mt-2 flex justify-end items-center bg-white">
+                            {sentInterests.includes(buyer.id || buyer.name) ? (
                               <button
                                 onClick={() => {
                                   setSelectedBuyer(buyer);
                                   setIsViewMoreModalOpen(true);
                                 }}
-                                className="text-[14px] font-bold text-gray-500 bg-gray-100 hover:bg-gray-200 px-6 py-3 rounded-[8px] flex items-center gap-2 transition-colors duration-200 shadow-sm"
+                                className="w-full md:w-auto justify-center text-[14px] font-bold text-gray-500 bg-gray-100 hover:bg-gray-200 px-6 py-3 rounded-xl md:rounded-[8px] flex items-center gap-2 transition-colors duration-200 shadow-sm cursor-pointer"
                               >
                                 <FaCheckCircle className="text-green-500" /> Interest Sent
                               </button>
@@ -1022,7 +1433,7 @@ export default function MarketplacePage() {
                                   setSelectedBuyer(buyer);
                                   setIsViewMoreModalOpen(true);
                                 }}
-                                className="text-[14px] font-bold text-white bg-gradient-to-br from-[#1f6fb2] to-[#2ec4b6] hover:opacity-90 shadow-sm px-6 py-3 rounded-[8px] transition-opacity duration-200 flex items-center gap-2"
+                                className="w-full md:w-auto justify-center text-[14px] font-bold text-white bg-[#008f70] hover:bg-[#007058] md:bg-gradient-to-br md:from-[#1f6fb2] md:to-[#2ec4b6] md:hover:opacity-90 shadow-sm px-6 py-3 rounded-xl md:rounded-[8px] transition-all duration-200 flex items-center gap-2 cursor-pointer"
                               >
                                 Explore company ↗
                               </button>
@@ -1806,39 +2217,47 @@ export default function MarketplacePage() {
         )}
         {/* View More Buyer Modal */}
         {isViewMoreModalOpen && selectedBuyer && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#0b1120]/60 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[92vh] border border-gray-100 animate-in zoom-in-95 duration-200">
+          <div
+            className="fixed inset-0 z-[100] flex items-end md:items-center justify-center p-0 md:p-4 bg-[#0b1120]/60 backdrop-blur-sm animate-in fade-in duration-200"
+            onClick={() => setIsViewMoreModalOpen(false)}
+          >
+            <div
+              className="bg-[#f8fafc] md:bg-white rounded-t-3xl md:rounded-2xl shadow-2xl w-full md:max-w-3xl overflow-hidden flex flex-col max-h-[92dvh] md:max-h-[90vh] border border-gray-100 animate-in zoom-in-95 duration-200"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Mobile Drag Handle */}
+              <div className="md:hidden pt-3 pb-1 bg-white flex justify-center shrink-0">
+                <div className="w-10 h-1 rounded-full bg-slate-300" />
+              </div>
+
               {/* Modal Header */}
-              <div className="p-6 md:p-8 bg-gradient-to-r from-gray-50 via-white to-gray-50 border-b border-gray-100 flex items-start justify-between gap-4 shrink-0">
-                <div className="flex items-start gap-4">
-                  <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-[#1f6fb2] to-[#2ec4b6] flex items-center justify-center text-white font-bold text-2xl shadow-md shrink-0">
+              <div className="px-5 pt-3 pb-4 md:p-6 bg-white border-b border-gray-100 flex items-start justify-between gap-3 shrink-0">
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <div className="w-13 h-13 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-[#0b63e5] to-[#00a884] flex items-center justify-center text-white font-bold text-xl md:text-2xl shadow-sm shrink-0">
                     {selectedBuyer.name ? selectedBuyer.name.substring(0, 2).toUpperCase() : 'B'}
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2.5 mb-1.5 flex-wrap">
-                      <span className="px-2.5 py-0.5 bg-gradient-to-r from-[#1f6fb2]/10 to-[#2ec4b6]/10 text-[#1f6fb2] text-[10px] font-bold tracking-wider rounded-md uppercase border border-[#2ec4b6]/20">
-                        Buyer Profile
-                      </span>
-                      <span className="text-[11px] font-semibold text-gray-400">
-                        Buyer ID: {selectedBuyer.id?.substring(0, 8) || 'N/A'}
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <span className="px-2.5 py-0.5 bg-[#e0f2fe] text-[#0369a1] text-[10px] font-bold tracking-wider rounded-md uppercase">
+                        BUYER PROFILE
                       </span>
                     </div>
-                    <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">
+                    <h2 className="text-xl md:text-2xl font-extrabold text-gray-900 tracking-tight leading-snug break-words">
                       {selectedBuyer.name || 'Anonymous Buyer'}
                     </h2>
-                    <div className="flex flex-wrap items-center gap-2 mt-2">
+                    <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
                       {selectedBuyer.companyType && (
-                        <span className="inline-flex items-center text-xs font-semibold text-gray-700 bg-white px-3 py-1 rounded-full border border-gray-200 shadow-xs">
+                        <span className="inline-flex items-center text-xs font-semibold text-gray-700 bg-white px-3 py-1 rounded-full border border-gray-200">
                           {selectedBuyer.companyType}
                         </span>
                       )}
-                      {(selectedBuyer.headquarters || selectedBuyer.location) && (
-                        <span className="inline-flex items-center text-xs font-semibold text-gray-700 bg-white px-3 py-1 rounded-full border border-gray-200 shadow-xs">
-                          {selectedBuyer.headquarters || selectedBuyer.location}
+                      {(selectedBuyer.headquarters || selectedBuyer.location || selectedBuyer.country) && (
+                        <span className="inline-flex items-center text-xs font-semibold text-gray-700 bg-white px-3 py-1 rounded-full border border-gray-200">
+                          {selectedBuyer.headquarters || selectedBuyer.location || selectedBuyer.country}
                         </span>
                       )}
                       {selectedBuyer.investorType && (
-                        <span className="inline-flex items-center text-xs font-semibold text-[#1f6fb2] bg-gradient-to-r from-[#1f6fb2]/10 to-[#2ec4b6]/10 px-3 py-1 rounded-full border border-[#2ec4b6]/20 shadow-xs">
+                        <span className="inline-flex items-center text-xs font-semibold text-[#0284c7] bg-[#e0f2fe] px-3 py-1 rounded-full">
                           {selectedBuyer.investorType}
                         </span>
                       )}
@@ -1847,225 +2266,284 @@ export default function MarketplacePage() {
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => setIsViewMoreModalOpen(false)}
-                  className="text-gray-400 hover:text-gray-700 transition-colors p-2 rounded-full hover:bg-gray-100 shrink-0"
+                  className="text-gray-400 hover:text-gray-700 transition-colors p-1.5 rounded-full hover:bg-gray-100 shrink-0 cursor-pointer"
                   title="Close"
                 >
-                  <FaTimes className="text-xl" />
+                  <FaTimes className="text-lg" />
                 </button>
               </div>
 
               {/* Modal Body */}
-              <div className="p-6 md:p-8 overflow-y-auto space-y-8 flex-1 custom-scrollbar">
-                {/* Company Overview */}
-                <div>
-                  <h3 className="text-base font-bold text-gray-900 mb-2 flex items-center gap-2">
-                    <FaBuilding className="text-[#1f6fb2]" /> Company Overview
-                  </h3>
-                  <p className="text-sm text-gray-600 leading-relaxed bg-gray-50/50 p-4 md:p-5 rounded-xl border border-gray-100">
-                    {selectedBuyer.companyDescription || 'No company description provided.'}
-                  </p>
+              <div className="p-4 md:p-6 overflow-y-auto space-y-3.5 flex-1 custom-scrollbar bg-[#f8fafc]">
+                {/* 1. Company Overview (Collapsible Card) */}
+                <div className="bg-white rounded-2xl border border-gray-200/80 shadow-2xs overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setBuyerModalSections((prev) => ({ ...prev, overview: !prev.overview }))}
+                    className="w-full px-4 py-3.5 flex items-center justify-between text-left cursor-pointer"
+                  >
+                    <span className="text-sm md:text-base font-bold text-gray-900 flex items-center gap-2.5">
+                      <FaBuilding className="text-[#0284c7]" />
+                      <span>Company Overview</span>
+                    </span>
+                    <FaChevronDown
+                      className={`text-gray-400 text-xs transition-transform duration-200 ${buyerModalSections.overview ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  {buyerModalSections.overview && (
+                    <div className="px-4 pb-4">
+                      <p className="text-xs sm:text-sm text-gray-600 leading-relaxed bg-[#f8fafc] p-3.5 rounded-xl border border-gray-100">
+                        {selectedBuyer.companyDescription || 'No company description provided.'}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
-                {/* Financial & Profile Snapshot */}
-                <div>
-                  <h3 className="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
-                    <FaChartLine className="text-[#1f6fb2]" /> Financial & Mandate Snapshot
-                  </h3>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                    {/* Capital Value */}
-                    <div className="bg-gray-50/80 border border-gray-200/80 rounded-xl p-4">
-                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 flex items-center gap-1">
-                        <FaDollarSign className="text-gray-400" /> Capital Value
-                      </p>
-                      <p className="text-lg font-bold text-gray-900">
-                        {selectedBuyer.capitalValue
-                          ? (!isNaN(Number(selectedBuyer.capitalValue))
-                              ? `$${Number(selectedBuyer.capitalValue).toLocaleString()}`
-                              : (String(selectedBuyer.capitalValue).startsWith('$') ? selectedBuyer.capitalValue : `$${selectedBuyer.capitalValue}`))
-                          : 'N/A'}
-                      </p>
-                    </div>
+                {/* 2. Financial & Mandate Snapshot (Collapsible Card) */}
+                <div className="bg-white rounded-2xl border border-gray-200/80 shadow-2xs overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setBuyerModalSections((prev) => ({ ...prev, snapshot: !prev.snapshot }))}
+                    className="w-full px-4 py-3.5 flex items-center justify-between text-left cursor-pointer"
+                  >
+                    <span className="text-sm md:text-base font-bold text-gray-900 flex items-center gap-2.5">
+                      <FaChartLine className="text-[#0284c7]" />
+                      <span>Financial &amp; Mandate Snapshot</span>
+                    </span>
+                    <FaChevronDown
+                      className={`text-gray-400 text-xs transition-transform duration-200 ${buyerModalSections.snapshot ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  {buyerModalSections.snapshot && (
+                    <div className="px-4 pb-4 space-y-2.5">
+                      <div className="grid grid-cols-2 gap-2.5">
+                        {/* Capital Value */}
+                        <div className="bg-[#f8fafc] border border-gray-200/70 rounded-xl p-3 flex items-center gap-2.5">
+                          <FaDollarSign className="text-gray-400 text-sm shrink-0" />
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-medium text-gray-500">Capital Value</p>
+                            <p className="text-sm md:text-base font-extrabold text-gray-900 truncate">
+                              {selectedBuyer.capitalValue
+                                ? (!isNaN(Number(selectedBuyer.capitalValue))
+                                    ? `$${Number(selectedBuyer.capitalValue).toLocaleString()}`
+                                    : (String(selectedBuyer.capitalValue).startsWith('$') ? selectedBuyer.capitalValue : `$${selectedBuyer.capitalValue}`))
+                                : 'N/A'}
+                            </p>
+                          </div>
+                        </div>
 
-                    {/* Team Size */}
-                    <div className="bg-gray-50/80 border border-gray-200/80 rounded-xl p-4">
-                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 flex items-center gap-1">
-                        <FaUsers className="text-gray-400" /> Team Size
-                      </p>
-                      <p className="text-lg font-bold text-gray-900">
-                        {selectedBuyer.teamSize
-                          ? `${selectedBuyer.teamSize} ${/^\d+$/.test(String(selectedBuyer.teamSize).trim()) ? 'Members' : ''}`
-                          : 'N/A'}
-                      </p>
-                    </div>
+                        {/* Team Size */}
+                        <div className="bg-[#f8fafc] border border-gray-200/70 rounded-xl p-3 flex items-center gap-2.5">
+                          <FaUsers className="text-gray-400 text-sm shrink-0" />
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-medium text-gray-500">Team Size</p>
+                            <p className="text-sm md:text-base font-extrabold text-gray-900 truncate">
+                              {selectedBuyer.teamSize
+                                ? `${selectedBuyer.teamSize} ${/^\d+$/.test(String(selectedBuyer.teamSize).trim()) ? 'Members' : ''}`
+                                : 'N/A'}
+                            </p>
+                          </div>
+                        </div>
 
-                    {/* Founded Date */}
-                    <div className="bg-gray-50/80 border border-gray-200/80 rounded-xl p-4">
-                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 flex items-center gap-1">
-                        <FaCalendarAlt className="text-gray-400" /> Founded Date
-                      </p>
-                      <p className="text-lg font-bold text-gray-900">
-                        {(() => {
-                          if (!selectedBuyer.foundedYear) return 'N/A';
-                          if (/^\d{4}$/.test(String(selectedBuyer.foundedYear).trim())) return String(selectedBuyer.foundedYear);
-                          try {
-                            const d = new Date(selectedBuyer.foundedYear);
-                            return isNaN(d.getTime()) 
-                              ? String(selectedBuyer.foundedYear) 
-                              : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-                          } catch (e) {
-                            return String(selectedBuyer.foundedYear);
-                          }
-                        })()}
-                      </p>
-                    </div>
+                        {/* Founded Date */}
+                        <div className="bg-[#f8fafc] border border-gray-200/70 rounded-xl p-3 flex items-center gap-2.5">
+                          <FaCalendarAlt className="text-gray-400 text-sm shrink-0" />
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-medium text-gray-500">Founded Date</p>
+                            <p className="text-sm md:text-base font-extrabold text-gray-900 truncate">
+                              {(() => {
+                                if (!selectedBuyer.foundedYear) return 'N/A';
+                                if (/^\d{4}$/.test(String(selectedBuyer.foundedYear).trim())) return String(selectedBuyer.foundedYear);
+                                try {
+                                  const d = new Date(selectedBuyer.foundedYear);
+                                  return isNaN(d.getTime())
+                                    ? String(selectedBuyer.foundedYear)
+                                    : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+                                } catch (e) {
+                                  return String(selectedBuyer.foundedYear);
+                                }
+                              })()}
+                            </p>
+                          </div>
+                        </div>
 
-                    {/* Headquarters */}
-                    <div className="bg-gray-50/80 border border-gray-200/80 rounded-xl p-4">
-                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 flex items-center gap-1">
-                        <FaMapMarkerAlt className="text-gray-400" /> Headquarters
-                      </p>
-                      <p className="text-lg font-bold text-gray-900 truncate" title={selectedBuyer.headquarters || 'N/A'}>
-                        {selectedBuyer.headquarters || 'N/A'}
-                      </p>
-                    </div>
+                        {/* Headquarters */}
+                        <div className="bg-[#f8fafc] border border-gray-200/70 rounded-xl p-3 flex items-center gap-2.5">
+                          <FaMapMarkerAlt className="text-gray-400 text-sm shrink-0" />
+                          <div className="min-w-0">
+                            <p className="text-[11px] font-medium text-gray-500">Headquarters</p>
+                            <p className="text-sm md:text-base font-extrabold text-gray-900 truncate" title={selectedBuyer.headquarters || 'N/A'}>
+                              {selectedBuyer.headquarters || selectedBuyer.country || 'N/A'}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
 
-                    {/* Time to Close */}
-                    <div className="bg-gray-50/80 border border-gray-200/80 rounded-xl p-4 col-span-2 sm:col-span-1">
-                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1 flex items-center gap-1">
-                        <FaRegClock className="text-gray-400" /> Time to Close
-                      </p>
-                      <p className="text-lg font-bold text-emerald-600">
-                        {selectedBuyer.timelineToCloseDays ? `${selectedBuyer.timelineToCloseDays} Days` : '30 Days'}
-                      </p>
+                      {/* Time to Close (Full-width Mint Row) */}
+                      <div className="bg-[#e6fbf2]/70 border border-emerald-200/70 rounded-xl p-3 flex items-center gap-3">
+                        <FaRegClock className="text-[#008f70] text-base shrink-0" />
+                        <div>
+                          <p className="text-[11px] font-medium text-gray-600">Time to Close</p>
+                          <p className="text-sm md:text-base font-extrabold text-[#008f70]">
+                            {selectedBuyer.timelineToCloseDays ? `${selectedBuyer.timelineToCloseDays} Days` : '30 Days'}
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
 
-                {/* Company & Verification Details */}
-                <div>
-                  <h3 className="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
-                    <FaBriefcase className="text-[#1f6fb2]" /> Company & Verification Details
-                  </h3>
-                  <div className="bg-gray-50/60 rounded-xl p-5 border border-gray-200 grid grid-cols-2 md:grid-cols-3 gap-y-4 gap-x-6 text-xs">
-                    {selectedBuyer.companyName && (
-                      <div>
-                        <p className="font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1.5"><FaBuilding /> Company</p>
-                        <p className="font-semibold text-gray-900 text-sm">{selectedBuyer.companyName}</p>
+                {/* 3. Company & Verification Details (Collapsible Card) */}
+                <div className="bg-white rounded-2xl border border-gray-200/80 shadow-2xs overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setBuyerModalSections((prev) => ({ ...prev, details: !prev.details }))}
+                    className="w-full px-4 py-3.5 flex items-center justify-between text-left cursor-pointer"
+                  >
+                    <span className="text-sm md:text-base font-bold text-gray-900 flex items-center gap-2.5">
+                      <FaBriefcase className="text-[#0284c7]" />
+                      <span>Company &amp; Verification Details</span>
+                    </span>
+                    <FaChevronDown
+                      className={`text-gray-400 text-xs transition-transform duration-200 ${buyerModalSections.details ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  {buyerModalSections.details && (
+                    <div className="px-4 pb-4 space-y-3">
+                      <div className="bg-[#f8fafc] rounded-xl p-4 border border-gray-200/70 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-y-3.5 gap-x-5 text-xs">
+                        {selectedBuyer.companyName && (
+                          <div>
+                            <p className="font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1.5"><FaBuilding /> Company</p>
+                            <p className="font-semibold text-gray-900 text-sm">{selectedBuyer.companyName}</p>
+                          </div>
+                        )}
+                        {selectedBuyer.jobTitle && (
+                          <div>
+                            <p className="font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1.5"><FaBriefcase /> Job Title</p>
+                            <p className="font-semibold text-gray-900 text-sm">{selectedBuyer.jobTitle}</p>
+                          </div>
+                        )}
+                        {selectedBuyer.companyType && (
+                          <div>
+                            <p className="font-bold text-gray-400 uppercase tracking-wider mb-1">Company Type</p>
+                            <p className="font-semibold text-gray-900 text-sm">{selectedBuyer.companyType}</p>
+                          </div>
+                        )}
+                        {selectedBuyer.createdAt && (
+                          <div>
+                            <p className="font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1.5"><FaCalendarAlt /> Profile Create Date</p>
+                            <p className="font-semibold text-gray-900 text-sm">
+                              {(() => {
+                                try {
+                                  const d = new Date(selectedBuyer.createdAt);
+                                  return isNaN(d.getTime())
+                                    ? String(selectedBuyer.createdAt)
+                                    : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+                                } catch (e) {
+                                  return String(selectedBuyer.createdAt);
+                                }
+                              })()}
+                            </p>
+                          </div>
+                        )}
+                        {selectedBuyer.location && (
+                          <div>
+                            <p className="font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1.5"><FaMapMarkerAlt /> Location</p>
+                            <p className="font-semibold text-gray-900 text-sm">{selectedBuyer.location}</p>
+                          </div>
+                        )}
+                        {selectedBuyer.licenseNumber && (
+                          <div>
+                            <p className="font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1.5"><FaShieldAlt /> License Number</p>
+                            <p className="font-semibold text-gray-900 text-sm">{selectedBuyer.licenseNumber}</p>
+                          </div>
+                        )}
+                        {selectedBuyer.websiteUrl && (
+                          <div>
+                            <p className="font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1.5"><FaGlobe /> Website</p>
+                            <a href={selectedBuyer.websiteUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#1f6fb2] hover:text-[#2ec4b6] hover:underline text-sm break-all">{selectedBuyer.websiteUrl}</a>
+                          </div>
+                        )}
+                        {selectedBuyer.linkedinUrl && (
+                          <div>
+                            <p className="font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1.5"><FaLink /> LinkedIn</p>
+                            <a href={selectedBuyer.linkedinUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#1f6fb2] hover:text-[#2ec4b6] hover:underline text-sm break-all">{selectedBuyer.linkedinUrl}</a>
+                          </div>
+                        )}
+                        {selectedBuyer.proofOfAuthorityUrl && (
+                          <div>
+                            <p className="font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1.5"><FaLink /> Proof of Authority</p>
+                            <a href={selectedBuyer.proofOfAuthorityUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#1f6fb2] hover:text-[#2ec4b6] hover:underline text-sm break-all">View Document</a>
+                          </div>
+                        )}
+                        {selectedBuyer.additionalDocumentUrl && (
+                          <div>
+                            <p className="font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1.5"><FaLink /> Additional Document</p>
+                            <a href={selectedBuyer.additionalDocumentUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#1f6fb2] hover:text-[#2ec4b6] hover:underline text-sm break-all">View Document</a>
+                          </div>
+                        )}
                       </div>
-                    )}
-                    {selectedBuyer.jobTitle && (
-                      <div>
-                        <p className="font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1.5"><FaBriefcase /> Job Title</p>
-                        <p className="font-semibold text-gray-900 text-sm">{selectedBuyer.jobTitle}</p>
-                      </div>
-                    )}
-                    {selectedBuyer.companyType && (
-                      <div>
-                        <p className="font-bold text-gray-400 uppercase tracking-wider mb-1">Company Type</p>
-                        <p className="font-semibold text-gray-900 text-sm">{selectedBuyer.companyType}</p>
-                      </div>
-                    )}
-                    {selectedBuyer.createdAt && (
-                      <div>
-                        <p className="font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1.5"><FaCalendarAlt /> Profile Create Date</p>
-                        <p className="font-semibold text-gray-900 text-sm">
-                          {(() => {
-                            try {
-                              const d = new Date(selectedBuyer.createdAt);
-                              return isNaN(d.getTime()) 
-                                ? String(selectedBuyer.createdAt) 
-                                : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
-                            } catch (e) {
-                              return String(selectedBuyer.createdAt);
-                            }
-                          })()}
-                        </p>
-                      </div>
-                    )}
-                    {selectedBuyer.location && (
-                      <div>
-                        <p className="font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1.5"><FaMapMarkerAlt /> Location</p>
-                        <p className="font-semibold text-gray-900 text-sm">{selectedBuyer.location}</p>
-                      </div>
-                    )}
-                    {selectedBuyer.licenseNumber && (
-                      <div>
-                        <p className="font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1.5"><FaShieldAlt /> License Number</p>
-                        <p className="font-semibold text-gray-900 text-sm">{selectedBuyer.licenseNumber}</p>
-                      </div>
-                    )}
-                    {selectedBuyer.websiteUrl && (
-                      <div>
-                        <p className="font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1.5"><FaGlobe /> Website</p>
-                        <a href={selectedBuyer.websiteUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#1f6fb2] hover:text-[#2ec4b6] hover:underline text-sm break-all">{selectedBuyer.websiteUrl}</a>
-                      </div>
-                    )}
-                    {selectedBuyer.linkedinUrl && (
-                      <div>
-                        <p className="font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1.5"><FaLink /> LinkedIn</p>
-                        <a href={selectedBuyer.linkedinUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#1f6fb2] hover:text-[#2ec4b6] hover:underline text-sm break-all">{selectedBuyer.linkedinUrl}</a>
-                      </div>
-                    )}
-                    {selectedBuyer.proofOfAuthorityUrl && (
-                      <div>
-                        <p className="font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1.5"><FaLink /> Proof of Authority</p>
-                        <a href={selectedBuyer.proofOfAuthorityUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#1f6fb2] hover:text-[#2ec4b6] hover:underline text-sm break-all">View Document</a>
-                      </div>
-                    )}
-                    {selectedBuyer.additionalDocumentUrl && (
-                      <div>
-                        <p className="font-bold text-gray-400 uppercase tracking-wider mb-1 flex items-center gap-1.5"><FaLink /> Additional Document</p>
-                        <a href={selectedBuyer.additionalDocumentUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#1f6fb2] hover:text-[#2ec4b6] hover:underline text-sm break-all">View Document</a>
-                      </div>
-                    )}
-                  </div>
+
+                      {selectedBuyer.dealBreakers && (
+                        <div>
+                          <h4 className="text-xs font-bold text-gray-900 mb-1.5 flex items-center gap-1.5">
+                            <FaShieldAlt className="text-[#1f6fb2]" /> Deal Breakers
+                          </h4>
+                          <p className="text-xs text-gray-700 leading-relaxed bg-amber-50/50 p-3 rounded-xl border border-amber-200/60 font-medium">
+                            {selectedBuyer.dealBreakers}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
-                {/* Deal Breakers */}
-                {selectedBuyer.dealBreakers && (
-                  <div>
-                    <h3 className="text-base font-bold text-gray-900 mb-2 flex items-center gap-2">
-                      <FaShieldAlt className="text-[#1f6fb2]" /> Deal Breakers
-                    </h3>
-                    <p className="text-sm text-gray-700 leading-relaxed bg-amber-50/50 p-4 rounded-xl border border-amber-200/60 font-medium">
-                      {selectedBuyer.dealBreakers}
-                    </p>
+                {/* 4. Connect with Buyer Card + Send Interest CTA */}
+                <div className="bg-white rounded-2xl border border-gray-200/80 shadow-2xs p-4 space-y-3.5">
+                  <div className="flex items-start gap-3">
+                    <div className="w-11 h-11 rounded-xl bg-[#e6fbf2] text-[#008f70] flex items-center justify-center shrink-0">
+                      <FaCheckCircle className="text-xl text-[#008f70]" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-sm font-bold text-gray-900">
+                        {sentInterests.includes(selectedBuyer.id || selectedBuyer.name)
+                          ? 'Interest Already Sent'
+                          : 'Connect with Buyer'}
+                      </h4>
+                      <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">
+                        {sentInterests.includes(selectedBuyer.id || selectedBuyer.name)
+                          ? 'You have already expressed interest in this buyer. Check your inbox for responses.'
+                          : 'Share your opportunity teaser directly with this verified buyer.'}
+                      </p>
+                    </div>
                   </div>
-                )}
-              </div>
 
-              {/* Full-Width Bottom Action Banner */}
-              <div className="w-full bg-gradient-to-r from-gray-50 via-white to-gray-50 border-t border-gray-100 p-5 md:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shrink-0">
-                <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#1f6fb2]/10 to-[#2ec4b6]/10 text-[#1f6fb2] border border-[#2ec4b6]/30 flex items-center justify-center shrink-0">
-                    <FaCheckCircle className="text-xl text-[#2ec4b6]" />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-bold text-gray-900 tracking-wide uppercase">
-                      {sentInterests.includes(selectedBuyer.id || buyerProfiles.findIndex(b => b === selectedBuyer))
-                        ? 'Interest Already Sent'
-                        : 'Connect with Buyer'}
-                    </h4>
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      {sentInterests.includes(selectedBuyer.id || buyerProfiles.findIndex(b => b === selectedBuyer))
-                        ? 'You have already expressed interest in this buyer. Check your inbox for responses.'
-                        : 'Share your opportunity teaser directly with this verified buyer.'}
-                    </p>
-                  </div>
-                </div>
-
-                <div>
-                  {sentInterests.includes(selectedBuyer.id || buyerProfiles.findIndex(b => b === selectedBuyer)) ? (
-                    <button disabled className="text-sm font-bold text-gray-400 cursor-not-allowed flex items-center gap-2 px-6 py-3 bg-gray-100 rounded-xl border border-gray-200">
-                      <FaCheckCircle className="text-green-500 text-lg" /> Interest Sent
+                  {sentInterests.includes(selectedBuyer.id || selectedBuyer.name) ? (
+                    <button disabled className="w-full text-sm font-bold text-gray-400 cursor-not-allowed flex items-center justify-center gap-2 px-6 py-3.5 bg-gray-100 rounded-xl border border-gray-200">
+                      <FaCheckCircle className="text-green-500 text-base" /> Interest Sent
                     </button>
                   ) : (
                     <button
+                      type="button"
                       disabled={verificationStatus !== 'verified'}
                       onClick={() => {
-                        const buyerId = selectedBuyer.id || buyerProfiles.findIndex(b => b === selectedBuyer);
-                        setSentInterests([...sentInterests, buyerId]);
+                        const buyerId = selectedBuyer.id || selectedBuyer.name;
+                        const nextInterests = sentInterests.includes(buyerId) ? sentInterests : [...sentInterests, buyerId];
+                        setSentInterests(nextInterests);
+
+                        try {
+                          const uid = localStorage.getItem('userId') || 'default';
+                          localStorage.setItem(`sent_interests_${uid}`, JSON.stringify(nextInterests));
+                          const prevBuyers = JSON.parse(localStorage.getItem(`sent_interest_buyers_${uid}`) || '[]');
+                          const exists = Array.isArray(prevBuyers) && prevBuyers.some((b) => (b.id || b.name) === buyerId);
+                          const nextBuyers = exists
+                            ? prevBuyers
+                            : [...(Array.isArray(prevBuyers) ? prevBuyers : []), { ...selectedBuyer, sentAt: new Date().toISOString() }];
+                          localStorage.setItem(`sent_interest_buyers_${uid}`, JSON.stringify(nextBuyers));
+                          window.dispatchEvent(new Event('sent-interests-updated'));
+                        } catch (e) {}
 
                         const sellerId = localStorage.getItem('userId') || '11111111-1111-1111-1111-111111111111';
                         const sellerName = localStorage.getItem('userName') || 'bala kumar';
@@ -2096,12 +2574,13 @@ export default function MarketplacePage() {
 
                         setIsViewMoreModalOpen(false);
                       }}
-                      className={`text-sm font-bold text-white px-7 py-3 rounded-xl transition-all flex items-center gap-2 shadow-md ${verificationStatus !== 'verified'
+                      className={`w-full text-sm font-bold text-white px-6 py-3.5 rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer ${verificationStatus !== 'verified'
                         ? 'bg-gray-400 cursor-not-allowed opacity-50'
-                        : 'bg-gradient-to-r from-[#1f6fb2] to-[#2ec4b6] hover:opacity-90 active:scale-95'
+                        : 'bg-gradient-to-r from-[#0b63e5] via-[#0e8aa3] to-[#00a884] hover:opacity-95 active:scale-[0.99]'
                         }`}
                     >
-                      {verificationStatus !== 'verified' ? 'Verification Required' : 'Send Interest'} <FaArrowRight className="text-xs" />
+                      <span>{verificationStatus !== 'verified' ? 'Verification Required' : 'Send Interest'}</span>
+                      <FaArrowRight className="text-xs" />
                     </button>
                   )}
                 </div>
