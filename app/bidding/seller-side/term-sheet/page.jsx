@@ -45,7 +45,7 @@ export default function SellerTermSheetPage() {
         const user = JSON.parse(raw);
         if (user?.name) setCurrentUserName(user.name);
       }
-    } catch (_) {}
+    } catch (_) { }
   }, []);
 
   const fetchTermSheet = async () => {
@@ -177,7 +177,7 @@ export default function SellerTermSheetPage() {
         if (typeof window !== 'undefined') {
           try {
             localStorage.setItem('dms_termsheet_updated', Date.now().toString());
-          } catch (_) {}
+          } catch (_) { }
           window.dispatchEvent(new Event('bid_submitted'));
           window.dispatchEvent(new Event('storage'));
         }
@@ -261,61 +261,61 @@ export default function SellerTermSheetPage() {
       {/* Top Bidding Navigation Tabs */}
       <BiddingHeaderNav portal="seller" activeTab="term-sheet" />
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex flex-col gap-6">
+      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 flex flex-col gap-5 sm:gap-6">
 
         {/* 1. CLEAN HEADER & ACTION BAR */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 border-b border-slate-200/80">
           <div>
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-xl font-bold text-slate-900 m-0">
-                Formulate Term Sheet — {buyerName}
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900 m-0">
+                Formulate Term Sheet
               </h1>
               {isSigned ? (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap shrink-0">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   Signed by Buyer ({termSheet?.signatures?.buyer?.signer || 'Buyer'})
                 </span>
               ) : isSent ? (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-[#006666] border border-teal-200">
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-[#006666] border border-teal-200 whitespace-nowrap shrink-0">
                   <Send className="w-3.5 h-3.5" />
                   Sent to Buyer for Signature
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap shrink-0">
                   <Clock className="w-3.5 h-3.5" />
                   Drafting in Progress
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-500 mt-1 font-normal">
+            <p className="hidden sm:block text-xs text-slate-500 mt-1 font-normal">
               {termSheet?.version || 'Draft v2'} · {isSigned ? 'Buyer executed binding term sheet' : 'Draft and transmit to buyer for signature'}
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-2.5 shrink-0 w-full sm:w-auto">
             <button
               onClick={handleSaveDraft}
               disabled={isSaving}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 transition-colors shadow-2xs"
+              className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 transition-colors shadow-2xs"
             >
-              <Save className="w-3.5 h-3.5 text-slate-500" />
+              <Save className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <span>{isSaving ? 'Saving...' : 'Save Draft'}</span>
             </button>
             {isSigned ? (
               <Link
                 href="/bidding/seller-side/spa"
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#006666] hover:bg-[#005252] border border-teal-700/50 transition-colors shadow-xs cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#006666] hover:bg-[#005252] border border-teal-700/50 transition-colors shadow-xs cursor-pointer"
               >
-                <span>Move to SPA Agreement</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <span>Move to SPA</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
               </Link>
             ) : (
               <button
                 onClick={handleSendToBuyer}
                 disabled={isSaving}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#006666] hover:bg-[#005252] border border-teal-700/50 transition-colors shadow-xs"
+                className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#006666] hover:bg-[#005252] border border-teal-700/50 transition-colors shadow-xs"
               >
-                <Send className="w-3.5 h-3.5" />
+                <Send className="w-3.5 h-3.5 shrink-0" />
                 <span>{isSent ? 'Update & Re-send' : 'Transmit to Buyer'}</span>
               </button>
             )}
@@ -324,151 +324,150 @@ export default function SellerTermSheetPage() {
 
         {/* 2. KEY TERMS EDITOR & COUNSEL THREAD */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-          
+
           {/* Left Column: Editable Terms Table (2 cols) */}
-          <div className="lg:col-span-2 bg-white rounded-2xl border-2 border-gray-300 shadow-md shadow-gray-300/80 overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
-              <div className="flex items-center gap-2">
-                <FileText className="w-4 h-4 text-teal-700" />
-                <h2 className="text-sm font-bold text-slate-900 m-0">Commercial & Legal Clauses</h2>
+          <div className="lg:col-span-2 bg-white rounded-xl sm:rounded-2xl border border-slate-200 sm:border-2 sm:border-gray-300 shadow-sm sm:shadow-md sm:shadow-gray-300/80 overflow-hidden">
+            <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/60">
+              <div className="flex items-center gap-2 min-w-0">
+                <FileText className="w-4 h-4 text-teal-700 shrink-0" />
+                <h2 className="text-sm font-bold text-slate-900 m-0 truncate">Commercial &amp; Legal Clauses</h2>
               </div>
-              <span className="text-[11px] font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
-                Editable Fields
-              </span>
             </div>
 
             <div className="divide-y divide-slate-100 text-xs">
-              
+
               {/* Purchase Price */}
-              <div className="p-4 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/40 transition-colors">
-                <div className="w-44 shrink-0 font-bold text-slate-600">Purchase Price</div>
+              <div className="p-3.5 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 hover:bg-slate-50/40 transition-colors">
+                <div className="w-full sm:w-44 shrink-0 text-[11.5px] sm:text-xs font-semibold text-slate-500 sm:text-slate-600">Purchase Price</div>
                 <div className="flex-1">
                   <input
                     type="text"
                     value={keyTerms.purchasePrice || ''}
                     onChange={(e) => handleTermChange('purchasePrice', e.target.value)}
                     placeholder="e.g. $10.0M"
-                    className="w-full font-bold text-xs text-slate-900 border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:border-[#006666] focus:ring-1 focus:ring-[#006666]/30 outline-none transition-all placeholder:text-slate-400 placeholder:font-normal"
+                    className="bidding-compact-input w-full font-bold text-xs text-slate-900 border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:border-[#006666] focus:ring-1 focus:ring-[#006666]/30 outline-none transition-all placeholder:text-slate-400 placeholder:font-normal"
                   />
                 </div>
               </div>
 
               {/* Consideration Structure */}
-              <div className="p-4 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/40 transition-colors">
-                <div className="w-44 shrink-0 font-bold text-slate-600">Consideration Structure</div>
+              <div className="p-3.5 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 hover:bg-slate-50/40 transition-colors">
+                <div className="w-full sm:w-44 shrink-0 text-[11.5px] sm:text-xs font-semibold text-slate-500 sm:text-slate-600">Consideration Structure</div>
                 <div className="flex-1">
                   <input
                     type="text"
                     value={keyTerms.structure || ''}
                     onChange={(e) => handleTermChange('structure', e.target.value)}
                     placeholder="e.g. 70% Cash, 30% Common Stock"
-                    className="w-full font-medium text-xs text-slate-900 border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:border-[#006666] focus:ring-1 focus:ring-[#006666]/30 outline-none transition-all placeholder:text-slate-400 placeholder:font-normal"
+                    className="bidding-compact-input w-full font-medium text-xs text-slate-900 border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:border-[#006666] focus:ring-1 focus:ring-[#006666]/30 outline-none transition-all placeholder:text-slate-400 placeholder:font-normal"
                   />
                 </div>
               </div>
 
               {/* Expected Closing Date */}
-              <div className="p-4 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/40 transition-colors">
-                <div className="w-44 shrink-0 font-bold text-slate-600">Expected Closing Date</div>
+              <div className="p-3.5 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 hover:bg-slate-50/40 transition-colors">
+                <div className="w-full sm:w-44 shrink-0 text-[11.5px] sm:text-xs font-semibold text-slate-500 sm:text-slate-600">Expected Closing Date</div>
                 <div className="flex-1">
                   <input
                     type="text"
                     value={keyTerms.expectedClose || ''}
                     onChange={(e) => handleTermChange('expectedClose', e.target.value)}
                     placeholder="e.g. 15 Dec 2026"
-                    className="w-full font-medium text-xs text-slate-900 border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:border-[#006666] focus:ring-1 focus:ring-[#006666]/30 outline-none transition-all placeholder:text-slate-400 placeholder:font-normal"
+                    className="bidding-compact-input w-full font-medium text-xs text-slate-900 border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:border-[#006666] focus:ring-1 focus:ring-[#006666]/30 outline-none transition-all placeholder:text-slate-400 placeholder:font-normal"
                   />
                 </div>
               </div>
 
               {/* Exclusivity Period */}
-              <div className="p-4 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/40 transition-colors">
-                <div className="w-44 shrink-0 font-bold text-slate-600">Exclusivity Period</div>
+              <div className="p-3.5 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 hover:bg-slate-50/40 transition-colors">
+                <div className="w-full sm:w-44 shrink-0 text-[11.5px] sm:text-xs font-semibold text-slate-500 sm:text-slate-600">Exclusivity Period</div>
                 <div className="flex-1">
                   <input
                     type="text"
                     value={keyTerms.exclusivityPeriod || ''}
                     onChange={(e) => handleTermChange('exclusivityPeriod', e.target.value)}
                     placeholder="e.g. 45 days from execution"
-                    className="w-full font-medium text-xs text-slate-900 border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:border-[#006666] focus:ring-1 focus:ring-[#006666]/30 outline-none transition-all placeholder:text-slate-400 placeholder:font-normal"
+                    className="bidding-compact-input w-full font-medium text-xs text-slate-900 border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:border-[#006666] focus:ring-1 focus:ring-[#006666]/30 outline-none transition-all placeholder:text-slate-400 placeholder:font-normal"
                   />
                 </div>
               </div>
 
               {/* Key Employee Retention */}
-              <div className="p-4 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/40 transition-colors">
-                <div className="w-44 shrink-0 font-bold text-slate-600">Key Employee Retention</div>
+              <div className="p-3.5 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 hover:bg-slate-50/40 transition-colors">
+                <div className="w-full sm:w-44 shrink-0 text-[11.5px] sm:text-xs font-semibold text-slate-500 sm:text-slate-600">Key Employee Retention</div>
                 <div className="flex-1">
                   <input
                     type="text"
                     value={keyTerms.keyEmployeeRetention || ''}
                     onChange={(e) => handleTermChange('keyEmployeeRetention', e.target.value)}
                     placeholder="e.g. 2-year lock-in for critical engineers"
-                    className="w-full font-medium text-xs text-slate-900 border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:border-[#006666] focus:ring-1 focus:ring-[#006666]/30 outline-none transition-all placeholder:text-slate-400 placeholder:font-normal"
+                    className="bidding-compact-input w-full font-medium text-xs text-slate-900 border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:border-[#006666] focus:ring-1 focus:ring-[#006666]/30 outline-none transition-all placeholder:text-slate-400 placeholder:font-normal"
                   />
                 </div>
               </div>
 
               {/* Escrow Holdback */}
-              <div className="p-4 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/40 transition-colors">
-                <div className="w-44 shrink-0 font-bold text-slate-600">Indemnity Escrow</div>
+              <div className="p-3.5 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 hover:bg-slate-50/40 transition-colors">
+                <div className="w-full sm:w-44 shrink-0 text-[11.5px] sm:text-xs font-semibold text-slate-500 sm:text-slate-600">Indemnity Escrow</div>
                 <div className="flex-1">
                   <input
                     type="text"
                     value={keyTerms.escrow || ''}
                     onChange={(e) => handleTermChange('escrow', e.target.value)}
                     placeholder="e.g. 10% holdback for 12 months"
-                    className="w-full font-medium text-xs text-slate-900 border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:border-[#006666] focus:ring-1 focus:ring-[#006666]/30 outline-none transition-all placeholder:text-slate-400 placeholder:font-normal"
+                    className="bidding-compact-input w-full font-medium text-xs text-slate-900 border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:border-[#006666] focus:ring-1 focus:ring-[#006666]/30 outline-none transition-all placeholder:text-slate-400 placeholder:font-normal"
                   />
                 </div>
               </div>
 
               {/* Regulatory Conditions */}
-              <div className="p-4 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/40 transition-colors">
-                <div className="w-44 shrink-0 font-bold text-slate-600">Regulatory Conditions</div>
+              <div className="p-3.5 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 hover:bg-slate-50/40 transition-colors">
+                <div className="w-full sm:w-44 shrink-0 text-[11.5px] sm:text-xs font-semibold text-slate-500 sm:text-slate-600">Regulatory Conditions</div>
                 <div className="flex-1">
                   <input
                     type="text"
                     value={keyTerms.regulatoryConditions || ''}
                     onChange={(e) => handleTermChange('regulatoryConditions', e.target.value)}
                     placeholder="e.g. Antitrust clearance in primary operating markets"
-                    className="w-full font-medium text-xs text-slate-900 border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:border-[#006666] focus:ring-1 focus:ring-[#006666]/30 outline-none transition-all placeholder:text-slate-400 placeholder:font-normal"
+                    className="bidding-compact-input w-full font-medium text-xs text-slate-900 border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:border-[#006666] focus:ring-1 focus:ring-[#006666]/30 outline-none transition-all placeholder:text-slate-400 placeholder:font-normal"
                   />
                 </div>
               </div>
 
               {/* Governing Law */}
-              <div className="p-4 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/40 transition-colors">
-                <div className="w-44 shrink-0 font-bold text-slate-600">Governing Law</div>
+              <div className="p-3.5 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2 hover:bg-slate-50/40 transition-colors">
+                <div className="w-full sm:w-44 shrink-0 text-[11.5px] sm:text-xs font-semibold text-slate-500 sm:text-slate-600">Governing Law</div>
                 <div className="flex-1">
                   <input
                     type="text"
                     value={keyTerms.governingLaw || ''}
                     onChange={(e) => handleTermChange('governingLaw', e.target.value)}
                     placeholder="e.g. Delaware, USA"
-                    className="w-full font-medium text-xs text-slate-900 border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:border-[#006666] focus:ring-1 focus:ring-[#006666]/30 outline-none transition-all placeholder:text-slate-400 placeholder:font-normal"
+                    className="bidding-compact-input w-full font-medium text-xs text-slate-900 border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 focus:bg-white focus:border-[#006666] focus:ring-1 focus:ring-[#006666]/30 outline-none transition-all placeholder:text-slate-400 placeholder:font-normal"
                   />
                 </div>
               </div>
 
               {/* Digitally Executed Signature Block */}
               {isSigned && (
-                <div className="p-5 bg-emerald-50/60 border-t border-emerald-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <ShieldCheck className="w-4 h-4 text-emerald-700" />
-                      <span className="text-xs font-bold text-emerald-900 uppercase tracking-wider">
-                        Executed Binding Signature
+                <div className="p-3.5 sm:p-5 bg-emerald-50/60 border-t border-emerald-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2 mb-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-emerald-900 uppercase tracking-wide whitespace-nowrap">
+                        <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
+                        <span>Executed Binding Signature</span>
                       </span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 whitespace-nowrap shrink-0">
                         SHA-256 Validated
                       </span>
                     </div>
-                    <div className="text-xs text-emerald-800">
-                      Signed by: <strong className="text-slate-900">{termSheet?.signatures?.buyer?.signer || buyerName}</strong> ({termSheet?.signatures?.buyer?.role || 'Buyer Lead Principal'})
-                    </div>
-                    <div className="text-[11px] text-emerald-700/80 mt-0.5">
-                      Executed on: {termSheet?.signatures?.buyer?.signedAt || 'Recently'}
+                    <div className="space-y-0.5">
+                      <div className="text-xs text-emerald-800">
+                        Signed by: <strong className="text-slate-900">{termSheet?.signatures?.buyer?.signer || buyerName}</strong> <span className="text-emerald-700/80">({termSheet?.signatures?.buyer?.role || 'Buyer Lead Principal'})</span>
+                      </div>
+                      <div className="text-[11px] text-emerald-700/80">
+                        Executed on: {termSheet?.signatures?.buyer?.signedAt || 'Recently'}
+                      </div>
                     </div>
                   </div>
 
@@ -493,8 +492,8 @@ export default function SellerTermSheetPage() {
           </div>
 
           {/* Right Column: Counsel Collaboration Thread (1 col) */}
-          <div className="bg-white rounded-2xl border-2 border-gray-300 shadow-md shadow-gray-300/80 overflow-hidden flex flex-col h-[440px] lg:h-[calc(100vh-200px)] lg:sticky lg:top-[88px]">
-            <div className="px-5 py-4 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between shrink-0">
+          <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200 sm:border-2 sm:border-gray-300 shadow-sm sm:shadow-md sm:shadow-gray-300/80 overflow-hidden flex flex-col h-[360px] sm:h-[440px] lg:h-[calc(100vh-200px)] lg:sticky lg:top-[88px]">
+            <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 <MessageSquare className="w-4 h-4 text-teal-700" />
                 <h3 className="text-sm font-bold text-slate-900 m-0">Legal Counsel Redlines</h3>

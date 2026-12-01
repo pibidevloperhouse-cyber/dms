@@ -173,26 +173,23 @@ export default function SellerMessagesPage() {
       </div>
 
       {/* Main Messages Container */}
-      <div className="w-full mx-auto px-3 py-3 md:px-5 md:py-4 flex-1 flex flex-col min-h-0 overflow-hidden">
-        <div className="border-2 border-gray-300 rounded-2xl bg-white overflow-hidden flex-1 flex flex-col shadow-md shadow-gray-300/80 min-h-0">
+      <div className="w-full mx-auto px-2.5 py-2.5 sm:px-5 sm:py-4 flex-1 flex flex-col min-h-0 overflow-hidden">
+        <div className="border border-slate-200 sm:border-2 sm:border-gray-300 rounded-xl sm:rounded-2xl bg-white overflow-hidden flex-1 flex flex-col shadow-sm sm:shadow-md sm:shadow-gray-300/80 min-h-0">
 
           {/* Chat Header */}
-          <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-white shrink-0">
-            <div>
-              <h1 className="text-[16px] font-bold text-slate-900 m-0 flex items-center gap-2">
+          <div className="px-4 py-3 sm:px-6 sm:py-4 border-b border-slate-100 flex justify-between items-center bg-white shrink-0">
+            <div className="min-w-0">
+              <h1 className="text-sm sm:text-[16px] font-bold text-slate-900 m-0 flex items-center gap-2 flex-wrap">
                 <span>Direct Negotiation — {currentConv.buyerName || dealMeta?.buyerCompany || 'Buyer'}</span>
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block animate-pulse" title="Active Channel"></span>
+                <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-500 inline-block animate-pulse" title="Active Channel"></span>
               </h1>
-              <div className="text-[12px] text-slate-500 mt-0.5 font-medium">
-                Counterparty: <strong className="text-slate-800">{currentConv.leadName || dealMeta?.buyerName || 'Buyer Admin'}</strong> (Guest Admin{currentConv.buyerName ? ` · ${currentConv.buyerName}` : ''}) · Seller: <strong className="text-slate-800">{currentUserName || 'Seller Admin'}</strong> (Super Admin)
-              </div>
             </div>
           </div>
 
           {/* Messages Thread - Scrollable */}
-          <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-4 bg-[#FAFAFA] min-h-0">
+          <div className="flex-1 overflow-y-auto p-3.5 sm:p-6 flex flex-col gap-3 sm:gap-4 bg-[#FAFAFA] min-h-0">
             {threads.length === 0 ? (
-              <div className="flex-1 flex flex-col items-center justify-center text-center p-8 text-slate-400">
+              <div className="flex-1 flex flex-col items-center justify-center text-center p-6 sm:p-8 text-slate-400">
                 <p className="text-sm font-semibold text-slate-600 mb-1">Start Negotiation Thread</p>
                 <p className="text-xs">Send a direct message to {currentConv.leadName || dealMeta?.buyerName || 'Buyer'} (Buyer Guest Admin) regarding valuation terms or diligence.</p>
               </div>
@@ -200,10 +197,10 @@ export default function SellerMessagesPage() {
               threads.map((msg) => (
                 <div
                   key={msg.id}
-                  className={`max-w-[72%] ${msg.isMe ? 'self-end' : 'self-start'}`}
+                  className={`max-w-[88%] sm:max-w-[72%] ${msg.isMe ? 'self-end' : 'self-start'}`}
                 >
                   <div
-                    className={`px-4.5 py-3 rounded-2xl text-[13px] leading-relaxed shadow-xs ${msg.isMe
+                    className={`px-3.5 sm:px-4.5 py-2.5 sm:py-3 rounded-2xl text-[13px] leading-relaxed shadow-xs break-words ${msg.isMe
                         ? 'bg-[#006666] text-white rounded-tr-xs'
                         : 'bg-white border border-slate-200 text-slate-900 rounded-tl-xs'
                       }`}
@@ -220,10 +217,10 @@ export default function SellerMessagesPage() {
           </div>
 
           {/* Message Input Box */}
-          <div className="border-t border-slate-100 p-4 bg-white shrink-0">
-            <div className="flex gap-3 items-end">
+          <div className="border-t border-slate-100 p-2.5 sm:p-4 bg-white shrink-0">
+            <div className="flex gap-2 sm:gap-3 items-center">
               <textarea
-                rows="2"
+                rows={1}
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
                 onKeyDown={(e) => {
@@ -232,14 +229,14 @@ export default function SellerMessagesPage() {
                     handleSendMessage();
                   }
                 }}
-                placeholder={`Write a message to ${currentConv.leadName || dealMeta?.buyerName || 'Buyer'} (Buyer Guest Admin)...`}
-                className="w-full font-sans text-[13px] px-3.5 py-2.5 border border-slate-200 rounded-xl resize-none bg-[#FAFAFA] focus:bg-white focus:border-[#006666] focus:ring-1 focus:ring-[#006666]/30 outline-none transition-colors shadow-2xs"
+                placeholder="Write a message..."
+                className="w-full font-sans text-[13px] leading-snug px-3.5 py-2.5 h-[42px] sm:h-[44px] overflow-hidden border border-slate-200 rounded-xl resize-none bg-[#FAFAFA] focus:bg-white focus:border-[#006666] focus:ring-1 focus:ring-[#006666]/30 outline-none transition-colors shadow-2xs"
               />
               <button
                 type="button"
                 onClick={handleSendMessage}
                 disabled={isSending || !inputMessage.trim()}
-                className="font-sans text-[13px] font-semibold px-6 py-2.5 rounded-xl cursor-pointer bg-[#006666] hover:bg-[#005252] text-white disabled:opacity-40 transition-opacity shadow-sm shrink-0 h-[44px]"
+                className="font-sans text-[13px] font-semibold px-4 sm:px-6 rounded-xl cursor-pointer bg-[#006666] hover:bg-[#005252] text-white disabled:opacity-40 transition-opacity shadow-sm shrink-0 h-[42px] sm:h-[44px]"
               >
                 {isSending ? 'Sending...' : 'Send'}
               </button>

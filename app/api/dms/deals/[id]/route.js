@@ -13,6 +13,7 @@ export async function GET(req, { params }) {
 
     const [deal] = await db.select({
       id: dmsDeals.id,
+      dealName: dmsDeals.dealName,
       featureQa: dmsDeals.featureQa,
       featureBidding: dmsDeals.featureBidding,
       featureTasks: dmsDeals.featureTasks,
