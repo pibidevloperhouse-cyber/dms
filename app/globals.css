@@ -942,6 +942,21 @@ textarea {
     width: 100%;
   }
 
+  .mobile-navigation-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    width: 100%;
+    min-height: 48px;
+    padding: .45rem .875rem .45rem 1rem;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    position: relative;
+    z-index: 45;
+  }
+
   .mobile-navigation-toggle {
     display: flex;
     align-items: center;
@@ -957,6 +972,15 @@ textarea {
     background: #ffffff;
     border-bottom: 1px solid #e2e8f0;
     box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  }
+
+  .mobile-navigation-topbar .mobile-navigation-toggle {
+    width: auto;
+    min-height: 36px;
+    padding: 0;
+    background: transparent;
+    border-bottom: none;
+    box-shadow: none;
   }
 
   .mobile-navigation-toggle svg:first-child {
@@ -1183,6 +1207,10 @@ textarea {
     padding-top: .75rem;
     margin-bottom: .25rem;
     gap: .25rem;
+  }
+
+  .mobile-navigation[data-variant="rail"] aside>div.mt-auto>div:first-child {
+    display: none;
   }
 
   .mobile-navigation[data-variant="rail"] aside>div.mt-auto>button:last-child {

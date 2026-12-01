@@ -209,9 +209,9 @@ export default function NotificationBell({ placement = 'dropdown', dropdownAlign
   if (placement === 'sidebar') {
     popoverPositionClass = 'fixed left-20 bottom-6 sm:bottom-10 z-[99999] w-[360px] sm:w-[400px]';
   } else if (dropdownAlign === 'left') {
-    popoverPositionClass = 'absolute left-0 top-full mt-2.5 z-50 w-[350px] sm:w-[390px] max-w-[calc(100vw-24px)]';
+    popoverPositionClass = 'fixed left-3 right-3 top-14 z-[99999] w-auto sm:absolute sm:left-0 sm:right-auto sm:top-full sm:mt-2.5 sm:z-50 sm:w-[390px]';
   } else {
-    popoverPositionClass = 'absolute right-0 top-full mt-2.5 z-50 w-[350px] sm:w-[390px] max-w-[calc(100vw-24px)]';
+    popoverPositionClass = 'fixed left-3 right-3 top-14 z-[99999] w-auto sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2.5 sm:z-50 sm:w-[390px]';
   }
 
   return (
@@ -269,40 +269,38 @@ export default function NotificationBell({ placement = 'dropdown', dropdownAlign
           style={{ maxHeight: 'calc(100vh - 100px)' }}
         >
           {/* Header */}
-          <div className="p-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-2xs">
-                <Bell size={16} />
+          <div className="p-3 sm:p-3.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-2xs shrink-0">
+                <Bell size={15} />
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-slate-800">Notifications</h3>
-                  {unreadCount > 0 && (
-                    <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-[var(--brand,#1C7F9F)] to-[var(--brand-secondary,#2BB8A6)] text-white text-[10px] font-bold shadow-2xs">
-                      {unreadCount} new
-                    </span>
-                  )}
-                </div>
+              <div className="flex items-center gap-1.5 min-w-0">
+                <h3 className="text-[13px] sm:text-sm font-bold text-slate-800 whitespace-nowrap">Notifications</h3>
+                {unreadCount > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-gradient-to-r from-[var(--brand,#1C7F9F)] to-[var(--brand-secondary,#2BB8A6)] text-white text-[10px] font-bold shadow-2xs whitespace-nowrap shrink-0">
+                    {unreadCount} new
+                  </span>
+                )}
               </div>
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 shrink-0">
               {unreadCount > 0 && (
                 <button
                   type="button"
                   onClick={handleMarkAllAsRead}
                   disabled={markingAll}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
                   title="Mark all as read"
                 >
-                  <CheckCheck size={13} />
+                  <CheckCheck size={13} className="shrink-0" />
                   <span>Mark all read</span>
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors shrink-0"
                 title="Close"
               >
                 <X size={15} />
