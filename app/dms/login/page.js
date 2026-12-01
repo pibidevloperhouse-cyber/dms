@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { FaArrowLeft, FaEye, FaEyeSlash, FaShieldAlt, FaEnvelope, FaLock, FaUsers } from "react-icons/fa";
@@ -14,6 +14,14 @@ export default function DMSLogin() {
   const [isResetting, setIsResetting] = useState(false);
   const [resetCooldown, setResetCooldown] = useState(0);
   const [modal, setModal] = useState(null); // { type: 'success' | 'info' | 'error', title: string, message: string, buttonText?: string }
+  const redirectTimerRef = useRef(null);
+  const redirectPathRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
+  }, []);
 
   // Cooldown countdown to avoid multiple rapid clicks
   useEffect(() => {
@@ -94,47 +102,48 @@ export default function DMSLogin() {
       localStorage.setItem('verificationStatus', data.verification_status || 'unverified');
       localStorage.setItem('loginTimestamp', Date.now().toString());
 
-      // Show real-time success modal card (tick mark + Login successful only, no redirect message)
-      setModal({
-        type: 'success',
-        title: 'Login successful',
-        message: ''
-      });
-
-      // 3. Role-based redirect logic after brief delay
-      setTimeout(async () => {
+      const resolveRedirectPath = async () => {
         const isMarketplaceAccessible = data.role === 'super_admin' || data.role === 'guest_admin';
-
         if (!isMarketplaceAccessible) {
-          if (data.nda_status === 'pending') {
-            router.push('/sign-nda');
-          } else {
-            router.push('/workspace');
-          }
-          return;
+          return data.nda_status === 'pending' ? '/sign-nda' : '/workspace';
         }
-
-        // Marketplace owners redirect
         if (data.role === 'guest_admin') {
           try {
             const dealsRes = await fetch(`/api/dms/buyer-deals?buyerId=${data.id}`);
             const dealsData = await dealsRes.json();
-            if (dealsData.deals && dealsData.deals.length > 0) {
-              const hasDirectInviteDeals = dealsData.deals.some(deal => !deal.proposalId);
-
-              if (hasDirectInviteDeals) {
-                router.push('/dms/marketplace/workspace');
-                return;
-              }
+            if (dealsData.deals && dealsData.deals.some(deal => !deal.proposalId)) {
+              return '/dms/marketplace/workspace';
             }
           } catch (e) {
             console.error("Failed to check buyer deals", e);
           }
-          router.push('/dms/marketplace/find_deal');
-        } else {
-          router.push('/dms/marketplace/overview');
+          return '/dms/marketplace/find_deal';
         }
-      }, 1400);
+        return '/dms/marketplace/overview';
+      };
+
+      const targetPathPromise = resolveRedirectPath().then((path) => {
+        redirectPathRef.current = path;
+        return path;
+      });
+
+      // Show real-time success modal card (mobile bottom sheet + desktop modal)
+      setModal({
+        type: 'success',
+        title: 'Login successful',
+        message: "You're all set to access your workspace.",
+        onContinue: async () => {
+          if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+          const path = redirectPathRef.current || await targetPathPromise;
+          router.push(path);
+        },
+      });
+
+      // 3. Role-based auto-redirect after brief delay
+      redirectTimerRef.current = setTimeout(async () => {
+        const path = redirectPathRef.current || await targetPathPromise;
+        router.push(path);
+      }, 2200);
     } catch (error) {
       console.error(error);
       setModal({
@@ -266,10 +275,10 @@ export default function DMSLogin() {
         <line x1="180" y1="50" x2="180" y2="180" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.5" />
       </svg>
 
-      {/* Real-time Toast/Card Notification Modal - Center of Screen with Light Grey Tint & Subtle Blur */}
+      {/* Real-time Toast/Card Notification Modal - Mobile Bottom Sheet, Centered Modal on Desktop */}
       {modal && (
         <div
-          className="fixed inset-0 z-[9999] bg-slate-900/25 backdrop-blur-[2px] flex items-center justify-center p-4 transition-all duration-300 animate-in fade-in"
+          className="fixed inset-0 z-[9999] bg-slate-900/25 backdrop-blur-[2px] flex items-end md:items-center justify-center p-0 md:p-4 transition-all duration-300 animate-in fade-in"
           onClick={() => {
             if (modal.type !== 'success') setModal(null);
           }}
@@ -279,60 +288,123 @@ export default function DMSLogin() {
               0% { opacity: 0; transform: scale(0.75); }
               100% { opacity: 1; transform: scale(1); }
             }
+            @keyframes sheetSlideUp {
+              0% { opacity: 0; transform: translateY(100%); }
+              100% { opacity: 1; transform: translateY(0); }
+            }
             @keyframes swalIconPop {
               0% { opacity: 0; transform: scale(0.5); }
               60% { opacity: 1; transform: scale(1.08); }
               100% { transform: scale(1); }
             }
+            @keyframes tickDraw {
+              0% { stroke-dashoffset: 1; opacity: 0; }
+              15% { opacity: 1; }
+              100% { stroke-dashoffset: 0; opacity: 1; }
+            }
+            @keyframes tickBounce {
+              0%, 100% { transform: scale(1); }
+              50% { transform: scale(1.12); }
+            }
+            @keyframes errorShake {
+              0%, 100% { transform: translateX(0); }
+              20% { transform: translateX(-4px); }
+              40% { transform: translateX(4px); }
+              60% { transform: translateX(-3px); }
+              80% { transform: translateX(3px); }
+            }
+            @keyframes tickPulseRing {
+              0% { transform: scale(0.85); opacity: 0.7; }
+              100% { transform: scale(1.4); opacity: 0; }
+            }
           `}</style>
           <div
-            className="bg-white rounded-[5px] shadow-2xl pt-9 pb-8 px-6 sm:px-10 w-[92%] sm:w-[440px] max-w-[440px] flex flex-col items-center text-center animate-[swalScale_0.2s_cubic-bezier(0.16,1,0.3,1)]"
+            className="bg-white shadow-2xl flex flex-col items-center text-center w-full md:w-[420px] max-w-none md:max-w-[420px] rounded-t-3xl md:rounded-3xl pt-3 pb-7 px-6 md:pt-8 md:pb-8 md:px-8 animate-[sheetSlideUp_0.28s_cubic-bezier(0.16,1,0.3,1)] md:animate-[swalScale_0.2s_cubic-bezier(0.16,1,0.3,1)]"
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Mobile Bottom-Sheet Drag Handle */}
+            <div className="md:hidden w-11 h-1 rounded-full bg-slate-300/80 mb-6" />
+
             {/* 1. Success Icon */}
             {modal.type === 'success' && (
-              <div className="w-[88px] h-[88px] rounded-full border-[4px] border-[#a5dc86] flex items-center justify-center mb-6 animate-[swalIconPop_0.35s_cubic-bezier(0.16,1,0.3,1)] select-none">
-                <svg className="w-12 h-12 text-[#a5dc86]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
+              <div className="relative flex w-20 h-20 rounded-full bg-[#e3f7ef] items-center justify-center mb-5 animate-[swalIconPop_0.35s_cubic-bezier(0.16,1,0.3,1)] select-none">
+                <span className="absolute inset-0 rounded-full bg-[#10b981]/25 animate-[tickPulseRing_0.9s_ease-out_0.2s_forwards]" />
+                <div className="relative w-10 h-10 rounded-full border-[2.5px] border-[#10b981] flex items-center justify-center bg-[#e3f7ef] animate-[tickBounce_0.35s_ease-out_0.7s]">
+                  <svg className="w-5 h-5 text-[#10b981]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+                    <polyline
+                      pathLength="1"
+                      points="4 12 9 17 20 6"
+                      style={{ strokeDasharray: 1, strokeDashoffset: 1, animation: "tickDraw 0.55s cubic-bezier(0.65, 0, 0.35, 1) 0.2s forwards" }}
+                    />
+                  </svg>
+                </div>
               </div>
             )}
 
-            {/* 2. Alert Icon for Company Verification */}
+            {/* 2. Alert Icon for Company Verification / Info */}
             {modal.type === 'info' && (
-              <div className="w-[88px] h-[88px] rounded-full border-[4px] border-[#f8bb86] flex items-center justify-center mb-6 animate-[swalIconPop_0.35s_cubic-bezier(0.16,1,0.3,1)] select-none">
-                <span className="text-[#f8bb86] text-[58px] font-normal leading-none font-sans select-none -mt-1">!</span>
+              <div className="relative flex w-20 h-20 rounded-full bg-[#fef3c7] items-center justify-center mb-5 animate-[swalIconPop_0.35s_cubic-bezier(0.16,1,0.3,1)] select-none">
+                <span className="absolute inset-0 rounded-full bg-[#f59e0b]/25 animate-[tickPulseRing_0.9s_ease-out_0.2s_forwards]" />
+                <div className="relative w-10 h-10 rounded-full border-[2.5px] border-[#f59e0b] flex items-center justify-center bg-[#fef3c7]">
+                  <span className="text-[#f59e0b] text-xl font-bold leading-none select-none">!</span>
+                </div>
               </div>
             )}
 
             {/* 3. Error / Invalid Credentials Icon */}
             {modal.type === 'error' && (
-              <div className="w-[88px] h-[88px] rounded-full border-[4px] border-[#f27474] flex items-center justify-center mb-6 animate-[swalIconPop_0.35s_cubic-bezier(0.16,1,0.3,1)] select-none">
-                <svg className="w-11 h-11 text-[#f27474]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
+              <div className="relative flex w-20 h-20 rounded-full bg-[#fee2e2] items-center justify-center mb-5 animate-[swalIconPop_0.35s_cubic-bezier(0.16,1,0.3,1)] select-none">
+                <span className="absolute inset-0 rounded-full bg-[#ef4444]/25 animate-[tickPulseRing_0.9s_ease-out_0.2s_forwards]" />
+                <div className="relative w-10 h-10 rounded-full border-[2.5px] border-[#ef4444] flex items-center justify-center bg-[#fee2e2] animate-[errorShake_0.45s_ease-in-out_0.5s]">
+                  <svg className="w-5 h-5 text-[#ef4444]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+                    <line
+                      pathLength="1"
+                      x1="6" y1="6" x2="18" y2="18"
+                      style={{ strokeDasharray: 1, strokeDashoffset: 1, animation: "tickDraw 0.28s cubic-bezier(0.65, 0, 0.35, 1) 0.18s forwards" }}
+                    />
+                    <line
+                      pathLength="1"
+                      x1="18" y1="6" x2="6" y2="18"
+                      style={{ strokeDasharray: 1, strokeDashoffset: 1, animation: "tickDraw 0.28s cubic-bezier(0.65, 0, 0.35, 1) 0.35s forwards" }}
+                    />
+                  </svg>
+                </div>
               </div>
             )}
 
             {/* Title */}
-            <h3 className={`text-[27px] sm:text-[30px] font-semibold text-[#545454] tracking-tight ${modal.message ? 'mb-2' : (modal.type === 'success' ? 'mb-2' : 'mb-6')}`}>
+            <h3 className="tracking-tight text-2xl font-bold text-[#0f172a] mb-1.5">
               {modal.title}
             </h3>
 
-            {/* Subtitle / Description (Only displayed when message exists) */}
-            {modal.message ? (
-              <p className="text-[16px] sm:text-[17px] text-[#545454] font-normal leading-relaxed max-w-[320px] mb-7">
-                {modal.message}
-              </p>
-            ) : null}
+            {/* Subtitle / Description */}
+            <p className="text-sm text-slate-500 font-normal leading-relaxed max-w-[320px] mb-6">
+              {modal.type === 'success'
+                ? modal.message
+                : (modal.message || "Please check your email and password and try again.")}
+            </p>
 
-            {/* Action Button: 'Try again' for error, 'OK' for info, Hidden on success */}
+            {/* Continue Button on Success */}
+            {modal.type === 'success' && (
+              <button
+                type="button"
+                onClick={modal.onContinue}
+                className="w-full bg-gradient-to-r from-[#0b63e5] to-[#0077ff] hover:from-[#0953c2] hover:to-[#0066db] active:scale-[0.99] text-white font-semibold py-3.5 px-4 rounded-xl shadow-md shadow-blue-600/20 text-base transition-all cursor-pointer"
+              >
+                Continue
+              </button>
+            )}
+
+            {/* Action Button: 'Try again' for error, 'OK' for info */}
             {modal.type !== 'success' && (
               <button
                 type="button"
                 onClick={() => setModal(null)}
-                className="px-8 py-2.5 bg-[#7066e0] hover:bg-[#5e54d1] active:bg-[#4d43be] active:scale-95 text-white font-medium text-[15px] rounded-[4px] shadow-sm transition-all cursor-pointer min-w-[95px]"
+                className={`w-full py-3.5 px-4 text-white font-semibold text-base rounded-xl transition-all cursor-pointer active:scale-[0.99] ${
+                  modal.type === 'error'
+                    ? 'bg-gradient-to-r from-[#ef4444] to-[#dc2626] hover:from-[#dc2626] hover:to-[#b91c1c] shadow-md shadow-red-500/20'
+                    : 'bg-gradient-to-r from-[#0b63e5] to-[#0077ff] hover:from-[#0953c2] hover:to-[#0066db] shadow-md shadow-blue-600/20'
+                }`}
               >
                 {modal.buttonText || 'Try again'}
               </button>

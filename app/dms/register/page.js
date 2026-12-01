@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { FaArrowLeft, FaEye, FaEyeSlash, FaShieldAlt, FaLock, FaUsers } from "react-icons/fa";
+import { FaArrowLeft, FaEye, FaEyeSlash, FaShieldAlt, FaLock, FaUsers, FaCheck } from "react-icons/fa";
 import { Country, State, City } from 'country-state-city';
 
 export default function DMSRegister() {
@@ -384,12 +384,14 @@ export default function DMSRegister() {
         {/* Right / Mobile Center Registration Card */}
         <div className="w-full md:w-[52%] lg:w-[52%] flex justify-center md:justify-end">
           <div className="relative w-full max-w-[540px] md:max-w-[580px] bg-white rounded-3xl shadow-[0_20px_55px_-12px_rgba(15,78,165,0.18)] border border-slate-200/80 px-5 sm:px-8 md:px-10 pt-10 md:pt-12 pb-7 md:pb-8 mt-6 md:mt-0">
-            {/* Floating Top Shield Icon */}
-            <div className="absolute -top-7 md:-top-8 left-1/2 -translate-x-1/2 w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-white shadow-md border border-slate-100 flex items-center justify-center">
-              <div className="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-[#e8f1ff] text-[#0b63e5] flex items-center justify-center">
-                <FaShieldAlt className="text-lg md:text-xl" />
+            {/* Floating Top Shield Icon (hidden while provisioning view shows its own animated shield) */}
+            {!isSubmitting && (
+              <div className="absolute -top-7 md:-top-8 left-1/2 -translate-x-1/2 w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-white shadow-md border border-slate-100 flex items-center justify-center">
+                <div className="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-[#e8f1ff] text-[#0b63e5] flex items-center justify-center">
+                  <FaShieldAlt className="text-lg md:text-xl" />
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="w-full md:max-h-[calc(100dvh-210px)] md:overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
               {!isSubmitting && (
@@ -413,22 +415,140 @@ export default function DMSRegister() {
               )}
 
           {isSubmitting ? (
-            <div className="py-20 flex flex-col justify-center h-full min-h-[400px] animate-fade-in">
-              <div className="mb-10">
-                <h3 className="text-2xl font-bold text-[#3b82f6] mb-3 transition-all duration-300">{loadingText}</h3>
-                <p className="text-gray-500 text-lg">Please wait while we provision your secure environment.</p>
-              </div>
-
-              <div className="w-full h-4 bg-gray-100 rounded-full overflow-hidden shadow-inner border border-gray-200">
-                <div
-                  className="h-full bg-gradient-to-r from-blue-500 to-[#3b82f6] transition-all duration-1000 ease-linear relative"
-                  style={{ width: `${progress}%` }}
-                >
-                  <div className="absolute top-0 left-0 w-full h-full bg-white/20 animate-pulse"></div>
+            <div className="py-3 md:py-4 flex flex-col items-center text-center animate-fade-in">
+              {/* Top Animated Concentric Shield Emblem */}
+              <div className="relative w-28 h-28 md:w-32 md:h-32 flex items-center justify-center mb-5">
+                <div className="absolute inset-1 rounded-full bg-blue-100/70 blur-md" />
+                {/* Outer Orbiting Ring */}
+                <div className="absolute inset-0 rounded-full border border-blue-200/80 animate-[spin_10s_linear_infinite]">
+                  <span className="absolute top-2.5 left-1.5 w-1.5 h-1.5 rounded-full bg-[#3b82f6]" />
+                  <span className="absolute bottom-3 right-1 w-2 h-2 rounded-full bg-[#60a5fa]" />
+                </div>
+                {/* Middle Ring */}
+                <div className="absolute inset-3 rounded-full border border-blue-100 bg-white/70 shadow-inner" />
+                {/* Inner White Badge + Blue Shield */}
+                <div className="relative w-18 h-18 md:w-20 md:h-20 rounded-full bg-white shadow-[0_8px_24px_rgba(11,99,229,0.16)] border border-blue-50 flex items-center justify-center">
+                  <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-[#0b63e5] to-[#2563eb] text-white flex items-center justify-center shadow-md shadow-blue-500/25">
+                    <FaShieldAlt className="text-2xl md:text-[26px]" />
+                  </div>
                 </div>
               </div>
-              <div className="mt-4 text-right font-bold text-gray-400 text-lg">
-                {progress}%
+
+              {/* Dynamic Provisioning Heading */}
+              <h3 className="text-2xl md:text-[28px] font-extrabold text-[#0f172a] tracking-tight leading-snug transition-all duration-300">
+                {progress < 30 ? (
+                  <>
+                    Initializing <span className="text-[#0b63e5]">Setup...</span>
+                  </>
+                ) : (
+                  <span className="text-[#0b63e5]">{loadingText}</span>
+                )}
+              </h3>
+              <p className="text-slate-500 text-sm md:text-base mt-2 max-w-[300px] md:max-w-sm leading-relaxed">
+                Please wait while we provision your secure environment.
+              </p>
+
+              {/* Progress Bar + Percentage */}
+              <div className="w-full flex items-center gap-3 my-6 md:my-7">
+                <div className="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/70">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#0b63e5] to-[#3b82f6] transition-all duration-300 ease-out relative"
+                    style={{ width: `${progress}%` }}
+                  >
+                    <div className="absolute inset-0 bg-white/25 animate-pulse" />
+                  </div>
+                </div>
+                <span className="text-sm md:text-base font-bold text-[#0b63e5] tabular-nums min-w-[42px] text-right">
+                  {progress}%
+                </span>
+              </div>
+
+              {/* 3-Step Provisioning Timeline */}
+              <div className="w-full relative text-left space-y-2.5">
+                {/* Vertical Connector Line */}
+                <div className="absolute left-[27px] top-6 bottom-6 w-[2px] bg-slate-200/80 pointer-events-none" />
+
+                {/* Step 1: Preparing Instance */}
+                {(() => {
+                  const done = progress >= 15;
+                  return (
+                    <div className={`relative flex items-center gap-3.5 px-3.5 py-2.5 rounded-2xl transition-all ${!done ? 'bg-[#eff6ff] border border-blue-100/80 shadow-xs' : ''}`}>
+                      <div className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                        done ? 'bg-[#22c55e] text-white ring-4 ring-[#dcfce7]' : 'bg-white border-2 border-[#0b63e5] border-t-transparent animate-spin'
+                      }`}>
+                        {done && <FaCheck className="text-[11px]" />}
+                      </div>
+                      <div className="min-w-0">
+                        <p className={`text-sm font-bold ${done ? 'text-[#0f172a]' : 'text-[#0b63e5]'}`}>
+                          Preparing Instance
+                        </p>
+                        <p className="text-xs text-slate-500">Resources allocated</p>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* Step 2: Configuring Security */}
+                {(() => {
+                  const done = progress >= 65;
+                  const active = progress >= 15 && progress < 65;
+                  return (
+                    <div className={`relative flex items-center gap-3.5 px-3.5 py-2.5 rounded-2xl transition-all ${active ? 'bg-[#eff6ff] border border-blue-100/80 shadow-xs' : ''}`}>
+                      <div className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                        done
+                          ? 'bg-[#22c55e] text-white ring-4 ring-[#dcfce7]'
+                          : active
+                            ? 'bg-white ring-4 ring-blue-100'
+                            : 'bg-slate-100 text-slate-400 border border-slate-200'
+                      }`}>
+                        {done ? (
+                          <FaCheck className="text-[11px]" />
+                        ) : active ? (
+                          <span className="w-4 h-4 rounded-full border-2 border-[#0b63e5] border-t-transparent animate-spin" />
+                        ) : (
+                          <FaLock className="text-[11px]" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className={`text-sm font-bold ${active ? 'text-[#0b63e5]' : 'text-[#0f172a]'}`}>
+                          Configuring Security
+                        </p>
+                        <p className="text-xs text-slate-500">Applying security policies...</p>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* Step 3: Finalizing Setup */}
+                {(() => {
+                  const done = progress >= 100;
+                  const active = progress >= 65 && progress < 100;
+                  return (
+                    <div className={`relative flex items-center gap-3.5 px-3.5 py-2.5 rounded-2xl transition-all ${active ? 'bg-[#eff6ff] border border-blue-100/80 shadow-xs' : ''}`}>
+                      <div className={`relative z-10 w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                        done
+                          ? 'bg-[#22c55e] text-white ring-4 ring-[#dcfce7]'
+                          : active
+                            ? 'bg-white ring-4 ring-blue-100'
+                            : 'bg-slate-100 text-slate-500 border border-slate-200 ring-4 ring-slate-100/70'
+                      }`}>
+                        {done ? (
+                          <FaCheck className="text-[11px]" />
+                        ) : active ? (
+                          <span className="w-4 h-4 rounded-full border-2 border-[#0b63e5] border-t-transparent animate-spin" />
+                        ) : (
+                          <FaLock className="text-[11px]" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className={`text-sm font-bold ${active ? 'text-[#0b63e5]' : 'text-[#0f172a]'}`}>
+                          Finalizing Setup
+                        </p>
+                        <p className="text-xs text-slate-500">Setting up your secure workspace</p>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             </div>
           ) : (
