@@ -479,9 +479,9 @@ export default function BiddingNotificationBell({ role = 'buyer' }) {
 
       {/* Popover Dropdown */}
       {isOpen && (
-        <div className="absolute right-0 top-full mt-2 w-[360px] sm:w-[440px] bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed left-3 right-3 top-[96px] sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[440px] bg-white rounded-2xl shadow-2xl border border-slate-200 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
           {/* Header */}
-          <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+          <div className="px-4 sm:px-5 py-3 sm:py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70 gap-2">
             <div className="flex items-center gap-2">
               <Bell className="w-4 h-4 text-blue-600" />
               <span className="text-[13.5px] font-bold text-slate-900">Bidding Notifications</span>
@@ -505,7 +505,7 @@ export default function BiddingNotificationBell({ role = 'buyer' }) {
           </div>
 
           {/* Notifications List */}
-          <div className="max-h-[420px] overflow-y-auto divide-y divide-slate-100">
+          <div className="max-h-[65vh] sm:max-h-[420px] overflow-y-auto divide-y divide-slate-100">
             {notifications.length === 0 ? (
               <div className="py-12 px-6 text-center text-slate-400">
                 <Bell className="w-8 h-8 mx-auto mb-2 opacity-30 text-slate-400" />
@@ -650,7 +650,7 @@ export default function BiddingNotificationBell({ role = 'buyer' }) {
             </div>
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
               <button
                 type="button"
                 onClick={() => setSelectedCounterModal(null)}

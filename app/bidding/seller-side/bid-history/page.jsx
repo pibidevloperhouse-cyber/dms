@@ -76,60 +76,37 @@ export default function SellerBidHistoryPage() {
 
       <div className="max-w-[1280px] mx-auto pb-8">
         {/* Page Title & Subtitle matching buyer side */}
-        <div className="pt-6 px-7 flex justify-between items-start flex-wrap gap-3">
+        <div className="pt-4 sm:pt-6 px-3.5 sm:px-7 flex justify-between items-start flex-wrap gap-3">
           <div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-[22px] font-bold text-slate-900 m-0 tracking-tight">Bid history</h1>
-              {bidsList.length > 1 && activeBid && (
-                <div className="relative inline-flex items-center">
-                  <select
-                    value={activeBid.id}
-                    onChange={(e) => {
-                      setSelectedBidId(e.target.value);
-                      const target = bidsList.find((b) => b.id === e.target.value);
-                      if (target) setActiveBid(target);
-                    }}
-                    className="appearance-none bg-sky-50/80 hover:bg-sky-100/90 text-sky-900 border border-sky-300 text-xs font-bold rounded-full pl-3 pr-7 py-1 cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500/30 transition-all shadow-2xs"
-                    title="Switch buyer proposal"
-                  >
-                    {bidsList.map((b) => (
-                      <option key={b.id} value={b.id} className="text-slate-900 bg-white">
-                        {b.name} ({b.offer || `$${(b.offerAmount / 1000000).toFixed(1)}M`})
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown className="w-3.5 h-3.5 text-sky-700 absolute right-2 pointer-events-none" />
-                </div>
-              )}
-            </div>
-            <div className="text-[13px] text-slate-500 font-medium mt-1.5">
-              Every version submitted by <b>{activeBid?.name || 'Buyer'}</b> on {dealName}, in order
+            <h1 className="text-lg sm:text-[22px] font-bold text-slate-900 m-0 tracking-tight">Bid history</h1>
+            <div className="text-xs sm:text-[13px] text-slate-500 font-normal mt-1">
+              Every version submitted by <strong className="font-semibold text-slate-700">{activeBid?.name || 'Buyer'}</strong> on {dealName}, in order
             </div>
           </div>
         </div>
 
         {/* Timeline List matching buyer side structure */}
-        <div className="mt-6 mx-7">
+        <div className="mt-3 sm:mt-5 ml-3 mr-5 sm:mx-7">
           {!activeBid ? (
-            <div className="bg-white border-2 border-gray-300 rounded-xl p-8 text-center shadow-md shadow-gray-300/80">
-              <div className="text-[15px] font-bold text-slate-900">No Active Proposals Found</div>
-              <div className="text-[13px] text-slate-500 mt-1">
+            <div className="bg-white border-2 border-gray-300 rounded-xl p-5 sm:p-6 text-center shadow-md shadow-gray-300/80">
+              <div className="text-sm sm:text-[15px] font-bold text-slate-900">No Active Proposals Found</div>
+              <div className="text-xs sm:text-[13px] text-slate-500 mt-1">
                 Awaiting initial proposal submission from invited buyers.
               </div>
             </div>
           ) : historyItems.length === 0 ? (
-            <div className="flex gap-4.5 py-5 border-b border-slate-100 last:border-b-0">
-              <div className="flex flex-col items-center shrink-0 w-6">
-                <div className="w-3.5 h-3.5 rounded-full bg-blue-50 border-2 border-blue-600"></div>
+            <div className="flex gap-2.5 sm:gap-4 py-1.5 sm:py-2.5">
+              <div className="flex flex-col items-center shrink-0 w-4 sm:w-5 pt-1">
+                <div className="w-3 h-3 rounded-full bg-teal-50 border-2 border-[#006666]"></div>
               </div>
-              <div className="flex-1 bg-white border-2 border-gray-300 rounded-xl p-5 shadow-md shadow-gray-300/80">
-                <div className="flex justify-between items-center">
-                  <span className="text-[14px] font-bold text-slate-900">
+              <div className="flex-1 min-w-0 bg-white border-2 border-gray-300 rounded-xl p-3 sm:p-4 shadow-md shadow-gray-300/80">
+                <div className="flex flex-wrap justify-between items-center gap-1">
+                  <span className="text-[13px] sm:text-[14px] font-bold text-slate-900">
                     Current offer — {activeBid.offer || '—'}
                   </span>
-                  <span className="text-[11.5px] text-slate-500 font-medium">Latest</span>
+                  <span className="text-[10.5px] sm:text-[11px] text-slate-500 font-medium">Latest</span>
                 </div>
-                <div className="text-[12.5px] text-slate-600 mt-1">
+                <div className="text-[11.5px] sm:text-xs text-slate-600 mt-1">
                   {activeBid.cash || '—'} cash / {activeBid.stock || '—'} stock{activeBid.close ? ` · Expected close ${activeBid.close}` : ''}
                 </div>
               </div>
@@ -140,39 +117,39 @@ export default function SellerBidHistoryPage() {
               const isCounter = item.event?.toLowerCase().includes('counter');
 
               return (
-                <div key={idx} className="flex gap-4.5 py-5 border-b border-slate-100 last:border-b-0">
-                  <div className="flex flex-col items-center shrink-0 w-6">
+                <div key={idx} className="flex gap-2.5 sm:gap-4 py-1.5 sm:py-2.5">
+                  <div className="flex flex-col items-center shrink-0 w-4 sm:w-5 pt-1">
                     <div
-                      className={`w-3.5 h-3.5 rounded-full border-2 ${isCounter
+                      className={`w-3 h-3 rounded-full border-2 ${isCounter
                           ? 'bg-amber-50 border-amber-500'
                           : isLatest
-                            ? 'bg-blue-50 border-blue-600'
+                            ? 'bg-teal-50 border-[#006666]'
                             : 'bg-white border-slate-300'
                         }`}
                     ></div>
                     {idx < historyItems.length - 1 && (
-                      <div className="w-[1.5px] flex-1 bg-slate-200 mt-1.5 mb-[-20px]"></div>
+                      <div className="w-[1.5px] flex-1 bg-slate-200 mt-1.5 -mb-3 sm:-mb-4"></div>
                     )}
                   </div>
 
-                  <div className="flex-1 bg-white border-2 border-gray-300 rounded-xl p-5 shadow-md shadow-gray-300/80">
-                    <div className="flex justify-between items-center">
-                      <span className="text-[14px] font-bold text-slate-900">{item.event}</span>
-                      <span className="text-[11.5px] text-slate-500 font-medium">{item.date}</span>
+                  <div className="flex-1 min-w-0 bg-white border-2 border-gray-300 rounded-xl p-3 sm:p-4 shadow-md shadow-gray-300/80">
+                    <div className="flex flex-wrap justify-between items-center gap-1">
+                      <span className="text-[13px] sm:text-[14px] font-bold text-slate-900">{item.event}</span>
+                      <span className="text-[10.5px] sm:text-[11px] text-slate-500 font-medium">{item.date}</span>
                     </div>
 
                     {item.amount && (
-                      <div className="text-[20px] font-bold mt-2 text-slate-900 flex items-center tracking-tight">
+                      <div className="text-base sm:text-[18px] font-bold mt-1 text-slate-900 flex flex-wrap items-center gap-2 tracking-tight">
                         {item.amount}
                         {isCounter && (
-                          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 ml-2 border border-amber-200">
+                          <span className="inline-flex items-center gap-1 text-[10px] sm:text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
                             Seller counter
                           </span>
                         )}
                       </div>
                     )}
 
-                    <div className="text-[12.5px] text-slate-600 mt-1.5">
+                    <div className="text-[11.5px] sm:text-xs text-slate-600 mt-1 leading-snug">
                       {item.note || `${activeBid?.cash || '75%'} cash / ${activeBid?.stock || '25%'} stock · Expected close ${activeBid?.close || 'Dec 2026'}`}
                     </div>
                   </div>

@@ -196,7 +196,7 @@ export default function BiddingPipelineBanner({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-3.5">
+      <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-5 gap-2.5 pt-3.5">
         {steps.map((st) => {
           const isHighlighted = highlightStep === st.num && !st.done;
           return (

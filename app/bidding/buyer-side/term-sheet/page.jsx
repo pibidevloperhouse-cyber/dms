@@ -331,8 +331,8 @@ export default function BuyerTermSheetPage() {
       <div className="bg-[#F8F9FB] text-slate-900 font-sans min-h-screen antialiased pb-16">
         <BiddingHeaderNav portal="buyer" activeTab="my-bid" />
 
-        <div className="max-w-[760px] mx-auto px-4 sm:px-6 pt-12">
-          <div className="bg-white rounded-3xl border-2 border-gray-300 p-8 sm:p-12 shadow-md shadow-gray-300/80 text-center flex flex-col items-center">
+        <div className="max-w-[760px] mx-auto px-3 sm:px-6 pt-8 sm:pt-12">
+          <div className="bg-white rounded-3xl border-2 border-gray-300 p-6 sm:p-12 shadow-md shadow-gray-300/80 text-center flex flex-col items-center">
             <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-5 border border-amber-200/80 shadow-2xs">
               <Clock className="w-8 h-8 text-amber-600" />
             </div>
@@ -367,22 +367,22 @@ export default function BuyerTermSheetPage() {
       {/* Top Bidding Navigation Tabs */}
       <BiddingHeaderNav portal="buyer" activeTab="term-sheet" />
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex flex-col gap-6">
+      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 flex flex-col gap-5 sm:gap-6">
 
         {/* 1. CLEAN HEADER & ACTION BAR */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 border-b border-slate-200/80">
           <div>
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-xl font-bold text-slate-900 m-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-lg sm:text-xl font-bold text-slate-900 m-0">
                 Term Sheet — {termSheet.dealName || 'Active Deal'}
               </h1>
               {isBuyerSigned ? (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="inline-flex items-center gap-1.5 text-[10.5px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap shrink-0">
                   <Check className="w-3.5 h-3.5 stroke-[3]" />
                   Signed by Buyer
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                <span className="inline-flex items-center gap-1.5 text-[10.5px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap shrink-0">
                   <Clock className="w-3.5 h-3.5" />
                   Pending Buyer Signature
                 </span>
@@ -393,26 +393,26 @@ export default function BuyerTermSheetPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-2.5 shrink-0 w-full sm:w-auto">
             <button
               onClick={handleDownloadPDF}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 transition-colors shadow-2xs"
+              className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 transition-colors shadow-2xs"
             >
-              <Download className="w-3.5 h-3.5 text-slate-500" />
+              <Download className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <span>Download PDF</span>
             </button>
 
             {!isBuyerSigned ? (
               <button
                 onClick={() => setShowSignModal(true)}
-                className="inline-flex items-center gap-1.5 px-4.5 py-2 rounded-xl text-xs font-bold text-white bg-[#006666] hover:bg-[#005252] border border-teal-700/50 transition-colors shadow-xs"
+                className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4.5 py-2 rounded-xl text-xs font-bold text-white bg-[#006666] hover:bg-[#005252] border border-teal-700/50 transition-colors shadow-xs"
               >
-                <PenTool className="w-3.5 h-3.5" />
-                <span>Execute & Sign Term Sheet</span>
+                <PenTool className="w-3.5 h-3.5 shrink-0" />
+                <span>Sign Term Sheet</span>
               </button>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-2 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-2xs">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <span className="inline-flex items-center justify-center gap-1.5 text-xs font-bold px-3 sm:px-3.5 py-2 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-2xs">
+                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>Fully Executed</span>
               </span>
             )}
@@ -423,21 +423,21 @@ export default function BuyerTermSheetPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 
           {/* Left Column: Key Terms Table (2 cols) */}
-          <div className="lg:col-span-2 bg-white rounded-2xl border-2 border-gray-300 shadow-md shadow-gray-300/80 overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">
-              <div className="flex items-center gap-2">
-                <FileText className="w-4 h-4 text-teal-700" />
-                <h2 className="text-sm font-bold text-slate-900 m-0">Negotiated Legal & Commercial Clauses</h2>
+          <div className="lg:col-span-2 bg-white rounded-xl sm:rounded-2xl border border-slate-200 sm:border-2 sm:border-gray-300 shadow-sm sm:shadow-md sm:shadow-gray-300/80 overflow-hidden">
+            <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/60">
+              <div className="flex items-center gap-2 min-w-0">
+                <FileText className="w-4 h-4 text-teal-700 shrink-0" />
+                <h2 className="text-sm font-bold text-slate-900 m-0 truncate">Negotiated Legal &amp; Commercial Clauses</h2>
               </div>
-              <span className="text-[11px] font-semibold text-slate-400">Redlines Highlighted</span>
+              <span className="text-[10.5px] sm:text-[11px] font-semibold text-slate-400 whitespace-nowrap shrink-0">Redlines Highlighted</span>
             </div>
 
             <div className="divide-y divide-slate-100 text-xs">
 
               {/* Purchase Price */}
-              <div className="p-4 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/40 transition-colors">
-                <div className="w-44 shrink-0 font-bold text-slate-600">Purchase Price</div>
-                <div className="flex-1 font-semibold text-slate-900 flex items-center gap-2">
+              <div className="p-3.5 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2 hover:bg-slate-50/40 transition-colors">
+                <div className="w-full sm:w-44 shrink-0 text-[11.5px] sm:text-xs font-semibold text-slate-500 sm:text-slate-600">Purchase Price</div>
+                <div className="flex-1 font-bold sm:font-semibold text-slate-900 flex items-center gap-2 flex-wrap">
                   <span>{keyTerms.purchasePrice || '$10,000,000'}</span>
                   {changed.purchasePrice && (
                     <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-200">
@@ -448,25 +448,25 @@ export default function BuyerTermSheetPage() {
               </div>
 
               {/* Consideration Structure */}
-              <div className="p-4 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/40 transition-colors">
-                <div className="w-44 shrink-0 font-bold text-slate-600">Consideration Structure</div>
+              <div className="p-3.5 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2 hover:bg-slate-50/40 transition-colors">
+                <div className="w-full sm:w-44 shrink-0 text-[11.5px] sm:text-xs font-semibold text-slate-500 sm:text-slate-600">Consideration Structure</div>
                 <div className="flex-1 font-semibold text-slate-900">
                   {keyTerms.structure || '70% Cash at Closing, 30% Common Stock'}
                 </div>
               </div>
 
               {/* Expected Closing Date */}
-              <div className="p-4 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/40 transition-colors">
-                <div className="w-44 shrink-0 font-bold text-slate-600">Expected Closing Date</div>
+              <div className="p-3.5 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2 hover:bg-slate-50/40 transition-colors">
+                <div className="w-full sm:w-44 shrink-0 text-[11.5px] sm:text-xs font-semibold text-slate-500 sm:text-slate-600">Expected Closing Date</div>
                 <div className="flex-1 font-semibold text-slate-900">
                   {keyTerms.expectedClose || '15 December 2026'}
                 </div>
               </div>
 
               {/* Exclusivity Period */}
-              <div className="p-4 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/40 transition-colors">
-                <div className="w-44 shrink-0 font-bold text-slate-600">Exclusivity Period</div>
-                <div className="flex-1 font-semibold text-slate-900 flex items-center gap-2">
+              <div className="p-3.5 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2 hover:bg-slate-50/40 transition-colors">
+                <div className="w-full sm:w-44 shrink-0 text-[11.5px] sm:text-xs font-semibold text-slate-500 sm:text-slate-600">Exclusivity Period</div>
+                <div className="flex-1 font-semibold text-slate-900 flex items-center gap-2 flex-wrap">
                   <span>{keyTerms.exclusivityPeriod || '45 days from execution'}</span>
                   {changed.exclusivityPeriod && (
                     <span className="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-200">
@@ -477,32 +477,32 @@ export default function BuyerTermSheetPage() {
               </div>
 
               {/* Key Employee Retention */}
-              <div className="p-4 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/40 transition-colors">
-                <div className="w-44 shrink-0 font-bold text-slate-600">Key Employee Retention</div>
+              <div className="p-3.5 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2 hover:bg-slate-50/40 transition-colors">
+                <div className="w-full sm:w-44 shrink-0 text-[11.5px] sm:text-xs font-semibold text-slate-500 sm:text-slate-600">Key Employee Retention</div>
                 <div className="flex-1 font-semibold text-slate-900">
                   {keyTerms.keyEmployeeRetention || 'Minimum 2-year service agreement for C-suite and technical leads'}
                 </div>
               </div>
 
               {/* Escrow Holdback */}
-              <div className="p-4 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/40 transition-colors">
-                <div className="w-44 shrink-0 font-bold text-slate-600">Indemnity Escrow</div>
+              <div className="p-3.5 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2 hover:bg-slate-50/40 transition-colors">
+                <div className="w-full sm:w-44 shrink-0 text-[11.5px] sm:text-xs font-semibold text-slate-500 sm:text-slate-600">Indemnity Escrow</div>
                 <div className="flex-1 font-semibold text-slate-900">
                   {keyTerms.escrow || '10% of total purchase price deposited in escrow agent account for 18 months'}
                 </div>
               </div>
 
               {/* Regulatory Conditions */}
-              <div className="p-4 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/40 transition-colors">
-                <div className="w-44 shrink-0 font-bold text-slate-600">Regulatory & Approvals</div>
+              <div className="p-3.5 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2 hover:bg-slate-50/40 transition-colors">
+                <div className="w-full sm:w-44 shrink-0 text-[11.5px] sm:text-xs font-semibold text-slate-500 sm:text-slate-600">Regulatory &amp; Approvals</div>
                 <div className="flex-1 font-semibold text-slate-900">
                   {keyTerms.regulatoryConditions || 'Standard antitrust & merger approval clearances without material divestiture'}
                 </div>
               </div>
 
               {/* Governing Law */}
-              <div className="p-4 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/40 transition-colors">
-                <div className="w-44 shrink-0 font-bold text-slate-600">Governing Law</div>
+              <div className="p-3.5 sm:p-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2 hover:bg-slate-50/40 transition-colors">
+                <div className="w-full sm:w-44 shrink-0 text-[11.5px] sm:text-xs font-semibold text-slate-500 sm:text-slate-600">Governing Law</div>
                 <div className="flex-1 font-semibold text-slate-900">
                   {keyTerms.governingLaw || 'State of Delaware, United States'}
                 </div>
@@ -510,22 +510,24 @@ export default function BuyerTermSheetPage() {
 
               {/* Digitally Executed Signature Block */}
               {isBuyerSigned && (
-                <div className="p-5 bg-emerald-50/60 border-t border-emerald-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <ShieldCheck className="w-4 h-4 text-emerald-700" />
-                      <span className="text-xs font-bold text-emerald-900 uppercase tracking-wider">
-                        Digitally Executed Signature
+                <div className="p-3.5 sm:p-5 bg-emerald-50/60 border-t border-emerald-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2 mb-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold text-emerald-900 uppercase tracking-wide whitespace-nowrap">
+                        <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
+                        <span>Digitally Executed Signature</span>
                       </span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 whitespace-nowrap shrink-0">
                         SHA-256 Validated
                       </span>
                     </div>
-                    <div className="text-xs text-emerald-800">
-                      Signed by: <strong className="text-slate-900">{termSheet?.signatures?.buyer?.signer || signerName}</strong> ({termSheet?.signatures?.buyer?.role || 'Buyer Lead Principal'})
-                    </div>
-                    <div className="text-[11px] text-emerald-700/80 mt-0.5">
-                      Executed on: {termSheet?.signatures?.buyer?.signedAt || 'Recently'}
+                    <div className="space-y-0.5">
+                      <div className="text-xs text-emerald-800">
+                        Signed by: <strong className="text-slate-900">{termSheet?.signatures?.buyer?.signer || signerName}</strong> <span className="text-emerald-700/80">({termSheet?.signatures?.buyer?.role || 'Buyer Lead Principal'})</span>
+                      </div>
+                      <div className="text-[11px] text-emerald-700/80">
+                        Executed on: {termSheet?.signatures?.buyer?.signedAt || 'Recently'}
+                      </div>
                     </div>
                   </div>
 
@@ -550,8 +552,8 @@ export default function BuyerTermSheetPage() {
           </div>
 
           {/* Right Column: Counsel Notes & Comments (1 col) */}
-          <div className="bg-white rounded-2xl border-2 border-gray-300 shadow-md shadow-gray-300/80 overflow-hidden flex flex-col h-[440px] lg:h-[calc(100vh-200px)] lg:sticky lg:top-[88px]">
-            <div className="px-5 py-4 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between shrink-0">
+          <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200 sm:border-2 sm:border-gray-300 shadow-sm sm:shadow-md sm:shadow-gray-300/80 overflow-hidden flex flex-col h-[360px] sm:h-[440px] lg:h-[calc(100vh-200px)] lg:sticky lg:top-[88px]">
+            <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 <MessageSquare className="w-4 h-4 text-teal-700" />
                 <h3 className="text-sm font-bold text-slate-900 m-0">Legal Counsel Redlines</h3>
@@ -611,8 +613,8 @@ export default function BuyerTermSheetPage() {
 
       {/* DIGITAL SIGNATURE EXECUTION MODAL WITH TERM SHEET PREVIEW & MOUSE CANVAS */}
       {showSignModal && (
-        <div className="fixed inset-0 bg-slate-900/60 flex items-center justify-center p-4 z-50 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl max-w-2xl w-full border border-slate-200 shadow-2xl p-6 sm:p-7 relative max-h-[92vh] overflow-y-auto">
+        <div className="fixed inset-0 bg-slate-900/60 flex items-center justify-center p-3 sm:p-4 z-50 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white rounded-3xl max-w-2xl w-full border border-slate-200 shadow-2xl p-4 sm:p-7 relative max-h-[92vh] overflow-y-auto">
             {/* Header */}
             <div className="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
               <div className="flex items-center gap-3">

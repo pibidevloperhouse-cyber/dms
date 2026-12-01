@@ -179,34 +179,34 @@ export default function BidDetailsPage() {
     <div className="bg-[#F8F9FB] text-slate-900 font-sans min-h-screen pb-10">
       <BiddingHeaderNav portal="seller" activeTab="bidding" />
 
-      <div className="pt-8 px-7 pb-6 flex justify-between items-center border-b border-slate-100 bg-white flex-wrap gap-5">
-        <div className="flex gap-4 items-center">
-          <div className="w-14 h-14 rounded-full bg-slate-900 text-white flex items-center justify-center text-xl font-bold shrink-0 shadow-sm">
+      <div className="pt-5 sm:pt-8 px-4 sm:px-7 pb-4 sm:pb-6 flex justify-between items-center border-b border-slate-100 bg-white flex-wrap gap-4 sm:gap-5">
+        <div className="flex gap-3 sm:gap-4 items-center min-w-0">
+          <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-slate-900 text-white flex items-center justify-center text-lg sm:text-xl font-bold shrink-0 shadow-sm">
             {bid.mark || bid.name?.substring(0, 2).toUpperCase()}
           </div>
-          <div>
-            <h1 className="text-[26px] font-bold text-slate-900 m-0 tracking-tight">{bid.name}</h1>
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-[26px] font-bold text-slate-900 m-0 tracking-tight truncate">{bid.name}</h1>
           </div>
         </div>
-        <div className="flex gap-3 items-center flex-wrap">
+        <div className="grid grid-cols-2 sm:flex gap-2 sm:gap-3 items-center w-full sm:w-auto">
           {(round?.status === 'closed' || bid.status === 'Declined') ? (
             <button
               type="button"
               onClick={handleResumeRound}
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 text-[13.5px] font-semibold px-5 py-2.5 rounded-lg cursor-pointer border border-emerald-500 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition-colors shadow-2xs"
+              className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-[13.5px] font-semibold px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg cursor-pointer border border-emerald-500 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition-colors shadow-2xs"
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
-              Resume Bidding Round
+              <span>Resume Round</span>
             </button>
           ) : (
             <button
               type="button"
               onClick={handleDeclineBid}
               disabled={isSubmitting}
-              className="text-[13.5px] font-semibold px-5 py-2.5 rounded-lg cursor-pointer border border-rose-300 text-rose-700 bg-white hover:bg-rose-50 transition-colors shadow-2xs"
+              className="text-xs sm:text-[13.5px] font-semibold px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg cursor-pointer border border-rose-300 text-rose-700 bg-white hover:bg-rose-50 transition-colors shadow-2xs text-center"
             >
               Decline bid
             </button>
@@ -215,7 +215,7 @@ export default function BidDetailsPage() {
             type="button"
             onClick={handleOpenCounterModal}
             disabled={isSubmitting}
-            className="text-[13.5px] font-semibold px-5 py-2.5 rounded-lg cursor-pointer border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 hover:text-slate-900 hover:border-slate-400 transition-colors shadow-2xs"
+            className="text-xs sm:text-[13.5px] font-semibold px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg cursor-pointer border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 hover:text-slate-900 hover:border-slate-400 transition-colors shadow-2xs text-center"
           >
             Counter offer
           </button>
@@ -223,14 +223,14 @@ export default function BidDetailsPage() {
             type="button"
             onClick={handleAcceptAndMoveToTermSheet}
             disabled={isSubmitting}
-            className="text-[13.5px] font-semibold px-5 py-2.5 rounded-lg cursor-pointer border border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-xs"
+            className="col-span-2 sm:col-span-1 text-xs sm:text-[13.5px] font-semibold px-4 sm:px-5 py-2.5 rounded-lg cursor-pointer border border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-xs text-center"
           >
             Accept &amp; move to term sheet
           </button>
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto p-7 flex flex-col gap-6">
+      <div className="max-w-[1400px] mx-auto p-3.5 sm:p-7 flex flex-col gap-4 sm:gap-6">
         {/* Closed Bidding Round Banner with Resume Option */}
         {(round?.status === 'closed' || bid.status === 'Declined') && (
           <div className="bg-rose-50/90 border border-rose-200 rounded-xl p-4 sm:p-5 flex items-center justify-between gap-4 flex-wrap shadow-2xs">
@@ -264,24 +264,24 @@ export default function BidDetailsPage() {
           </div>
         )}
 
-        <div className="bg-white border-2 border-gray-300 rounded-xl p-6 shadow-md shadow-gray-300/80">
+        <div className="bg-white border-2 border-gray-300 rounded-xl p-4 sm:p-6 shadow-md shadow-gray-300/80">
           <div className="text-[16px] font-bold mb-4 text-slate-900 border-b border-slate-100 pb-2.5">Offer Summary</div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5 mb-5">
-            <div className="border border-slate-100 rounded-lg p-4 bg-[#FAFAFA]">
-              <div className="text-[11.5px] text-slate-500 mb-1 font-semibold uppercase tracking-wider">Offer</div>
-              <div className="text-[22px] font-bold text-slate-900 tracking-tight">{bid.offer}</div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3.5 mb-5">
+            <div className="border border-slate-100 rounded-lg p-3 sm:p-4 bg-[#FAFAFA]">
+              <div className="text-[10.5px] sm:text-[11.5px] text-slate-500 mb-1 font-semibold uppercase tracking-wider">Offer</div>
+              <div className="text-lg sm:text-[22px] font-bold text-slate-900 tracking-tight">{bid.offer}</div>
             </div>
-            <div className="border border-slate-100 rounded-lg p-4 bg-[#FAFAFA]">
-              <div className="text-[11.5px] text-slate-500 mb-1 font-semibold uppercase tracking-wider">vs. asking price</div>
-              <div className="text-[22px] font-bold tracking-tight" style={{ color: bid.vsColor || '#16a34a' }}>{bid.vsAsk}</div>
+            <div className="border border-slate-100 rounded-lg p-3 sm:p-4 bg-[#FAFAFA]">
+              <div className="text-[10.5px] sm:text-[11.5px] text-slate-500 mb-1 font-semibold uppercase tracking-wider">vs. asking price</div>
+              <div className="text-lg sm:text-[22px] font-bold tracking-tight" style={{ color: bid.vsColor || '#16a34a' }}>{bid.vsAsk}</div>
             </div>
-            <div className="border border-slate-100 rounded-lg p-4 bg-[#FAFAFA]">
-              <div className="text-[11.5px] text-slate-500 mb-1 font-semibold uppercase tracking-wider">Expected close</div>
-              <div className="text-[22px] font-bold text-slate-900 tracking-tight">{bid.close}</div>
+            <div className="border border-slate-100 rounded-lg p-3 sm:p-4 bg-[#FAFAFA]">
+              <div className="text-[10.5px] sm:text-[11.5px] text-slate-500 mb-1 font-semibold uppercase tracking-wider">Expected close</div>
+              <div className="text-base sm:text-[22px] font-bold text-slate-900 tracking-tight">{bid.close}</div>
             </div>
-            <div className="border border-slate-100 rounded-lg p-4 bg-[#FAFAFA]">
-              <div className="text-[11.5px] text-slate-500 mb-1 font-semibold uppercase tracking-wider">Status</div>
-              <div className="text-[16px] font-semibold text-slate-900 mt-1">{bid.status}</div>
+            <div className="border border-slate-100 rounded-lg p-3 sm:p-4 bg-[#FAFAFA]">
+              <div className="text-[10.5px] sm:text-[11.5px] text-slate-500 mb-1 font-semibold uppercase tracking-wider">Status</div>
+              <div className="text-sm sm:text-[16px] font-semibold text-slate-900 mt-1">{bid.status}</div>
             </div>
           </div>
 
@@ -301,13 +301,13 @@ export default function BidDetailsPage() {
           </div>
         </div>
 
-        <div className="bg-white border-2 border-gray-300 rounded-xl p-6 shadow-md shadow-gray-300/80">
+        <div className="bg-white border-2 border-gray-300 rounded-xl p-4 sm:p-6 shadow-md shadow-gray-300/80">
           <div className="text-[16px] font-bold mb-4 text-slate-900 border-b border-slate-100 pb-2.5">Submitted Documents</div>
           {!bid.documents || bid.documents.length === 0 ? (
             <div className="text-xs text-slate-500 py-4 text-center">No documents submitted by buyer.</div>
           ) : (
             bid.documents.map((doc, idx) => (
-              <div key={idx} className="flex items-center justify-between px-4.5 py-3.5 border border-slate-200 rounded-lg text-[14px] mb-3 hover:bg-[#F8F9FB] hover:border-slate-300 transition-colors cursor-pointer bg-white">
+              <div key={idx} className="flex items-center justify-between px-3 sm:px-4.5 py-3 sm:py-3.5 border border-slate-200 rounded-lg text-[13px] sm:text-[14px] mb-3 hover:bg-[#F8F9FB] hover:border-slate-300 transition-colors cursor-pointer bg-white">
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="text-base text-blue-600">📄</span>
                   <span className="text-slate-900 font-medium truncate">{doc.name}</span>
@@ -364,8 +364,8 @@ export default function BidDetailsPage() {
 
       {/* Counter Offer Modal — Simple, Neat, and Spacious Card */}
       {isCounterModalOpen && (
-        <div className="fixed inset-0 bg-[#0f172a]/50 flex items-center justify-center p-4 z-50 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl max-w-xl w-full border border-slate-200 shadow-2xl p-7 animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 bg-[#0f172a]/50 flex items-center justify-center p-3 sm:p-4 z-50 backdrop-blur-sm animate-in fade-in duration-150">
+          <div className="bg-white rounded-2xl max-w-xl w-full border border-slate-200 shadow-2xl p-5 sm:p-7 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95">
             <div className="mb-5 pb-3 border-b border-slate-100">
               <h3 className="text-xl font-bold text-slate-900 mb-1 tracking-tight">Send Counter-Offer</h3>
               <p className="text-xs text-slate-500">

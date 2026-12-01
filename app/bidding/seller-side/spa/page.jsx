@@ -219,43 +219,43 @@ export default function SellerSpaPage() {
       {/* Top Bidding Navigation Tabs */}
       <BiddingHeaderNav portal="seller" activeTab="spa" />
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex flex-col gap-6">
+      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-6 flex flex-col gap-5 sm:gap-6">
 
         {/* 1. TOP HEADER & WORKFLOW ACTION BAR */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-3 border-b border-slate-200/80">
           <div>
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-xl font-bold text-slate-900 m-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-[14.5px] sm:text-xl font-bold text-slate-900 m-0 whitespace-nowrap truncate">
                 Definitive Share Purchase Agreement (SPA)
               </h1>
               {isExecuted ? (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap shrink-0">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   Deal Closed &amp; Fully Executed
                 </span>
               ) : isDispatched ? (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-[#006666] border border-teal-200">
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-50 text-[#006666] border border-teal-200 whitespace-nowrap shrink-0">
                   <Send className="w-3.5 h-3.5" />
                   Dispatched to Buyer for Signature
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap shrink-0">
                   <Clock className="w-3.5 h-3.5" />
                   Drafting in Progress
                 </span>
               )}
             </div>
-            <p className="text-xs text-slate-500 mt-1 font-normal">
-              Acquisition Target: <strong>{dealName}</strong> · Purchaser: <strong>{buyerName}</strong> · {spa?.version || 'v1.0 Draft'}
+            <p className="hidden sm:block text-xs text-slate-500 mt-1 font-normal">
+              Acquisition Target: <strong className="text-slate-700">{dealName}</strong> · Purchaser: <strong className="text-slate-700">{buyerName}</strong> · {spa?.version || 'v1.0 Draft'}
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-2.5 shrink-0 w-full sm:w-auto">
             <button
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 transition-colors shadow-2xs cursor-pointer"
+              className={`${isExecuted ? 'col-span-2 sm:col-span-1' : ''} inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 transition-colors shadow-2xs cursor-pointer`}
             >
-              <Download className="w-3.5 h-3.5 text-slate-500" />
+              <Download className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <span>Export PDF</span>
             </button>
 
@@ -264,18 +264,18 @@ export default function SellerSpaPage() {
                 <button
                   onClick={handleSaveDraft}
                   disabled={isSaving}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 transition-colors shadow-2xs cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 transition-colors shadow-2xs cursor-pointer"
                 >
-                  <Save className="w-3.5 h-3.5 text-slate-500" />
+                  <Save className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                   <span>{isSaving ? 'Saving...' : 'Save Draft'}</span>
                 </button>
 
                 <button
                   onClick={handleDispatchToBuyer}
                   disabled={isSaving}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#006666] hover:bg-[#005252] border border-teal-700/50 transition-colors shadow-xs cursor-pointer"
+                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#006666] hover:bg-[#005252] border border-teal-700/50 transition-colors shadow-xs cursor-pointer"
                 >
-                  <Send className="w-3.5 h-3.5" />
+                  <Send className="w-3.5 h-3.5 shrink-0" />
                   <span>{isDispatched ? 'Update & Re-dispatch' : 'Dispatch SPA to Buyer'}</span>
                 </button>
               </>
@@ -287,36 +287,36 @@ export default function SellerSpaPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
 
           {/* LEFT: THE REAL-TIME AUTHENTIC LEGAL DOCUMENT */}
-          <div className="lg:col-span-2 bg-white rounded-2xl border-2 border-gray-300 shadow-md shadow-gray-300/80 p-6 sm:p-12 font-serif text-slate-800 leading-relaxed text-[13px] relative print:border-none print:shadow-none print:p-0">
+          <div className="lg:col-span-2 bg-white rounded-xl sm:rounded-2xl border border-slate-200 sm:border-2 sm:border-gray-300 shadow-sm sm:shadow-md sm:shadow-gray-300/80 p-3.5 sm:p-12 font-serif text-slate-800 leading-relaxed text-[11.5px] sm:text-[13px] relative print:border-none print:shadow-none print:p-0">
 
             {/* Official Legal Header / Seal */}
-            <div className="text-center pb-8 border-b-2 border-slate-900 mb-8 font-sans">
-              <div className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500 bg-slate-100 px-3 py-1 rounded-full mb-3 border border-slate-200">
-                <Lock className="w-3 h-3 text-slate-600" />
+            <div className="text-center pb-4 sm:pb-8 border-b-2 border-slate-900 mb-4 sm:mb-8 font-sans">
+              <div className="inline-flex items-center gap-1.5 text-[8.5px] sm:text-[10px] font-bold uppercase tracking-wider sm:tracking-widest text-slate-500 bg-slate-100 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full mb-2.5 sm:mb-3 border border-slate-200 whitespace-nowrap">
+                <Lock className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-slate-600 shrink-0" />
                 <span>Confidential Definitive Acquisition Agreement</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight uppercase font-serif mt-1">
+              <h1 className="text-base sm:text-3xl font-extrabold text-slate-900 tracking-tight uppercase font-serif mt-0.5 sm:mt-1">
                 Share Purchase Agreement
               </h1>
-              <p className="text-xs text-slate-500 font-sans mt-2 max-w-xl mx-auto">
+              <p className="text-[10px] sm:text-xs text-center text-slate-500 font-sans mt-1.5 sm:mt-2 max-w-xl mx-auto leading-snug">
                 Dated as of <strong className="text-slate-800">{articles.closingDate || '—'}</strong>, by and between{' '}
                 <strong className="text-slate-900">{sellerCompany || sellerName}</strong> (&ldquo;Seller&rdquo;) and{' '}
-                <strong className="text-slate-900">{buyerCompany ? `${buyerName} / ${buyerCompany}` : buyerName}</strong> (&ldquo;Purchaser&rdquo;).
+                <strong className="text-slate-900">{buyerCompany ? `${buyerName} / ${buyerCompany}` : buyerName}</strong>{' '}(&ldquo;Purchaser&rdquo;).
               </p>
             </div>
 
             {/* PREAMBLE & RECITALS */}
-            <div className="space-y-4 mb-8">
-              <h3 className="font-sans font-bold text-xs uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1">
+            <div className="space-y-2.5 sm:space-y-4 mb-5 sm:mb-8">
+              <h3 className="font-sans font-bold text-[11px] sm:text-xs uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1">
                 Preamble &amp; Recitals
               </h3>
-              <p className="indent-6">
-                <strong>WHEREAS</strong>, Seller is the record and beneficial owner of one hundred percent (100%) of the issued and outstanding capital equity securities of <strong className="font-sans font-bold">{dealName}</strong> (the &ldquo;Company&rdquo;);
+              <p className="sm:indent-6">
+                <strong>WHEREAS</strong>, Seller is the record and beneficial owner of one hundred percent (100%) of the issued and outstanding capital equity securities of <strong className="font-sans font-bold">{dealName}</strong>{' '}(the &ldquo;Company&rdquo;);
               </p>
-              <p className="indent-6">
+              <p className="sm:indent-6">
                 <strong>WHEREAS</strong>, Purchaser desires to acquire and purchase from Seller, and Seller desires to sell, transfer, assign, and convey to Purchaser, all right, title, and interest in and to all of the Purchased Shares, free and clear of all encumbrances, upon the terms and subject to the conditions set forth herein;
               </p>
-              <p className="indent-6">
+              <p className="sm:indent-6">
                 <strong>NOW, THEREFORE</strong>, in consideration of the mutual covenants, representations, warranties, and agreements set forth in this Share Purchase Agreement, the parties hereto agree as follows:
               </p>
             </div>
@@ -340,23 +340,23 @@ export default function SellerSpaPage() {
                 (the &ldquo;Purchase Consideration&rdquo;).
               </p>
 
-              <div className="bg-slate-50/80 p-4 rounded-xl border border-slate-200 font-sans space-y-2 text-xs">
-                <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+              <div className="bg-slate-50/80 p-3.5 sm:p-4 rounded-xl border border-slate-200 font-sans space-y-3 sm:space-y-2 text-xs">
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1.5 sm:gap-3 pb-2.5 sm:pb-2 border-b border-slate-200">
                   <span className="font-semibold text-slate-600">(a) Cash Consideration at Close:</span>
                   <input
                     type="text"
                     value={articles.cashComponent || ''}
                     onChange={(e) => handleArticleChange('cashComponent', e.target.value)}
-                    className="font-bold text-slate-900 text-right bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs w-72 focus:outline-none focus:border-[#006666]"
+                    className="bidding-compact-input font-bold text-slate-900 text-left sm:text-right bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 sm:py-1 text-xs w-full sm:w-72 focus:outline-none focus:border-[#006666]"
                   />
                 </div>
-                <div className="flex justify-between items-center">
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1.5 sm:gap-3">
                   <span className="font-semibold text-slate-600">(b) Acquirer Common Stock Component:</span>
                   <input
                     type="text"
                     value={articles.stockComponent || ''}
                     onChange={(e) => handleArticleChange('stockComponent', e.target.value)}
-                    className="font-bold text-slate-900 text-right bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs w-72 focus:outline-none focus:border-[#006666]"
+                    className="bidding-compact-input font-bold text-slate-900 text-left sm:text-right bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 sm:py-1 text-xs w-full sm:w-72 focus:outline-none focus:border-[#006666]"
                   />
                 </div>
               </div>
@@ -370,7 +370,7 @@ export default function SellerSpaPage() {
 
               <div className="space-y-3 font-sans text-xs">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
+                  <label className="block text-[11.5px] font-semibold text-slate-600 mb-1">
                     Section 2.1: Closing Date &amp; Exclusivity Window
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -379,27 +379,27 @@ export default function SellerSpaPage() {
                       value={articles.closingDate}
                       onChange={(e) => handleArticleChange('closingDate', e.target.value)}
                       placeholder="Expected Closing Date"
-                      className="p-2 border border-slate-200 rounded-lg bg-white font-semibold text-slate-800 focus:outline-none focus:border-[#006666]"
+                      className="bidding-compact-input p-2 border border-slate-200 rounded-lg bg-white font-semibold text-slate-800 focus:outline-none focus:border-[#006666]"
                     />
                     <input
                       type="text"
                       value={articles.exclusivityPeriod}
                       onChange={(e) => handleArticleChange('exclusivityPeriod', e.target.value)}
                       placeholder="Exclusivity Period"
-                      className="p-2 border border-slate-200 rounded-lg bg-white font-semibold text-slate-800 focus:outline-none focus:border-[#006666]"
+                      className="bidding-compact-input p-2 border border-slate-200 rounded-lg bg-white font-semibold text-slate-800 focus:outline-none focus:border-[#006666]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
+                  <label className="block text-[11.5px] font-semibold text-slate-600 mb-1">
                     Section 2.2: Indemnity Escrow Holdback
                   </label>
                   <input
                     type="text"
                     value={articles.escrowHoldback}
                     onChange={(e) => handleArticleChange('escrowHoldback', e.target.value)}
-                    className="w-full p-2 border border-slate-200 rounded-lg bg-white font-semibold text-slate-800 focus:outline-none focus:border-[#006666]"
+                    className="bidding-compact-input w-full p-2 border border-slate-200 rounded-lg bg-white font-semibold text-slate-800 focus:outline-none focus:border-[#006666]"
                   />
                 </div>
               </div>
@@ -413,26 +413,26 @@ export default function SellerSpaPage() {
 
               <div className="space-y-3 font-sans text-xs">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
+                  <label className="block text-[11.5px] font-semibold text-slate-600 mb-1">
                     Section 3.1: Key Employee Retention Covenants
                   </label>
                   <textarea
                     rows={2}
                     value={articles.keyEmployeeRetention}
                     onChange={(e) => handleArticleChange('keyEmployeeRetention', e.target.value)}
-                    className="w-full p-2 border border-slate-200 rounded-lg bg-white font-medium text-slate-800 focus:outline-none focus:border-[#006666] resize-none"
+                    className="bidding-compact-input w-full p-2 border border-slate-200 rounded-lg bg-white font-medium text-slate-800 focus:outline-none focus:border-[#006666] resize-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 uppercase mb-1">
+                  <label className="block text-[11.5px] font-semibold text-slate-600 mb-1">
                     Section 3.2: Governing Law &amp; Dispute Resolution
                   </label>
                   <input
                     type="text"
                     value={articles.governingLaw}
                     onChange={(e) => handleArticleChange('governingLaw', e.target.value)}
-                    className="w-full p-2 border border-slate-200 rounded-lg bg-white font-semibold text-slate-800 focus:outline-none focus:border-[#006666]"
+                    className="bidding-compact-input w-full p-2 border border-slate-200 rounded-lg bg-white font-semibold text-slate-800 focus:outline-none focus:border-[#006666]"
                   />
                 </div>
               </div>
@@ -440,7 +440,7 @@ export default function SellerSpaPage() {
 
             {/* EXECUTION SIGNATURE BLOCKS */}
             <div className="pt-8 border-t-2 border-slate-900 mt-10">
-              <p className="text-center italic mb-6 font-serif text-slate-600 text-xs">
+              <p className="text-center italic mb-5 sm:mb-6 font-serif text-slate-600 text-[10px] sm:text-xs leading-snug">
                 IN WITNESS WHEREOF, the parties hereto have caused this Share Purchase Agreement to be duly executed by their respective authorized officers as of the date first written above.
               </p>
 
@@ -512,8 +512,8 @@ export default function SellerSpaPage() {
           </div>
 
           {/* RIGHT: COUNSEL REDLINES & ANNOTATION THREAD */}
-          <div className="bg-white rounded-2xl border-2 border-gray-300 shadow-md shadow-gray-300/80 overflow-hidden flex flex-col h-[440px] lg:h-[calc(100vh-200px)] lg:sticky lg:top-[88px]">
-            <div className="px-5 py-4 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between shrink-0">
+          <div className="bg-white rounded-xl sm:rounded-2xl border border-slate-200 sm:border-2 sm:border-gray-300 shadow-sm sm:shadow-md sm:shadow-gray-300/80 overflow-hidden flex flex-col h-[360px] sm:h-[440px] lg:h-[calc(100vh-200px)] lg:sticky lg:top-[88px]">
+            <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 <MessageSquare className="w-4 h-4 text-teal-700" />
                 <h3 className="text-sm font-bold text-slate-900 m-0">Counsel SPA Redlines</h3>
@@ -552,7 +552,7 @@ export default function SellerSpaPage() {
                   onChange={(e) => setNewComment(e.target.value)}
                   onKeyDown={handleAddComment}
                   placeholder="Annotate SPA clauses..."
-                  className="flex-1 text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#006666] outline-none"
+                  className="bidding-compact-input flex-1 text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-[#006666] outline-none"
                 />
                 <button
                   type="button"
