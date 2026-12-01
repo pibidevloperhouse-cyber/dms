@@ -234,12 +234,12 @@ export default function DMSLogin() {
         <circle cx="1180" cy="180" r="260" fill="#dbeafe" fillOpacity="0.45" />
       </svg>
 
-      {/* Subtle Bottom-Left Architectural Building Accent (Desktop) */}
+      {/* Subtle Bottom-Left Architectural Building Accent */}
       <svg
         aria-hidden="true"
         viewBox="0 0 320 220"
         fill="none"
-        className="pointer-events-none hidden md:block absolute left-0 bottom-0 w-64 lg:w-72 opacity-25"
+        className="pointer-events-none block absolute left-0 bottom-0 w-52 sm:w-60 md:w-64 lg:w-72 opacity-30 md:opacity-25"
       >
         <polygon points="0,220 0,85 95,45 95,220" fill="#60a5fa" />
         <polygon points="95,220 95,45 165,75 165,220" fill="#3b82f6" />
@@ -249,6 +249,21 @@ export default function DMSLogin() {
         <line x1="70" y1="68" x2="70" y2="220" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.6" />
         <line x1="120" y1="65" x2="120" y2="220" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.5" />
         <line x1="145" y1="78" x2="145" y2="220" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.5" />
+      </svg>
+
+      {/* Subtle Bottom-Right Architectural Building Accent (Mobile) */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 220 180"
+        fill="none"
+        className="pointer-events-none md:hidden absolute right-0 bottom-0 w-40 sm:w-48 opacity-25"
+      >
+        <polygon points="80,180 80,65 155,35 155,180" fill="#60a5fa" />
+        <polygon points="155,180 155,35 220,60 220,180" fill="#3b82f6" />
+        <polygon points="20,180 20,105 90,85 90,180" fill="#93c5fd" />
+        <line x1="105" y1="58" x2="105" y2="180" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.55" />
+        <line x1="130" y1="48" x2="130" y2="180" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.55" />
+        <line x1="180" y1="50" x2="180" y2="180" stroke="#ffffff" strokeWidth="1.5" strokeOpacity="0.5" />
       </svg>
 
       {/* Real-time Toast/Card Notification Modal - Center of Screen with Light Grey Tint & Subtle Blur */}
