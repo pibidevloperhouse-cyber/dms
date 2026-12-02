@@ -22,8 +22,85 @@ export default function StageCards({
         return result;
     }, [stages]);
 
+    const activeStage = uniqueStages.find((s) => s.id === activeStageId || s.stageNumber === activeStageId) || uniqueStages[0];
+
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 my-2">
+        <>
+            {/* Mobile Compact Stage Stepper + Active Stage Access */}
+            <div className="md:hidden space-y-2">
+                <div className="relative bg-white rounded-xl border border-slate-200 px-4 py-2.5 shadow-2xs">
+                    {/* Connecting line behind 1, 2, 3 circles */}
+                    {uniqueStages.length > 1 && (
+                        <div
+                            aria-hidden="true"
+                            className="absolute top-[24px] left-12 right-12 h-[2px] bg-slate-200"
+                        />
+                    )}
+                    <div className="relative z-10 flex items-start justify-between gap-2">
+                        {uniqueStages.map((stage, idx) => {
+                            const isActive = stage.id === activeStage?.id;
+                            const num = stage.stageNumber || idx + 1;
+                            return (
+                                <button
+                                    key={`m-${stage.id}`}
+                                    type="button"
+                                    onClick={() => onSelectStage?.(stage.id)}
+                                    className="flex flex-col items-center gap-1 flex-1 min-w-0 cursor-pointer"
+                                >
+                                    <span
+                                        className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                                            isActive
+                                                ? 'bg-brand text-white ring-4 ring-[var(--brand-soft)] shadow-xs'
+                                                : 'bg-slate-100 text-slate-600 border border-slate-200'
+                                        }`}
+                                    >
+                                        {num}
+                                    </span>
+                                    <span className={`text-[10.5px] font-bold truncate max-w-full ${isActive ? 'text-brand' : 'text-slate-500'}`}>
+                                        {stage.name}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+
+                {activeStage && (
+                    <div className="bg-white rounded-xl border border-slate-200 px-3 py-2.5 flex items-center justify-between gap-2 shadow-2xs">
+                        <div className="flex items-center gap-2 min-w-0">
+                            <div className="w-6 h-6 rounded-full bg-brand-soft text-brand flex items-center justify-center font-bold text-[11px] shrink-0">
+                                {activeStage.stageNumber || '1'}
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-xs font-bold text-slate-800 truncate">{activeStage.name}</p>
+                                <p className="text-[10.5px] text-slate-400 font-medium">
+                                    {activeStage.buyerAccess === 'can_view' ? 'Buyer access enabled' : 'Buyer access locked'}
+                                </p>
+                            </div>
+                        </div>
+                        {activeStage.buyerAccess === 'can_view' ? (
+                            <button
+                                type="button"
+                                onClick={() => onOpenAccessModal?.(activeStage, 'revoke')}
+                                className="px-3 py-1.5 text-[11px] font-bold text-rose-700 bg-white border border-rose-300 rounded-lg shrink-0"
+                            >
+                                Revoke access
+                            </button>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => onOpenAccessModal?.(activeStage, 'grant')}
+                                className="px-3 py-1.5 text-[11px] font-bold text-white bg-brand rounded-lg shrink-0"
+                            >
+                                Grant access
+                            </button>
+                        )}
+                    </div>
+                )}
+            </div>
+
+            {/* Desktop Stage Cards Grid */}
+            <div className="hidden md:grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 my-2">
             {uniqueStages.map((stage) => {
                 const isActive = stage.id === activeStageId || stage.stageNumber === activeStageId;
                 const canBuyerAccess = stage.buyerAccess === 'can_view';
@@ -84,5 +161,6 @@ export default function StageCards({
                 );
             })}
         </div>
+        </>
     );
 }

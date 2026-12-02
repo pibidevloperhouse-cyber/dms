@@ -279,33 +279,33 @@ function BuyerAccessControlContent() {
     return (
         <div className="flex-1 flex flex-col h-full min-w-0 bg-[#F8F9FB] overflow-hidden font-sans">
             {/* ── TOP HEADER (Clean style matching Access Control module) ── */}
-            <div className="flex items-center justify-between px-7 pt-5 pb-4 border-b border-slate-200 bg-white">
-                <div className="flex items-center gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3.5 sm:px-7 py-3 sm:pt-5 sm:pb-4 border-b border-slate-200 bg-white">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                     <Link
                         href="/documents/buyer-disclosure"
-                        className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors"
+                        className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors shrink-0"
                         title="Back to Buyer Disclosure"
                     >
                         <FaArrowLeft className="text-sm" />
                     </Link>
-                    <div className="w-9 h-9 rounded-xl bg-[#0e7490] flex items-center justify-center text-[12px] font-black text-white shrink-0 shadow-2xs">
-                        <FaShieldAlt className="text-base" />
+                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-brand flex items-center justify-center text-[12px] font-black text-white shrink-0 shadow-2xs">
+                        <FaShieldAlt className="text-sm sm:text-base" />
                     </div>
-                    <div>
-                        <p className="text-[14px] font-black text-slate-800">Buyer Access Control</p>
+                    <div className="min-w-0">
+                        <p className="text-[13px] sm:text-[14px] font-black text-slate-800 truncate">Buyer Access Control</p>
                     </div>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
                     {/* Search Field */}
-                    <div className="relative w-56">
+                    <div className="relative flex-1 sm:w-56">
                         <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs" />
                         <input
                             type="text"
                             placeholder="Search..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-[12px] font-semibold text-slate-700 focus:outline-none focus:border-slate-400 focus:bg-white transition-all"
+                            className="bidding-compact-input w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-[12px] font-semibold text-slate-700 focus:outline-none focus:border-slate-400 focus:bg-white transition-all"
                         />
                         {searchQuery && (
                             <button
@@ -347,7 +347,7 @@ function BuyerAccessControlContent() {
 
 
             {/* ── MAIN STAGE-WISE FILES VIEW ── */}
-            <div className="flex-1 overflow-auto px-7 py-5 space-y-6">
+            <div className="flex-1 overflow-auto px-3 sm:px-7 py-3.5 sm:py-5 space-y-4 sm:space-y-6">
                 {loading ? (
                     <div className="flex flex-col items-center justify-center h-64 text-slate-400 gap-3">
                         <div className="w-8 h-8 border-3 border-slate-200 border-t-[#0e7490] rounded-full animate-spin" />

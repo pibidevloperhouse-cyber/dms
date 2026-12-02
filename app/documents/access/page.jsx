@@ -439,9 +439,9 @@ function AccessPageContent() {
             </MobileNavigation>
 
             <div className="flex-1 flex flex-col h-full min-w-0 overflow-hidden">
-                <div className="flex items-center justify-between px-7 pt-6 pb-4 border-b border-slate-200 bg-white">
-                    <div className="flex items-center gap-3">
-                        <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors" title="Toggle Groups Sidebar">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3.5 sm:px-7 py-3 sm:pt-6 sm:pb-4 border-b border-slate-200 bg-white">
+                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                        <button onClick={() => setSidebarOpen(!sidebarOpen)} className="hidden md:inline-flex p-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors" title="Toggle Groups Sidebar">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M12 2v20M12 22a4 4 0 0 1-4-4v-4" />
                                 <circle cx="12" cy="4" r="2" />
@@ -449,23 +449,23 @@ function AccessPageContent() {
                         </button>
                         {activeGroup && (
                             <>
-                                <div className="w-9 h-9 rounded-xl bg-brand flex items-center justify-center text-[12px] font-black text-white shrink-0">
+                                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-brand flex items-center justify-center text-[12px] font-black text-white shrink-0">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                                 </div>
-                                <div>
-                                    <p className="text-[14px] font-black text-slate-800">{activeGroup.name}</p>
+                                <div className="min-w-0">
+                                    <p className="text-[13px] sm:text-[14px] font-black text-slate-800 truncate">{activeGroup.name}</p>
                                     <p className="text-[11px] text-slate-400">Group Access Rules</p>
                                 </div>
                             </>
                         )}
                     </div>
-                    <div className="relative w-48">
+                    <div className="relative w-full sm:w-48">
                         <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
-                        <input type="text" placeholder="Search..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-[12px] font-semibold text-slate-700 focus:outline-none focus:border-slate-400 focus:bg-white transition-all" />
+                        <input type="text" placeholder="Search..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="bidding-compact-input w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-[12px] font-semibold text-slate-700 focus:outline-none focus:border-slate-400 focus:bg-white transition-all" />
                     </div>
                 </div>
 
-                <div className="flex-1 overflow-auto px-7 py-5">
+                <div className="flex-1 overflow-auto px-3 sm:px-7 py-3.5 sm:py-5 pb-20 sm:pb-5">
                     {!selectedGroup ? (
                         <div className="flex flex-col items-center justify-center h-64 text-slate-400 gap-3">
                             <p className="text-[13px] font-bold">Select a group to manage access</p>
@@ -671,9 +671,9 @@ function AccessPageContent() {
                 </div>
 
                 {/* RETURN/SUBMIT BUTTON & INLINE MESSAGES */}
-                <div className="absolute bottom-8 right-8 z-50 flex flex-col items-end gap-3">
+                <div className="absolute bottom-3 right-3 sm:bottom-8 sm:right-8 z-50 flex flex-col items-end gap-2 sm:gap-3">
                     {saveMessage.text && (
-                        <div className={`px-4 py-2.5 rounded-xl font-bold text-[13px] shadow-lg flex items-center gap-2 animate-fade-in-up ${saveMessage.type === 'success'
+                        <div className={`px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl font-bold text-xs sm:text-[13px] shadow-lg flex items-center gap-2 animate-fade-in-up ${saveMessage.type === 'success'
                             ? 'bg-emerald-500 text-white border border-emerald-600'
                             : 'bg-red-500 text-white border border-red-600'
                             }`}>
@@ -684,7 +684,7 @@ function AccessPageContent() {
                     <button
                         onClick={handleSaveAndReturn}
                         disabled={isSubmitting}
-                        className={`flex items-center gap-2 px-6 py-3 rounded-full font-semibold shadow-lg transition-all active:scale-95 ${Object.keys(pendingChanges).length > 0
+                        className={`flex items-center gap-2 px-4 py-2.5 sm:px-6 sm:py-3 rounded-full text-xs sm:text-sm font-semibold shadow-lg transition-all active:scale-95 ${Object.keys(pendingChanges).length > 0
                             ? 'bg-amber-500 hover:bg-amber-600 text-white animate-pulse'
                             : 'bg-brand hover:bg-brand-dark text-white'
                             } ${isSubmitting ? 'opacity-75 cursor-wait' : ''}`}

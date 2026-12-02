@@ -13,6 +13,7 @@ function LayoutContent({ children }) {
 
     const [session, setSession] = useState(null);
     const [hasDeleteAccess, setHasDeleteAccess] = useState(false);
+    const [moreOpen, setMoreOpen] = useState(false);
 
     useEffect(() => {
         const raw = localStorage.getItem('vdr_session');
@@ -99,6 +100,7 @@ function LayoutContent({ children }) {
     return (
         <div className="flex w-full h-screen overflow-hidden bg-[#F8F9FB] font-sans">
             <MainSidebar />
+            <div className="hidden md:contents">
             <MobileNavigation label="Vault menu">
               <nav className="w-[240px] shrink-0 bg-white border-r border-slate-200 flex flex-col h-full z-10 shadow-[2px_0_8px_-4px_rgba(0,0,0,0.05)]">
 
@@ -123,9 +125,91 @@ function LayoutContent({ children }) {
                 {/* Removed session block as requested */}
               </nav>
             </MobileNavigation>
-            <main className="flex-1 min-w-0 h-full overflow-hidden flex flex-col relative">
+            </div>
+            <main className="flex-1 min-w-0 h-full overflow-hidden flex flex-col relative pb-[62px] md:pb-0">
                 {children}
             </main>
+
+            {/* Mobile Fixed Bottom Navigation Bar */}
+            <nav
+                aria-label="Vault mobile navigation"
+                className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-2px_12px_rgba(15,23,42,0.06)] px-1 py-1.5 flex items-center justify-around"
+            >
+                {navItems
+                    .filter((item) => ['Files', 'Buyer Disclosure', 'Access Control', 'Document Versions'].includes(item.label))
+                    .map((item) => {
+                        const active = isActive(item.href);
+                        const shortLabel =
+                            item.label === 'Buyer Disclosure' ? 'Disclosure'
+                            : item.label === 'Access Control' ? 'Access'
+                            : item.label === 'Document Versions' ? 'Versions'
+                            : item.label;
+                        return (
+                            <Link
+                                key={item.label}
+                                href={item.href}
+                                onClick={() => setMoreOpen(false)}
+                                className={`flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-bold transition-colors min-w-0 ${
+                                    active
+                                        ? 'text-brand bg-brand-soft'
+                                        : 'text-slate-500 hover:text-slate-800'
+                                }`}
+                            >
+                                <span className={active ? 'text-brand' : 'text-slate-400'}>{item.icon}</span>
+                                <span className="truncate">{shortLabel}</span>
+                            </Link>
+                        );
+                    })}
+
+                {/* More button for My Downloads, Bookmarks, Trash */}
+                <div className="relative">
+                    <button
+                        type="button"
+                        onClick={() => setMoreOpen((prev) => !prev)}
+                        className={`flex flex-col items-center justify-center gap-0.5 px-2.5 py-1 rounded-xl text-[10px] font-bold transition-colors ${
+                            ['downloads', 'bookmarks', 'trash'].includes(currentView || '') || moreOpen
+                                ? 'text-brand bg-brand-soft'
+                                : 'text-slate-500 hover:text-slate-800'
+                        }`}
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <rect x="3" y="3" width="7" height="7" rx="1" />
+                            <rect x="14" y="3" width="7" height="7" rx="1" />
+                            <rect x="3" y="14" width="7" height="7" rx="1" />
+                            <rect x="14" y="14" width="7" height="7" rx="1" />
+                        </svg>
+                        <span>More</span>
+                    </button>
+
+                    {moreOpen && (
+                        <>
+                            <div className="fixed inset-0 z-40" onClick={() => setMoreOpen(false)} />
+                            <div className="absolute bottom-full right-0 mb-2 w-48 bg-white border border-slate-200 rounded-2xl shadow-xl py-1.5 z-50">
+                                {navItems
+                                    .filter((item) => ['My Downloads', 'Bookmarks', 'Trash'].includes(item.label))
+                                    .map((item) => {
+                                        const active = isActive(item.href);
+                                        return (
+                                            <Link
+                                                key={item.label}
+                                                href={item.href}
+                                                onClick={() => setMoreOpen(false)}
+                                                className={`flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-bold transition-colors ${
+                                                    active
+                                                        ? 'bg-brand-soft text-brand'
+                                                        : 'text-slate-700 hover:bg-slate-50'
+                                                }`}
+                                            >
+                                                <span className={active ? 'text-brand' : 'text-slate-400'}>{item.icon}</span>
+                                                <span>{item.label}</span>
+                                            </Link>
+                                        );
+                                    })}
+                            </div>
+                        </>
+                    )}
+                </div>
+            </nav>
         </div>
     );
 }

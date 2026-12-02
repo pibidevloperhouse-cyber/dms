@@ -135,6 +135,8 @@ function UnifiedWorkspace() {
     const [initialUploadFiles, setInitialUploadFiles] = useState([]);
     const [dragMode, setDragMode] = useState(null);
     const [activeActionMenuId, setActiveActionMenuId] = useState(null);
+    const [isMobileActionsOpen, setIsMobileActionsOpen] = useState(false);
+    const [isMobileExportOpen, setIsMobileExportOpen] = useState(false);
     const [copyModalItem, setCopyModalItem] = useState(null);
     const [targetStageId, setTargetStageId] = useState('stage-1');
 
@@ -151,7 +153,10 @@ function UnifiedWorkspace() {
     };
 
     useEffect(() => {
-        const handleClickOutside = () => setActiveActionMenuId(null);
+        const handleClickOutside = () => {
+            setActiveActionMenuId(null);
+            setIsMobileActionsOpen(false);
+        };
         window.addEventListener('click', handleClickOutside);
         return () => window.removeEventListener('click', handleClickOutside);
     }, []);
@@ -969,8 +974,190 @@ function UnifiedWorkspace() {
             <input type="file" multiple ref={fileInputRef} onChange={handleFileChange} className="hidden" />
 
             <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-                {/* ── TOP ACTION BAR (Exact Firmata Match) ── */}
-                <div className="flex items-center px-3 py-2 md:px-6 md:py-4 bg-white border-b border-slate-200">
+                {/* ── MOBILE ACTION BAR (Upload, Add Folder, 3-dot Overflow) ── */}
+                <div className="md:hidden px-3 pt-2.5 pb-1.5 flex items-center gap-2 shrink-0 bg-[#F8F9FB]">
+                    {!['trash', 'bookmarks', 'downloads', 'buyers_side'].includes(currentView) && canUploadHere && (
+                        <button
+                            type="button"
+                            onClick={() => { setInitialUploadFiles([]); setIsUploadModalOpen(true); }}
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs font-bold shadow-2xs transition-colors"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
+                            <span>Upload</span>
+                        </button>
+                    )}
+
+                    {!['trash', 'bookmarks', 'downloads', 'buyers_side'].includes(currentView) && canCreateFolder && (
+                        <button
+                            type="button"
+                            onClick={() => setIsNewFolderOpen(true)}
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold shadow-2xs transition-colors"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
+                            <span>Add Folder</span>
+                        </button>
+                    )}
+
+                    {currentView === 'trash' && (
+                        <>
+                            <button
+                                type="button"
+                                disabled={selectedIds.size === 0}
+                                onClick={executeRecover}
+                                className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border ${selectedIds.size === 0 ? 'bg-slate-100 text-slate-400 border-slate-200' : 'bg-emerald-600 text-white border-emerald-700'}`}
+                            >
+                                Recover
+                            </button>
+                            <button
+                                type="button"
+                                disabled={selectedIds.size === 0}
+                                onClick={() => setIsPermDeleteModalOpen(true)}
+                                className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border ${selectedIds.size === 0 ? 'bg-slate-100 text-slate-400 border-slate-200' : 'bg-rose-600 text-white border-rose-700'}`}
+                            >
+                                Purge
+                            </button>
+                        </>
+                    )}
+
+                    {currentView !== 'trash' && (
+                        <div className="relative ml-auto shrink-0" onClick={(e) => e.stopPropagation()}>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setIsMobileActionsOpen((prev) => !prev);
+                                    setIsMobileExportOpen(false);
+                                }}
+                                aria-label="More vault actions"
+                                className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center justify-center shadow-2xs"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <circle cx="12" cy="5" r="2" />
+                                    <circle cx="12" cy="12" r="2" />
+                                    <circle cx="12" cy="19" r="2" />
+                                </svg>
+                            </button>
+
+                            {isMobileActionsOpen && (
+                                <div className="absolute right-0 top-full mt-1.5 w-52 bg-white border border-slate-200 rounded-2xl shadow-xl py-1.5 z-50">
+                                    {!['trash', 'bookmarks', 'downloads'].includes(currentView) && (
+                                        <div>
+                                            <button
+                                                type="button"
+                                                onClick={() => setIsMobileExportOpen((prev) => !prev)}
+                                                className="w-full text-left px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center justify-between"
+                                            >
+                                                <span className="flex items-center gap-2.5">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                                    Export Index
+                                                </span>
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className={isMobileExportOpen ? 'rotate-90 transition-transform' : 'transition-transform'}><polyline points="9 18 15 12 9 6" /></svg>
+                                            </button>
+                                            {isMobileExportOpen && (
+                                                <div className="bg-slate-50/80 border-y border-slate-100 py-1">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setIsMobileActionsOpen(false);
+                                                            exportIndexToExcel(files, deletedIds, session?.companyName || session?.workspaceName || session?.name || 'PIBI VDR • CONFIDENTIAL DATA ROOM');
+                                                            showToast("Document Index Exported as Excel (.xlsx)");
+                                                        }}
+                                                        className="w-full text-left pl-9 pr-3.5 py-2 text-[11.5px] font-semibold text-emerald-700 hover:bg-emerald-50"
+                                                    >
+                                                        Excel (.xlsx)
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={async () => {
+                                                            setIsMobileActionsOpen(false);
+                                                            try {
+                                                                await exportIndexToPDF(files, deletedIds, session?.companyName || session?.workspaceName || session?.name || 'PIBI VDR • CONFIDENTIAL DATA ROOM');
+                                                                showToast("Document Index Exported as PDF");
+                                                            } catch (err) {
+                                                                showToast("PDF export error: " + err.message, "error");
+                                                            }
+                                                        }}
+                                                        className="w-full text-left pl-9 pr-3.5 py-2 text-[11.5px] font-semibold text-rose-700 hover:bg-rose-50"
+                                                    >
+                                                        PDF
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {!['trash', 'bookmarks', 'downloads', 'buyers_side'].includes(currentView) && (
+                                        <button
+                                            type="button"
+                                            onClick={async () => {
+                                                setIsMobileActionsOpen(false);
+                                                await executeRebuildIndex(null, null, false);
+                                                showToast("Index successfully rebuilt");
+                                            }}
+                                            className="w-full text-left px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-2.5"
+                                        >
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+                                            Rebuild Index
+                                        </button>
+                                    )}
+
+                                    {!['trash', 'bookmarks', 'downloads'].includes(currentView) && hasAnyDownloadAccess && (
+                                        <>
+                                            {canDownloadSecureSelected && (
+                                                <button
+                                                    type="button"
+                                                    disabled={selectedIds.size === 0}
+                                                    onClick={() => { setIsMobileActionsOpen(false); executeDownloadWrapper('secure'); }}
+                                                    className={`w-full text-left px-3.5 py-2.5 text-xs font-bold flex items-center gap-2.5 ${selectedIds.size === 0 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-50'}`}
+                                                >
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+                                                    Download Secure
+                                                </button>
+                                            )}
+                                            {canDownloadOriginalSelected && (
+                                                <button
+                                                    type="button"
+                                                    disabled={selectedIds.size === 0}
+                                                    onClick={() => { setIsMobileActionsOpen(false); executeDownloadWrapper('original'); }}
+                                                    className={`w-full text-left px-3.5 py-2.5 text-xs font-bold flex items-center gap-2.5 ${selectedIds.size === 0 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-50'}`}
+                                                >
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+                                                    Download Original
+                                                </button>
+                                            )}
+                                        </>
+                                    )}
+
+                                    {!['trash', 'buyers_side'].includes(currentView) && hasAnyDeleteAccess && (
+                                        <button
+                                            type="button"
+                                            disabled={selectedIds.size === 0 || !canDeleteSelected}
+                                            onClick={() => { setIsMobileActionsOpen(false); setIsDeleteModalOpen(true); }}
+                                            className={`w-full text-left px-3.5 py-2.5 text-xs font-bold flex items-center gap-2.5 ${selectedIds.size === 0 || !canDeleteSelected ? 'text-slate-300 cursor-not-allowed' : 'text-rose-600 hover:bg-rose-50'}`}
+                                        >
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4h6v2" /></svg>
+                                            Delete
+                                        </button>
+                                    )}
+
+                                    {!['trash', 'buyers_side'].includes(currentView) && canMergeFolder && (
+                                        <button
+                                            type="button"
+                                            disabled={selectedIds.size === 0 || !canMergeFolder}
+                                            onClick={() => { setIsMobileActionsOpen(false); setIsMoveModalOpen(true); }}
+                                            className={`w-full text-left px-3.5 py-2.5 text-xs font-bold flex items-center gap-2.5 ${selectedIds.size === 0 || !canMergeFolder ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-50'}`}
+                                        >
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
+                                            Move Items
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
+
+                {/* ── TOP ACTION BAR (Desktop) ── */}
+                <div className="hidden md:flex items-center px-3 py-2 md:px-6 md:py-4 bg-white border-b border-slate-200">
                     <div className="flex flex-wrap items-center gap-1 md:gap-3">
                         {!['trash', 'bookmarks', 'downloads', 'buyers_side'].includes(currentView) && canUploadHere && (
                             <button onClick={() => { setInitialUploadFiles([]); setIsUploadModalOpen(true); }} className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-bold text-slate-600 hover:bg-brand-soft hover:text-brand rounded-lg transition-colors">
@@ -1108,7 +1295,307 @@ function UnifiedWorkspace() {
 
 
 
-                    <div className="flex-1 overflow-auto bg-white rounded-2xl border border-slate-200 shadow-sm">
+                    {/* ── MOBILE CARD LIST ── */}
+                    <div className="md:hidden flex-1 flex flex-col min-h-0">
+                        <div className="flex items-center justify-between px-3 py-2 mb-2 bg-white rounded-xl border border-slate-200 shadow-2xs shrink-0">
+                            <div className="flex items-center gap-2.5">
+                                {selectionEnabled && (
+                                    <input
+                                        type="checkbox"
+                                        checked={selectedIds.size === filteredItems.length && filteredItems.length > 0}
+                                        onChange={handleSelectAll}
+                                        className="w-4 h-4 rounded border-slate-300 accent-[var(--brand)]"
+                                    />
+                                )}
+                                <span className="text-xs font-bold text-slate-600">Name</span>
+                            </div>
+                            <span className="text-[11px] font-semibold text-slate-400">
+                                {selectedIds.size > 0 ? `${selectedIds.size} selected` : `${filteredItems.length} items`}
+                            </span>
+                        </div>
+
+                        <div className="flex-1 overflow-y-auto space-y-2 pb-4">
+                            {filteredItems.map((item) => {
+                                const isChecked = selectedIds.has(item.id);
+                                const isFolder = item.type === 'folder';
+                                const isDL = downloading[item.id];
+
+                                return (
+                                    <div
+                                        key={`m-${item.id}`}
+                                        className={`rounded-xl border px-3 py-2.5 flex items-center gap-2.5 transition-colors shadow-2xs ${
+                                            isChecked
+                                                ? 'bg-brand-soft border-brand'
+                                                : 'bg-white border-slate-200'
+                                        }`}
+                                        onClick={() => {
+                                            if (isFolder) {
+                                                setCurrentFolderId(item.id);
+                                            } else if (currentView === 'buyers_side' || isBuyerSide) {
+                                                window.open(item.is_redacted ? `/redaction/view?id=${item.id}` : `/view/${item.id}`, '_blank');
+                                            } else if (canUser('can_view', item)) {
+                                                window.open(`/view/${item.id}`, '_blank');
+                                            }
+                                        }}
+                                    >
+                                        {selectionEnabled && (
+                                            <input
+                                                type="checkbox"
+                                                checked={isChecked}
+                                                onClick={(e) => e.stopPropagation()}
+                                                onChange={(e) => {
+                                                    e.stopPropagation();
+                                                    setSelectedIds((prev) => {
+                                                        const next = new Set(prev);
+                                                        next.has(item.id) ? next.delete(item.id) : next.add(item.id);
+                                                        return next;
+                                                    });
+                                                }}
+                                                className="w-4 h-4 rounded border-slate-300 accent-[var(--brand)] shrink-0"
+                                            />
+                                        )}
+
+                                        {isFolder ? (
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="#fcd34d" className="shrink-0">
+                                                <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" />
+                                            </svg>
+                                        ) : (
+                                            <div className="w-7 h-7 bg-slate-100 rounded-lg text-[9px] font-black text-slate-600 flex items-center justify-center shrink-0 border border-slate-200/70">
+                                                {item.type.toUpperCase().slice(0, 3)}
+                                            </div>
+                                        )}
+
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex items-center gap-1.5 min-w-0">
+                                                <span className="text-[13px] font-bold text-slate-800 truncate">
+                                                    {item.name}
+                                                </span>
+                                                {currentView === 'buyers_side' && item.is_redacted && !isFolder && (
+                                                    <span className="px-1.5 py-0.5 text-[9px] font-bold rounded bg-purple-50 text-purple-700 border border-purple-200 shrink-0">
+                                                        Redacted
+                                                    </span>
+                                                )}
+                                                {isDL && (
+                                                    <span className="text-[10px] text-emerald-600 font-bold animate-pulse shrink-0">
+                                                        Downloading...
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <p className="text-[11px] text-slate-400 font-medium truncate mt-0.5">
+                                                {currentView === 'trash'
+                                                    ? `Deleted by ${item.deletedBy} · ${calculateRemainingDays(item.deletedAt, retentionDays || 30).daysLeft}d left`
+                                                    : `Index ${item.displayIndex || '—'} · ${item.size} · ${item.dateCreated}`}
+                                            </p>
+                                        </div>
+
+                                        {currentView !== 'trash' ? (
+                                            <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                                                <button
+                                                    type="button"
+                                                    onClick={(e) => handleToggleBookmark(item, e)}
+                                                    aria-label="Bookmark"
+                                                    className="p-1.5 rounded-lg hover:bg-slate-100"
+                                                >
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill={bookmarkedIds.has(item.id) ? "#fbbf24" : "none"} stroke={bookmarkedIds.has(item.id) ? "#fbbf24" : "#94a3b8"} strokeWidth="2.2">
+                                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                                                    </svg>
+                                                </button>
+
+                                                <div className="relative">
+                                                    <button
+                                                        type="button"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setActiveActionMenuId(activeActionMenuId === `m-${item.id}` ? null : `m-${item.id}`);
+                                                        }}
+                                                        aria-label="Item actions"
+                                                        className={`p-1.5 rounded-lg transition-colors ${activeActionMenuId === `m-${item.id}` ? 'bg-brand-soft text-brand' : 'text-slate-500 hover:bg-slate-100'}`}
+                                                    >
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                                            <circle cx="12" cy="5" r="2" />
+                                                            <circle cx="12" cy="12" r="2" />
+                                                            <circle cx="12" cy="19" r="2" />
+                                                        </svg>
+                                                    </button>
+
+                                                    {activeActionMenuId === `m-${item.id}` && (
+                                                        <div
+                                                            className="absolute right-0 top-full mt-1 w-52 bg-white border border-slate-200 rounded-2xl shadow-xl py-1.5 z-50"
+                                                            onClick={(e) => e.stopPropagation()}
+                                                        >
+                                                            {canUser('can_view', item) && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        setActiveActionMenuId(null);
+                                                                        if (isFolder) {
+                                                                            setCurrentFolderId(item.id);
+                                                                        } else if (currentView === 'buyers_side' || isBuyerSide) {
+                                                                            window.open(item.is_redacted ? `/redaction/view?id=${item.id}` : `/view/${item.id}`, '_blank');
+                                                                        } else {
+                                                                            setSelectedIds(new Set([item.id]));
+                                                                            setTimeout(() => executeDownloadWrapper('view'), 50);
+                                                                        }
+                                                                    }}
+                                                                    className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2.5"
+                                                                >
+                                                                    <FaEye className="text-slate-400" size={13} />
+                                                                    <span>{isFolder ? 'Open Folder' : 'View'}</span>
+                                                                </button>
+                                                            )}
+
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setActiveActionMenuId(null);
+                                                                    setRenameValue(item.name);
+                                                                    setSelectedIds(new Set([item.id]));
+                                                                    setIsRenameModalOpen(true);
+                                                                }}
+                                                                className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2.5"
+                                                            >
+                                                                <FaEdit className="text-slate-400" size={13} />
+                                                                <span>Rename</span>
+                                                            </button>
+
+                                                            {isFolder && canUser('can_upload', item) && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        setActiveActionMenuId(null);
+                                                                        setCurrentFolderId(item.id);
+                                                                        fileInputRef.current?.click();
+                                                                    }}
+                                                                    className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2.5"
+                                                                >
+                                                                    <FaUpload className="text-slate-400" size={13} />
+                                                                    <span>Upload to Folder</span>
+                                                                </button>
+                                                            )}
+
+                                                            {!isBuyerSide && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        setActiveActionMenuId(null);
+                                                                        setCopyModalItem(item);
+                                                                        setTargetStageId('stage-1');
+                                                                    }}
+                                                                    className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-brand-soft hover:text-brand flex items-center gap-2.5"
+                                                                >
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="text-slate-400"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                                                                    <span>Copy to Disclosure</span>
+                                                                </button>
+                                                            )}
+
+                                                            {!isFolder && canUser('can_download_secure', item) && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        setActiveActionMenuId(null);
+                                                                        setSelectedIds(new Set([item.id]));
+                                                                        setTimeout(() => executeDownloadWrapper('secure'), 50);
+                                                                    }}
+                                                                    className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2.5"
+                                                                >
+                                                                    <FaShieldAlt className="text-slate-400" size={13} />
+                                                                    <span>Download Secure</span>
+                                                                </button>
+                                                            )}
+
+                                                            {!isFolder && canUser('can_download_original', item) && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        setActiveActionMenuId(null);
+                                                                        setSelectedIds(new Set([item.id]));
+                                                                        setTimeout(() => executeDownloadWrapper('original'), 50);
+                                                                    }}
+                                                                    className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2.5"
+                                                                >
+                                                                    <FaDownload className="text-slate-400" size={13} />
+                                                                    <span>Download Original</span>
+                                                                </button>
+                                                            )}
+
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setActiveActionMenuId(null);
+                                                                    router.push(isFolder ? `/qa?folderId=${item.id}` : `/qa?fileId=${item.id}`);
+                                                                }}
+                                                                className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2.5"
+                                                            >
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="text-slate-400"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></svg>
+                                                                <span>Q&amp;A</span>
+                                                            </button>
+
+                                                            {canUser('can_delete', item) && (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        setActiveActionMenuId(null);
+                                                                        setSelectedIds(new Set([item.id]));
+                                                                        setIsDeleteModalOpen(true);
+                                                                    }}
+                                                                    className="w-full text-left px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 border-t border-slate-100 mt-1 pt-2"
+                                                                >
+                                                                    <FaTrash className="text-rose-500" size={12} />
+                                                                    <span>Remove</span>
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div className="flex items-center gap-1.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => executeRecoverSingle(item)}
+                                                    className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200"
+                                                >
+                                                    Restore
+                                                </button>
+                                                {isGod && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => executePermanentDeleteSingle(item)}
+                                                        className="p-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200"
+                                                        aria-label="Permanently delete"
+                                                    >
+                                                        <FaTrash size={12} />
+                                                    </button>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })}
+
+                            {filteredItems.length === 0 && (
+                                <div className="bg-white rounded-2xl border border-slate-200 py-12 px-4 text-center">
+                                    <p className="text-xs font-semibold text-slate-500">
+                                        {currentView === 'buyers_side'
+                                            ? 'No redacted documents found in this directory'
+                                            : 'No documents or folders in this directory'}
+                                    </p>
+                                    {canUploadHere && (
+                                        <button
+                                            type="button"
+                                            onClick={() => { setInitialUploadFiles([]); setIsUploadModalOpen(true); }}
+                                            className="mt-3 px-4 py-2 bg-brand text-white text-xs font-bold rounded-xl shadow-xs"
+                                        >
+                                            Upload Documents
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* ── DESKTOP TABLE ── */}
+                    <div className="hidden md:block flex-1 overflow-auto bg-white rounded-2xl border border-slate-200 shadow-sm">
                         <table className="w-full text-left border-collapse">
                             <thead className="bg-white border-b border-slate-100">
                                 <tr>
