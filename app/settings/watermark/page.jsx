@@ -488,34 +488,34 @@ export default function WatermarkPage() {
       {showTemplateModal && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between">
-              <div>
-                <h2 className="text-xl font-extrabold text-gray-900">Watermark Templates</h2>
-                <p className="text-sm text-gray-500 mt-0.5">Save reusable watermark configurations</p>
+            <div className="p-4 sm:p-6 border-b border-gray-100 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h2 className="text-base sm:text-xl font-extrabold text-gray-900 truncate">Watermark Templates</h2>
+                <p className="text-xs sm:text-sm text-gray-500 mt-0.5 truncate">Save reusable watermark configurations</p>
               </div>
               <button onClick={() => { setShowTemplateModal(false); setTemplateForm({ ...EMPTY_TEMPLATE }); setEditingTemplateId(null); setLogoPreview(''); setLogoFile(null); }}
-                className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors text-lg font-bold">✕</button>
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors text-base sm:text-lg font-bold shrink-0">✕</button>
             </div>
 
-            <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div className="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
               {/* Left: Form */}
               <div className="space-y-4">
-                <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wider">
+                <h3 className="text-xs sm:text-sm font-bold text-gray-500 uppercase tracking-wider">
                   {editingTemplateId ? 'Edit Template' : 'New Template'}
                 </h3>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1.5">Template Name *</label>
+                    <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-1.5">Template Name *</label>
                     <input value={templateForm.name} onChange={e => setTemplateForm(f => ({ ...f, name: e.target.value, custom_text: e.target.value }))}
                       placeholder="e.g. Client Review, Confidential..."
-                      className="w-full px-4 py-2.5 text-[15px] font-medium text-gray-900 bg-gray-50/50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:ring-brand focus:border-brand transition-all" />
+                      className="bidding-compact-input w-full px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[15px] font-medium text-gray-900 bg-gray-50/50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:ring-brand focus:border-brand transition-all" />
                   </div>
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1.5">Email Address</label>
+                    <label className="block text-xs sm:text-sm font-bold text-gray-700 mb-1.5">Email Address</label>
                     <input type="email" value={templateForm.email_address} onChange={e => setTemplateForm(f => ({ ...f, email_address: e.target.value }))}
                       placeholder="e.g. user@example.com"
-                      className="w-full px-4 py-2.5 text-[15px] font-medium text-gray-900 bg-gray-50/50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:ring-brand focus:border-brand transition-all" />
+                      className="bidding-compact-input w-full px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[15px] font-medium text-gray-900 bg-gray-50/50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:ring-brand focus:border-brand transition-all" />
                   </div>
                 </div>
 
@@ -673,19 +673,19 @@ export default function WatermarkPage() {
       <div className="relative p-4 md:p-6 max-w-5xl mx-auto w-full space-y-6 animate-in slide-in-from-bottom-4 fade-in duration-700">
 
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
           <div>
-            <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Watermark Settings</h1>
-            <p className="text-gray-500 mt-2 text-[15px]">Protect your confidential files with customizable document watermarks.</p>
+            <h1 className="text-lg sm:text-3xl font-extrabold text-gray-900 tracking-tight">Watermark Settings</h1>
+            <p className="text-gray-500 mt-0.5 sm:mt-2 text-xs sm:text-[15px]">Protect your confidential files with customizable document watermarks.</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
             <button onClick={openTemplateModal}
-              className="px-5 py-2.5 border border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand)] text-sm font-bold rounded-xl hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-2">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-              Watermark Templates
+              className="justify-center px-3 py-2 sm:px-5 sm:py-2.5 border border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand)] text-xs sm:text-sm font-bold rounded-xl hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-1.5 sm:gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              <span className="truncate">Templates</span>
             </button>
             <button onClick={handleSave} disabled={saving}
-              className="px-6 py-2.5 bg-[var(--brand)] text-white text-sm font-bold rounded-xl hover:opacity-90 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+              className="justify-center px-3 py-2 sm:px-6 sm:py-2.5 bg-[var(--brand)] text-white text-xs sm:text-sm font-bold rounded-xl hover:opacity-90 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
               {saving ? (
                 <><div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />Saving…</>
               ) : 'Save Changes'}
@@ -693,84 +693,84 @@ export default function WatermarkPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
 
           {/* Left Panel */}
-          <div className="lg:col-span-7 space-y-6">
+          <div className="lg:col-span-7 space-y-4 sm:space-y-6">
 
-            <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-200 p-6 space-y-6">
+            <div className="bg-white rounded-2xl sm:rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-200 p-4 sm:p-6 space-y-4 sm:space-y-6">
 
               {/* Text */}
-              <div className="space-y-4">
+              <div className="space-y-3.5 sm:space-y-4">
                 <div>
-                  <label className="block text-[14px] font-bold text-gray-800 mb-2">Template Name</label>
+                  <label className="block text-xs sm:text-[14px] font-bold text-gray-800 mb-1.5 sm:mb-2">Template Name</label>
                   <input type="text" value={customText} onChange={e => setCustomText(e.target.value)}
                     placeholder="Enter template name..."
-                    className="w-full px-4 py-2.5 text-[15px] font-medium text-gray-900 bg-gray-50/50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:ring-4 focus:ring-[var(--brand)]/10 focus:border-[var(--brand)] transition-all" />
+                    className="bidding-compact-input w-full px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[15px] font-medium text-gray-900 bg-gray-50/50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:ring-4 focus:ring-[var(--brand)]/10 focus:border-[var(--brand)] transition-all" />
                 </div>
                 <div>
-                  <label className="block text-[14px] font-bold text-gray-800 mb-2">Email Address</label>
+                  <label className="block text-xs sm:text-[14px] font-bold text-gray-800 mb-1.5 sm:mb-2">Email Address</label>
                   <input type="email" value={emailText} onChange={e => setEmailText(e.target.value)}
                     placeholder="Enter email to display in watermark..."
-                    className="w-full px-4 py-2.5 text-[15px] font-medium text-gray-900 bg-gray-50/50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:ring-4 focus:ring-[var(--brand)]/10 focus:border-[var(--brand)] transition-all" />
+                    className="bidding-compact-input w-full px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[15px] font-medium text-gray-900 bg-gray-50/50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:ring-4 focus:ring-[var(--brand)]/10 focus:border-[var(--brand)] transition-all" />
                 </div>
               </div>
 
               {/* Dynamic Variables */}
-              <div className="pt-4 border-t border-gray-100">
-                <label className="block text-[14px] font-bold text-gray-800 mb-3">Dynamic Variables</label>
-                <div className="flex items-center gap-6">
+              <div className="pt-3.5 sm:pt-4 border-t border-gray-100">
+                <label className="block text-xs sm:text-[14px] font-bold text-gray-800 mb-2 sm:mb-3">Dynamic Variables</label>
+                <div className="flex items-center gap-5 sm:gap-6">
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" checked={attributes?.ip || false} onChange={e => setAttributes(a => ({ ...a, ip: e.target.checked }))} className="w-4 h-4 text-brand rounded border-gray-300 focus:ring-brand" />
-                    <span className="text-sm font-medium text-gray-700">IP Address</span>
+                    <span className="text-xs sm:text-sm font-medium text-gray-700">IP Address</span>
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" checked={attributes?.date || false} onChange={e => setAttributes(a => ({ ...a, date: e.target.checked }))} className="w-4 h-4 text-brand rounded border-gray-300 focus:ring-brand" />
-                    <span className="text-sm font-medium text-gray-700">Date & Time</span>
+                    <span className="text-xs sm:text-sm font-medium text-gray-700">Date &amp; Time</span>
                   </label>
                 </div>
               </div>
 
               {/* Font & Opacity */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 <div>
-                  <label className="block text-[14px] font-bold text-gray-800 mb-2">Font Size ({fontSize}px)</label>
+                  <label className="block text-xs sm:text-[14px] font-bold text-gray-800 mb-1.5 sm:mb-2">Font Size ({fontSize}px)</label>
                   <input type="range" min="10" max="32" value={fontSize} onChange={e => setFontSize(parseInt(e.target.value))} className="w-full accent-[var(--brand)] cursor-pointer" />
                 </div>
                 <div>
-                  <label className="block text-[14px] font-bold text-gray-800 mb-2">Opacity ({textOpacity}%)</label>
+                  <label className="block text-xs sm:text-[14px] font-bold text-gray-800 mb-1.5 sm:mb-2">Opacity ({textOpacity}%)</label>
                   <input type="range" min="5" max="100" value={textOpacity} onChange={e => setTextOpacity(parseInt(e.target.value))} className="w-full accent-[var(--brand)] cursor-pointer" />
                 </div>
               </div>
 
               {/* Rotation & Color */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 <div>
-                  <label className="block text-[14px] font-bold text-gray-800 mb-2">Rotation ({rotation}°)</label>
+                  <label className="block text-xs sm:text-[14px] font-bold text-gray-800 mb-1.5 sm:mb-2">Rotation ({rotation}°)</label>
                   <input type="range" min="-90" max="90" value={rotation} onChange={e => setRotation(parseInt(e.target.value))} className="w-full accent-[var(--brand)] cursor-pointer" />
                 </div>
                 <div>
-                  <label className="block text-[14px] font-bold text-gray-800 mb-2">Watermark Color</label>
-                  <div className="flex items-center gap-3">
-                    <input type="color" value={textColor} onChange={e => setTextColor(e.target.value)} className="w-10 h-10 border-0 rounded-lg cursor-pointer bg-transparent" />
-                    <span className="text-sm font-semibold font-mono text-gray-700 bg-gray-50 border border-gray-200 px-3 py-1.5 rounded-lg flex-1 text-center">{textColor.toUpperCase()}</span>
+                  <label className="block text-xs sm:text-[14px] font-bold text-gray-800 mb-1.5 sm:mb-2">Watermark Color</label>
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <input type="color" value={textColor} onChange={e => setTextColor(e.target.value)} className="w-8 h-8 sm:w-10 sm:h-10 border-0 rounded-lg cursor-pointer bg-transparent shrink-0" />
+                    <span className="text-xs sm:text-sm font-semibold font-mono text-gray-700 bg-gray-50 border border-gray-200 px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg flex-1 text-center">{textColor.toUpperCase()}</span>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Position Grid */}
-            <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-200 p-6">
-              <div className="mb-4">
-                <h3 className="text-md font-bold text-gray-900">Watermark Positions</h3>
-                <p className="text-[13px] text-gray-500 mt-1">Select areas on the document where the watermark will overlay.</p>
+            <div className="bg-white rounded-2xl sm:rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-200 p-4 sm:p-6">
+              <div className="mb-3 sm:mb-4">
+                <h3 className="text-sm sm:text-md font-bold text-gray-900">Watermark Positions</h3>
+                <p className="text-[11.5px] sm:text-[13px] text-gray-500 mt-0.5 sm:mt-1">Select areas on the document where the watermark will overlay.</p>
               </div>
-              <div className="grid grid-cols-3 gap-2 bg-gray-50 p-3 rounded-2xl border border-gray-100 max-w-sm mx-auto">
+              <div className="grid grid-cols-3 gap-2 bg-gray-50 p-2.5 sm:p-3 rounded-2xl border border-gray-100 max-w-sm mx-auto">
                 {Object.keys(positions).map(pos => {
                   const label = pos.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
                   return (
                     <button key={pos} onClick={() => handlePositionToggle(pos)}
-                      className={`h-16 rounded-xl flex flex-col items-center justify-center gap-1.5 text-[11px] font-bold border transition-all ${positions[pos] ? 'bg-brand border-brand text-white shadow-sm scale-[1.03]' : 'bg-white border-gray-200 text-gray-500 hover:border-gray-300 hover:bg-gray-50'}`}>
+                      className={`h-14 sm:h-16 rounded-xl flex flex-col items-center justify-center gap-1.5 text-[10px] sm:text-[11px] font-bold border transition-all ${positions[pos] ? 'bg-brand border-brand text-white shadow-sm scale-[1.03]' : 'bg-white border-gray-200 text-gray-500 hover:border-gray-300 hover:bg-gray-50'}`}>
                       <span className="uppercase text-[9px] tracking-wider">{label}</span>
                       <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${positions[pos] ? 'bg-white border-white text-brand' : 'border-gray-300 bg-gray-50'}`}>
                         {positions[pos] && (
@@ -786,14 +786,14 @@ export default function WatermarkPage() {
 
           {/* Right Panel: Live Preview */}
           <div className="lg:col-span-5 flex flex-col">
-            <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-200 p-6 flex-1 flex flex-col">
-              <div className="flex items-start justify-between mb-4">
-                <div>
-                  <h3 className="text-md font-bold text-gray-900">Live Document Preview</h3>
-                  <p className="text-[13px] text-gray-500 mt-1">Real-time simulation of a secured VDR document.</p>
+            <div className="bg-white rounded-2xl sm:rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-200 p-4 sm:p-6 flex-1 flex flex-col">
+              <div className="flex items-start justify-between gap-2 mb-3 sm:mb-4">
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-md font-bold text-gray-900">Live Document Preview</h3>
+                  <p className="text-[11.5px] sm:text-[13px] text-gray-500 mt-0.5 sm:mt-1">Real-time simulation of a secured VDR document.</p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <label className="px-3 py-1.5 bg-slate-100 text-slate-700 text-xs font-bold rounded-lg hover:bg-slate-200 transition-all cursor-pointer flex items-center gap-1.5 border border-slate-200">
+                <div className="flex items-center gap-2 shrink-0">
+                  <label className="px-2.5 py-1.5 sm:px-3 bg-slate-100 text-slate-700 text-[11px] sm:text-xs font-bold rounded-lg hover:bg-slate-200 transition-all cursor-pointer flex items-center gap-1.5 border border-slate-200 whitespace-nowrap">
                     <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                     {previewDocUrl ? 'Change Doc' : 'Load Doc'}
                     <input type="file" accept=".pdf,image/*" className="hidden" onChange={(e) => {
@@ -819,7 +819,7 @@ export default function WatermarkPage() {
                 </div>
               </div>
 
-              <div className="relative flex-1 min-h-[420px] bg-slate-100 rounded-2xl border border-slate-200 overflow-hidden flex flex-col p-4 shadow-inner">
+              <div className="relative flex-1 min-h-[300px] sm:min-h-[420px] bg-slate-100 rounded-2xl border border-slate-200 overflow-hidden flex flex-col p-3 sm:p-4 shadow-inner">
                 {/* Toolbar */}
                 <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl px-4 py-2 flex items-center justify-between mb-4 shadow-sm z-20">
                   <div className="flex items-center gap-2">
@@ -1847,7 +1847,7 @@ export default function WatermarkPage() {
 //                 </div>
 //               </div>
 
-//               <div className="relative flex-1 min-h-[420px] bg-slate-100 rounded-2xl border border-slate-200 overflow-hidden flex flex-col p-4 shadow-inner">
+//               <div className="relative flex-1 min-h-[300px] sm:min-h-[420px] bg-slate-100 rounded-2xl border border-slate-200 overflow-hidden flex flex-col p-3 sm:p-4 shadow-inner">
 //                 {/* Toolbar */}
 //                 <div className="bg-white/80 backdrop-blur-md border border-slate-200/80 rounded-xl px-4 py-2 flex items-center justify-between mb-4 shadow-sm z-20">
 //                   <div className="flex items-center gap-2">

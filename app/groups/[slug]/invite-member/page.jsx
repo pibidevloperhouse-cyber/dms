@@ -177,70 +177,70 @@ export default function InviteMemberPage() {
     };
 
     return (
-        <div className="flex-1 flex flex-col h-screen overflow-hidden font-sans bg-[#F8FAFC] relative">
+        <div className="flex-1 flex flex-col h-full overflow-hidden font-sans bg-[#F8FAFC] relative">
             <div className="absolute top-0 left-0 w-full h-96 bg-gradient-to-b from-[var(--brand)]/10 to-transparent pointer-events-none" />
 
-            <div className="pt-10 px-10 pb-6 shrink-0 relative z-10">
-                <div className="flex items-center gap-4 mb-6">
-                    <button onClick={() => router.push(`/groups/${groupSlug}`)} className="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 transition-all shadow-sm">
-                        <FaArrowLeft size={14} />
+            <div className="pt-4 px-4 pb-3 sm:pt-10 sm:px-10 sm:pb-6 shrink-0 relative z-10">
+                <div className="flex items-center gap-3 sm:gap-4 mb-2 sm:mb-6">
+                    <button onClick={() => router.push(`/groups/${groupSlug}`)} className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 transition-all shadow-sm shrink-0">
+                        <FaArrowLeft size={13} />
                     </button>
-                    <div>
-                        <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-0.5">
+                    <div className="min-w-0">
+                        <p className="text-[11px] sm:text-xs font-semibold text-slate-400 uppercase tracking-wider mb-0.5 truncate">
                             {loading ? "Loading..." : groupData?.name || "Group"} &rsaquo; Members
                         </p>
-                        <h1 className="text-2xl font-semibold text-slate-800 tracking-tight flex items-center gap-3">
-                            <span className="w-9 h-9 rounded-xl bg-[var(--brand)] text-white flex items-center justify-center shadow-sm">
-                                <FaUserPlus size={15} />
+                        <h1 className="text-lg sm:text-2xl font-semibold text-slate-800 tracking-tight flex items-center gap-2.5 sm:gap-3">
+                            <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[var(--brand)] text-white flex items-center justify-center shadow-sm shrink-0">
+                                <FaUserPlus size={14} />
                             </span>
-                            Invite Members
+                            <span className="truncate">Invite Members</span>
                         </h1>
                     </div>
                 </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-10 pb-12">
+            <div className="flex-1 overflow-y-auto px-3.5 sm:px-10 pb-8 sm:pb-12">
                 <div className="max-w-2xl mx-auto">
-                    {successMsg && <div className="bg-emerald-50 border border-emerald-200 rounded-2xl px-6 py-4 mb-6 flex items-center gap-3 text-emerald-700 font-medium text-sm"><FaCheckCircle size={16} />{successMsg}</div>}
-                    {errorMsg && <div className="bg-rose-50 border border-rose-200 rounded-2xl px-6 py-4 mb-6 flex items-center gap-3 text-rose-700 font-medium text-sm">⚠️ {errorMsg}</div>}
+                    {successMsg && <div className="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 sm:px-6 sm:py-4 mb-4 sm:mb-6 flex items-center gap-3 text-emerald-700 font-medium text-xs sm:text-sm"><FaCheckCircle size={16} className="shrink-0" /><span>{successMsg}</span></div>}
+                    {errorMsg && <div className="bg-rose-50 border border-rose-200 rounded-2xl px-4 py-3 sm:px-6 sm:py-4 mb-4 sm:mb-6 flex items-center gap-3 text-rose-700 font-medium text-xs sm:text-sm">⚠️ {errorMsg}</div>}
 
-                    <div className="bg-white/80 backdrop-blur-xl border border-gray-200/80 rounded-3xl shadow-sm p-8 hover:border-gray-300 transition-all">
+                    <div className="bg-white/80 backdrop-blur-xl border border-gray-200/80 rounded-2xl sm:rounded-3xl shadow-sm p-4 sm:p-8 hover:border-gray-300 transition-all">
 
-                        <div className="flex bg-slate-100 p-1 rounded-xl mb-6">
+                        <div className="flex bg-slate-100 p-1 rounded-xl mb-4 sm:mb-6">
                             <button
                                 type="button"
                                 onClick={() => setInviteMode('single')}
-                                className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-2 ${inviteMode === 'single' ? 'bg-white text-[var(--brand)] shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                                className={`flex-1 py-2 text-xs sm:text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-2 ${inviteMode === 'single' ? 'bg-white text-[var(--brand)] shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                             >
                                 <FaEnvelope size={13} /> Single Invite
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setInviteMode('bulk')}
-                                className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-2 ${inviteMode === 'bulk' ? 'bg-white text-[var(--brand)] shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+                                className={`flex-1 py-2 text-xs sm:text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-2 ${inviteMode === 'bulk' ? 'bg-white text-[var(--brand)] shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                             >
                                 <FaUsers size={14} /> Bulk Invite
                             </button>
                         </div>
 
-                        <form onSubmit={handleInviteSubmit} className="space-y-6">
+                        <form onSubmit={handleInviteSubmit} className="space-y-4 sm:space-y-6">
                             {inviteMode === "single" ? (
                                 <div>
-                                    <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Candidate Email <span className="text-rose-400">*</span></label>
+                                    <label className="block text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5 sm:mb-2">Candidate Email <span className="text-rose-400">*</span></label>
                                     <div className="relative">
-                                        <FaEnvelope size={14} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-                                        <input type="email" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} required className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-sm font-medium focus:border-[var(--brand)] outline-none" />
+                                        <FaEnvelope size={13} className="absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                                        <input type="email" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} required className="bidding-compact-input w-full bg-white border border-slate-200 rounded-xl pl-9 sm:pl-10 pr-4 py-2.5 sm:py-3 text-xs sm:text-sm font-medium focus:border-[var(--brand)] outline-none" />
                                     </div>
                                 </div>
                             ) : (
                                 <div>
-                                    <div className="flex items-center justify-between mb-2">
-                                        <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider">Candidate Emails <span className="text-rose-400">*</span></label>
+                                    <div className="flex items-center justify-between gap-2 mb-1.5 sm:mb-2">
+                                        <label className="block text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider">Candidate Emails <span className="text-rose-400">*</span></label>
                                         <button
                                             type="button"
                                             onClick={() => fileInputRef.current?.click()}
                                             disabled={parsingFile}
-                                            className="text-xs font-bold text-[var(--brand)] flex items-center gap-1.5 hover:text-[var(--brand-dark)] transition-colors border border-slate-200 px-3 py-1.5 rounded-lg hover:bg-slate-50 shadow-sm"
+                                            className="text-[11px] sm:text-xs font-bold text-[var(--brand)] flex items-center gap-1.5 hover:text-[var(--brand-dark)] transition-colors border border-slate-200 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg hover:bg-slate-50 shadow-sm shrink-0"
                                         >
                                             {parsingFile ? <FaSpinner size={12} className="animate-spin" /> : <FaFileUpload size={12} />}
                                             {parsingFile ? "Extracting..." : "Upload File"}
@@ -253,34 +253,34 @@ export default function InviteMemberPage() {
                                             accept=".txt,.csv,.pdf,.doc,.docx,.xls,.xlsx"
                                         />
                                     </div>
-                                    <p className="text-xs text-slate-400 mb-2">Enter multiple email addresses separated by commas or new lines, or upload a file (PDF, TXT, DOCX, XLSX) to auto-extract them.</p>
-                                    <textarea value={bulkEmails} onChange={(e) => setBulkEmails(e.target.value)} rows={4} required className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:border-[var(--brand)] outline-none resize-none" placeholder="john@example.com, jane@example.com&#10;team@example.com" />
+                                    <p className="text-[11px] sm:text-xs text-slate-400 mb-2 leading-snug">Enter multiple email addresses separated by commas or new lines, or upload a file (PDF, TXT, DOCX, XLSX) to auto-extract them.</p>
+                                    <textarea value={bulkEmails} onChange={(e) => setBulkEmails(e.target.value)} rows={4} required className="bidding-compact-input w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm font-medium focus:border-[var(--brand)] outline-none resize-none" placeholder="john@example.com, jane@example.com&#10;team@example.com" />
                                 </div>
                             )}
 
                             <div>
-                                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Message (Optional)</label>
-                                <textarea value={inviteDescription} onChange={(e) => setInviteDescription(e.target.value)} rows={3} className="w-full bg-white border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium focus:border-[var(--brand)] outline-none resize-none" />
+                                <label className="block text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5 sm:mb-2">Message (Optional)</label>
+                                <textarea value={inviteDescription} onChange={(e) => setInviteDescription(e.target.value)} rows={3} className="bidding-compact-input w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs sm:text-sm font-medium focus:border-[var(--brand)] outline-none resize-none" />
                             </div>
 
-                            <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-4 flex items-center justify-between">
-                                <div className="flex items-center gap-3">
+                            <div className="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 sm:px-4 sm:py-4 flex items-center justify-between gap-3">
+                                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                                     <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0"><FaFileSignature size={14} /></div>
-                                    <div>
-                                        <p className="text-sm font-bold text-slate-800">Require NDA Agreement</p>
-                                        <p className="text-xs text-slate-500 font-medium">If enabled, user must sign NDA to complete registration.</p>
+                                    <div className="min-w-0">
+                                        <p className="text-xs sm:text-sm font-bold text-slate-800">Require NDA Agreement</p>
+                                        <p className="text-[11px] sm:text-xs text-slate-500 font-medium leading-snug">If enabled, user must sign NDA to complete registration.</p>
                                     </div>
                                 </div>
-                                <label className="relative inline-flex items-center cursor-pointer">
+                                <label className="relative inline-flex items-center cursor-pointer shrink-0">
                                     <input type="checkbox" className="sr-only peer" checked={requireNda} onChange={(e) => setRequireNda(e.target.checked)} />
                                     <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--brand)]"></div>
                                 </label>
                             </div>
 
-                            <div className="flex items-center gap-3 pt-2">
-                                <button type="button" onClick={() => router.push(`/groups/${groupSlug}`)} className="flex-1 bg-white border border-slate-200 text-slate-700 py-3 rounded-xl font-semibold text-sm hover:bg-slate-50 transition-all">Cancel</button>
-                                <button type="submit" disabled={inviting || (inviteMode === 'single' ? !inviteEmail.trim() : !bulkEmails.trim())} className="flex-1 bg-[var(--brand)] text-white py-3 rounded-xl font-semibold text-sm hover:bg-[var(--brand-dark)] transition-all flex justify-center items-center gap-2">
-                                    {inviting ? "Sending..." : <><FaPaperPlane size={13} /> Send Invitation{inviteMode === 'bulk' && 's'}</>}
+                            <div className="flex items-center gap-2.5 sm:gap-3 pt-1 sm:pt-2">
+                                <button type="button" onClick={() => router.push(`/groups/${groupSlug}`)} className="flex-1 bg-white border border-slate-200 text-slate-700 py-2.5 sm:py-3 rounded-xl font-semibold text-xs sm:text-sm hover:bg-slate-50 transition-all">Cancel</button>
+                                <button type="submit" disabled={inviting || (inviteMode === 'single' ? !inviteEmail.trim() : !bulkEmails.trim())} className="flex-1 bg-[var(--brand)] text-white py-2.5 sm:py-3 rounded-xl font-semibold text-xs sm:text-sm hover:bg-[var(--brand-dark)] transition-all flex justify-center items-center gap-2">
+                                    {inviting ? "Sending..." : <><FaPaperPlane size={12} /> Send Invitation{inviteMode === 'bulk' && 's'}</>}
                                 </button>
                             </div>
                         </form>
