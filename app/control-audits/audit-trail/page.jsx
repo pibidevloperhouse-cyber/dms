@@ -371,7 +371,7 @@ export default function AuditTrailPage() {
   };
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto w-full font-sans space-y-6">
+    <div className="p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full font-sans space-y-4 sm:space-y-6">
       {/* ── HEADER ── */}
       <PageHeader
         title="Enterprise Audit Trail"
@@ -385,7 +385,7 @@ export default function AuditTrailPage() {
           </div>
         }
         actions={
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
             <button
               onClick={() => {
                 if (refreshAuditLogs) {
@@ -394,26 +394,26 @@ export default function AuditTrailPage() {
                 }
               }}
               disabled={isLoadingAuthLogs}
-              className="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap"
               title="Refresh audit ledger data"
             >
-              <RotateCcw size={14} className={`text-slate-500 ${isLoadingAuthLogs ? "animate-spin" : ""}`} />
+              <RotateCcw size={13} className={`text-slate-500 shrink-0 ${isLoadingAuthLogs ? "animate-spin" : ""}`} />
               <span>{isLoadingAuthLogs ? "Refreshing…" : "Refresh Ledger"}</span>
             </button>
             <button
               onClick={handleExportCSV}
-              className="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               title="Download filtered records as CSV"
             >
-              <Download size={14} className="text-slate-500" />
+              <Download size={13} className="text-slate-500 shrink-0" />
               <span>Export CSV</span>
             </button>
             <button
               onClick={handleExportJSON}
-              className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               title="Download structured cryptographic log package"
             >
-              <FileCode2 size={14} />
+              <FileCode2 size={13} className="shrink-0" />
               <span>Export JSON Package</span>
             </button>
           </div>
@@ -434,10 +434,10 @@ export default function AuditTrailPage() {
       </div> */}
 
       {/* ── FILTER & SEARCH NAVIGATION BAR ── */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs space-y-3 relative z-20">
+      <div className="bg-white border border-slate-200/90 rounded-2xl p-3 sm:p-4 shadow-xs space-y-2.5 sm:space-y-3 relative z-20">
         {/* Row 1: Search */}
         <div className="relative w-full">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={searchQuery}
@@ -446,7 +446,7 @@ export default function AuditTrailPage() {
               setCurrentPage(1);
             }}
             placeholder="Search user, email, action, resource, organization, or failure reason..."
-            className="w-full pl-10 pr-9 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] font-medium text-slate-800 placeholder:text-slate-400 transition-colors shadow-2xs"
+            className="w-full pl-9 sm:pl-10 pr-9 py-2 sm:py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] font-medium text-slate-800 placeholder:text-slate-400 transition-colors shadow-2xs"
           />
           {searchQuery && (
             <button
@@ -459,11 +459,11 @@ export default function AuditTrailPage() {
         </div>
 
         {/* Row 2: Dropdowns [Deal Filter] [All Dates] [All Modules] [All Actions] [All Results] */}
-        <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100 text-xs">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 pt-2 border-t border-slate-100 text-xs">
           {/* Active Deal Context (Strictly Scoped - No Dropdown) */}
           {activeDeal && activeDeal.name && (
             <div
-              className="flex items-center gap-2 h-9 px-3.5 py-1.5 bg-blue-50/90 border border-blue-200/90 rounded-xl font-bold text-blue-900 text-xs shadow-2xs select-none"
+              className="flex items-center gap-2 h-8 sm:h-9 px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-blue-50/90 border border-blue-200/90 rounded-xl font-bold text-blue-900 text-xs shadow-2xs select-none max-w-full"
               title={`Active Deal: ${activeDeal.name} ${activeDeal.projectName ? `(${activeDeal.projectName})` : ""}`}
             >
               <Briefcase size={13} className="text-blue-600 shrink-0" />
@@ -475,9 +475,9 @@ export default function AuditTrailPage() {
 
           {/* Party Side Filtering: Super Admin Toggle vs Buyer/Seller Security Lock */}
           {!isMounted ? (
-            <div className="h-9 w-64 bg-slate-100/80 rounded-xl animate-pulse" />
+            <div className="h-8 sm:h-9 w-full sm:w-64 bg-slate-100/80 rounded-xl animate-pulse" />
           ) : callerSide === "super_admin" ? (
-            <div className="inline-flex p-0.5 bg-slate-100 rounded-xl border border-slate-200/90 shadow-2xs">
+            <div className="inline-flex w-full sm:w-auto p-0.5 bg-slate-100 rounded-xl border border-slate-200/90 shadow-2xs">
               <button
                 type="button"
                 onClick={() => {
@@ -485,15 +485,15 @@ export default function AuditTrailPage() {
                   setCurrentPage(1);
                   refreshAuditLogs(selectedDealId, "buyer");
                 }}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   selectedSide === "buyer"
                     ? "bg-sky-600 text-white shadow-xs"
                     : "text-slate-600 hover:text-sky-700"
                 }`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
                 <span>Buyer Side</span>
-                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+                <span className={`px-1.5 py-0.2 rounded-full text-xs font-mono ${
                   selectedSide === "buyer" ? "bg-sky-700 text-white" : "bg-slate-200 text-slate-700"
                 }`}>
                   {sideCounts.buyer}
@@ -506,15 +506,15 @@ export default function AuditTrailPage() {
                   setCurrentPage(1);
                   refreshAuditLogs(selectedDealId, "seller");
                 }}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   selectedSide === "seller"
                     ? "bg-sky-600 text-white shadow-xs"
                     : "text-slate-600 hover:text-sky-700"
                 }`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
                 <span>Seller Side</span>
-                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+                <span className={`px-1.5 py-0.2 rounded-full text-xs font-mono ${
                   selectedSide === "seller" ? "bg-sky-700 text-white" : "bg-slate-200 text-slate-700"
                 }`}>
                   {sideCounts.seller}
@@ -522,118 +522,120 @@ export default function AuditTrailPage() {
               </button>
             </div>
           ) : callerSide === "buyer" ? (
-            <div className="flex items-center gap-2 h-9 px-3.5 py-1.5 bg-sky-50 border border-sky-200/90 rounded-xl text-sky-800 font-bold text-xs shadow-2xs select-none">
+            <div className="flex items-center gap-2 h-8 sm:h-9 px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-sky-50 border border-sky-200/90 rounded-xl text-sky-800 font-bold text-xs shadow-2xs select-none">
               <span className="w-2 h-2 rounded-full bg-sky-500 animate-pulse" />
               <span>Buyer View</span>
             </div>
           ) : (
-            <div className="flex items-center gap-2 h-9 px-3.5 py-1.5 bg-sky-50 border border-sky-200/90 rounded-xl text-sky-800 font-bold text-xs shadow-2xs select-none">
+            <div className="flex items-center gap-2 h-8 sm:h-9 px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-sky-50 border border-sky-200/90 rounded-xl text-sky-800 font-bold text-xs shadow-2xs select-none">
               <span className="w-2 h-2 rounded-full bg-sky-500 animate-pulse" />
               <span>Seller View</span>
             </div>
           )}
 
-          {/* All Dates */}
-          <div className="relative">
-            <select
-              value={selectedDateRange}
-              onChange={(e) => {
-                setSelectedDateRange(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="h-9 px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-[var(--brand)] cursor-pointer text-xs transition-colors"
-            >
-              <option value="all">All Dates</option>
-              <option value="today">Today Only</option>
-              <option value="last7">Past 7 Days</option>
-              <option value="last30">Past 30 Days</option>
-            </select>
-          </div>
-
-          {/* All Modules (including Communications and AI Capabilities) */}
-          <div className="relative">
-            <select
-              value={selectedModule}
-              onChange={(e) => {
-                const newModule = e.target.value;
-                setSelectedModule(newModule);
-                setSelectedAction("all");
-                if (newModule !== "Tasks & Workflow") {
-                  setSelectedStage("all");
-                }
-                setCurrentPage(1);
-              }}
-              className="h-9 px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-[var(--brand)] cursor-pointer text-xs transition-colors"
-            >
-              <option value="all">All Modules</option>
-              {uniqueModules.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* All Stages (Preparation, Due Diligence, Bidding) - Only visible when Tasks & Workflow module is selected */}
-          {selectedModule === "Tasks & Workflow" && (
-            <div className="relative">
+          <div className="grid grid-cols-2 sm:contents gap-2 w-full sm:w-auto">
+            {/* All Dates */}
+            <div className="relative min-w-0">
               <select
-                value={selectedStage}
+                value={selectedDateRange}
                 onChange={(e) => {
-                  setSelectedStage(e.target.value);
+                  setSelectedDateRange(e.target.value);
                   setCurrentPage(1);
                 }}
-                className={`h-9 px-3.5 py-1.5 border rounded-xl font-semibold cursor-pointer text-xs transition-colors ${
-                  selectedStage !== "all"
-                    ? "bg-emerald-50 border-emerald-300 text-emerald-800 font-bold"
-                    : "bg-slate-50 hover:bg-slate-100/80 border-slate-200 text-slate-700 focus:outline-none focus:border-[var(--brand)]"
-                }`}
+                className="w-full sm:w-auto max-w-full h-8 sm:h-9 px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-[var(--brand)] cursor-pointer text-xs transition-colors truncate"
               >
-                <option value="all">All Stages</option>
-                {uniqueStages.map((stg) => (
-                  <option key={stg} value={stg}>
-                    {stg} Stage
+                <option value="all">All Dates</option>
+                <option value="today">Today Only</option>
+                <option value="last7">Past 7 Days</option>
+                <option value="last30">Past 30 Days</option>
+              </select>
+            </div>
+
+            {/* All Modules (including Communications and AI Capabilities) */}
+            <div className="relative min-w-0">
+              <select
+                value={selectedModule}
+                onChange={(e) => {
+                  const newModule = e.target.value;
+                  setSelectedModule(newModule);
+                  setSelectedAction("all");
+                  if (newModule !== "Tasks & Workflow") {
+                    setSelectedStage("all");
+                  }
+                  setCurrentPage(1);
+                }}
+                className="w-full sm:w-auto max-w-full h-8 sm:h-9 px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-[var(--brand)] cursor-pointer text-xs transition-colors truncate"
+              >
+                <option value="all">All Modules</option>
+                {uniqueModules.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
                   </option>
                 ))}
               </select>
             </div>
-          )}
 
-          {/* All Actions */}
-          <div className="relative">
-            <select
-              value={selectedAction}
-              onChange={(e) => {
-                setSelectedAction(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="h-9 px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-[var(--brand)] cursor-pointer text-xs transition-colors"
-            >
-              <option value="all">All Actions</option>
-              {uniqueActions.map((act) => (
-                <option key={act} value={act}>
-                  {act}
-                </option>
-              ))}
-            </select>
-          </div>
+            {/* All Stages (Preparation, Due Diligence, Bidding) - Only visible when Tasks & Workflow module is selected */}
+            {selectedModule === "Tasks & Workflow" && (
+              <div className="relative min-w-0">
+                <select
+                  value={selectedStage}
+                  onChange={(e) => {
+                    setSelectedStage(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  className={`w-full sm:w-auto max-w-full h-8 sm:h-9 px-2.5 sm:px-3.5 py-1 sm:py-1.5 border rounded-xl font-semibold cursor-pointer text-xs transition-colors truncate ${
+                    selectedStage !== "all"
+                      ? "bg-emerald-50 border-emerald-300 text-emerald-800 font-bold"
+                      : "bg-slate-50 hover:bg-slate-100/80 border-slate-200 text-slate-700 focus:outline-none focus:border-[var(--brand)]"
+                  }`}
+                >
+                  <option value="all">All Stages</option>
+                  {uniqueStages.map((stg) => (
+                    <option key={stg} value={stg}>
+                      {stg} Stage
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
-          {/* All Results / Status */}
-          <div className="relative">
-            <select
-              value={selectedResult}
-              onChange={(e) => {
-                setSelectedResult(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="h-9 px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-[var(--brand)] cursor-pointer text-xs transition-colors"
-            >
-              <option value="all">All Results</option>
-              <option value="Success">Success</option>
-              <option value="Failure">Failure</option>
-              <option value="Denied">Denied</option>
-              <option value="Flagged">Flagged</option>
-            </select>
+            {/* All Actions */}
+            <div className="relative min-w-0">
+              <select
+                value={selectedAction}
+                onChange={(e) => {
+                  setSelectedAction(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="w-full sm:w-auto max-w-full sm:max-w-[220px] h-8 sm:h-9 px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-[var(--brand)] cursor-pointer text-xs transition-colors truncate"
+              >
+                <option value="all">All Actions</option>
+                {uniqueActions.map((act) => (
+                  <option key={act} value={act}>
+                    {act}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* All Results / Status */}
+            <div className="relative min-w-0">
+              <select
+                value={selectedResult}
+                onChange={(e) => {
+                  setSelectedResult(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="w-full sm:w-auto max-w-full h-8 sm:h-9 px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-[var(--brand)] cursor-pointer text-xs transition-colors truncate"
+              >
+                <option value="all">All Results</option>
+                <option value="Success">Success</option>
+                <option value="Failure">Failure</option>
+                <option value="Denied">Denied</option>
+                <option value="Flagged">Flagged</option>
+              </select>
+            </div>
           </div>
 
           {/* Reset Filters */}
@@ -651,7 +653,7 @@ export default function AuditTrailPage() {
 
       {/* ── FORENSIC AUDIT TABLE ── */}
       <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+        <div className="p-3 sm:p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50">
           <div className="flex items-center gap-2">
             <ScrollText className="w-4 h-4 text-[var(--brand)]" />
             <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
@@ -679,7 +681,7 @@ export default function AuditTrailPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/80 select-none">
+              <thead className="bg-slate-50/80 text-xs font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/80 select-none">
                 <tr>
                   {/* User / Parties Column */}
                   <th
@@ -786,15 +788,15 @@ export default function AuditTrailPage() {
         )}
 
         {/* ── CLIENT-SIDE PAGINATION TOOLBAR ── */}
-        <div className="px-5 py-3.5 bg-slate-50/70 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-3 text-slate-500">
+        <div className="px-3 sm:px-5 py-3 sm:py-3.5 bg-slate-50/70 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 text-xs">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-slate-500">
             <span>
               Showing <span className="font-bold text-slate-800">{(currentPage - 1) * pageSize + 1}</span> to{" "}
               <span className="font-bold text-slate-800">{Math.min(currentPage * pageSize, totalRecords)}</span> of{" "}
               <span className="font-bold text-slate-800">{totalRecords}</span> events
             </span>
 
-            <div className="flex items-center gap-1.5 ml-2">
+            <div className="flex items-center gap-1.5 sm:ml-2">
               <span className="text-slate-400">Rows:</span>
               {[10, 25, 50].map((sz) => (
                 <button

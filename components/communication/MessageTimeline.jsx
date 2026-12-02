@@ -13,7 +13,7 @@ export default function MessageTimeline({ messages, onEditMessage, onDeleteMessa
   }, [messages]);
 
   return (
-    <ScrollArea className="flex-1 bg-[#F8F9FB] p-6 relative">
+    <ScrollArea className="flex-1 bg-[#F8F9FB] p-3 sm:p-6 relative">
       <div className="flex flex-col gap-2">
         {messages.map((msg) => (
           <MessageBubble

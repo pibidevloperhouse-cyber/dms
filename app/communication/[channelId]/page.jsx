@@ -310,10 +310,10 @@ export default function ChannelPage({ params }) {
   return (
     <div className="flex w-full h-full font-sans">
       <div className="flex-1 flex flex-col min-w-0 h-full border-r border-slate-200 bg-white">
-        <div className="h-16 border-b border-slate-200 flex items-center justify-between px-6 bg-white shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="h-13 sm:h-16 border-b border-slate-200 flex items-center justify-between px-3.5 sm:px-6 bg-white shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <div
-              className={`flex items-center justify-center w-10 h-10 rounded-xl shrink-0 ${
+              className={`flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-xl shrink-0 ${
                 isDirect
                   ? 'bg-indigo-100 text-indigo-700 font-bold shadow-2xs'
                   : isPrivate
@@ -321,26 +321,26 @@ export default function ChannelPage({ params }) {
                   : 'bg-blue-100 text-blue-600 font-bold'
               }`}
             >
-              {isDirect ? <User size={20} /> : isPrivate ? <Lock size={20} /> : <Hash size={20} />}
+              {isDirect ? <User size={16} className="sm:w-5 sm:h-5" /> : isPrivate ? <Lock size={16} className="sm:w-5 sm:h-5" /> : <Hash size={16} className="sm:w-5 sm:h-5" />}
             </div>
             <div className="min-w-0 truncate">
-              <div className="flex items-center gap-2">
-                <h1 className="font-bold text-slate-800 text-base leading-tight truncate">
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <h1 className="font-bold text-slate-800 text-sm sm:text-base leading-tight truncate">
                   {channelName}
                 </h1>
                 {isDirect ? (
-                  <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-2 py-0.5 rounded-md shrink-0">
+                  <span className="text-[9.5px] sm:text-[10px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-200/80 px-1.5 sm:px-2 py-0.5 rounded-md shrink-0">
                     1:1 Direct Message
                   </span>
                 ) : (
                   channelData?.department && (
-                    <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md shrink-0">
+                    <span className="text-[9.5px] sm:text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 sm:px-2 py-0.5 rounded-md shrink-0">
                       {channelData.department}
                     </span>
                   )
                 )}
               </div>
-              <p className="text-xs text-slate-400 font-medium truncate">
+              <p className="text-[11px] sm:text-xs text-slate-400 font-medium truncate">
                 {isDirect
                   ? 'Private 1:1 conversation between Buyer and Seller'
                   : `${memberCount} verified member${memberCount !== 1 ? 's' : ''}`}
@@ -367,18 +367,18 @@ export default function ChannelPage({ params }) {
         </div>
 
         {messages.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-[#F8F9FB]">
+          <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 text-center bg-[#F8F9FB]">
             <div
-              className={`w-12 h-12 rounded-2xl flex items-center justify-center mb-3 ${
+              className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center mb-2.5 sm:mb-3 ${
                 isDirect ? 'bg-indigo-50 text-indigo-600' : 'bg-blue-50 text-blue-600'
               }`}
             >
-              {isDirect ? <User size={24} /> : <MessageSquare size={24} />}
+              {isDirect ? <User size={20} className="sm:w-6 sm:h-6" /> : <MessageSquare size={20} className="sm:w-6 sm:h-6" />}
             </div>
-            <h3 className="text-sm font-bold text-slate-800 mb-1">
+            <h3 className="text-[13px] sm:text-sm font-bold text-slate-800 mb-1">
               {isDirect ? `Conversation with ${channelName}` : `Welcome to ${channelName}`}
             </h3>
-            <p className="text-xs text-slate-400 max-w-sm">
+            <p className="text-[11.5px] sm:text-xs text-slate-400 max-w-sm">
               {isDirect
                 ? `This is a private 1:1 communication channel strictly between you and ${channelName} for this deal. Type a message below to start!`
                 : `This conversation is strictly accessible only to authorized members of ${channelName}. Type a message below to start the conversation!`}

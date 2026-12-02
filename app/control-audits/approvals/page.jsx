@@ -108,7 +108,7 @@ export default function ApprovalsPage() {
   };
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto w-full font-sans space-y-7">
+    <div className="p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full font-sans space-y-4 sm:space-y-7">
       {/* ── HEADER ── */}
       <PageHeader
         title="Approvals Workflow Chains"
@@ -137,7 +137,7 @@ export default function ApprovalsPage() {
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
               Pending Approvals
             </span>
-            <div className="text-2xl font-extrabold text-amber-700 tracking-tight">
+            <div className="text-lg sm:text-2xl font-extrabold text-amber-700 tracking-tight">
               {pendingCount}
             </div>
             <p className="text-[11px] text-slate-400 mt-1">Awaiting reviewer signoff</p>
@@ -160,7 +160,7 @@ export default function ApprovalsPage() {
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
               Overdue Review
             </span>
-            <div className="text-2xl font-extrabold text-rose-700 tracking-tight">
+            <div className="text-lg sm:text-2xl font-extrabold text-rose-700 tracking-tight">
               {overdueCount}
             </div>
             <p className="text-[11px] text-rose-600 font-semibold mt-1">Requires escalation</p>
@@ -183,7 +183,7 @@ export default function ApprovalsPage() {
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
               Approved
             </span>
-            <div className="text-2xl font-extrabold text-emerald-700 tracking-tight">
+            <div className="text-lg sm:text-2xl font-extrabold text-emerald-700 tracking-tight">
               {approvedCount}
             </div>
             <p className="text-[11px] text-slate-400 mt-1">Chains 100% verified</p>
@@ -206,7 +206,7 @@ export default function ApprovalsPage() {
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
               Total Chains
             </span>
-            <div className="text-2xl font-extrabold text-slate-900 tracking-tight">
+            <div className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight">
               {totalApprovals}
             </div>
             <p className="text-[11px] text-slate-400 mt-1">Governed artifacts</p>
@@ -287,7 +287,7 @@ export default function ApprovalsPage() {
             return (
               <div
                 key={item.id}
-                className={`bg-white border rounded-2xl p-6 shadow-xs transition-all space-y-5 ${
+                className={`bg-white border rounded-2xl p-4 sm:p-6 shadow-xs transition-all space-y-4 sm:space-y-5 ${
                   hasOverdueStep
                     ? "border-rose-300 ring-1 ring-rose-200"
                     : isItemApproved
@@ -509,7 +509,7 @@ export default function ApprovalsPage() {
                   )}
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900">
                     {activeActionModal.type === "approve" ? "Authorize Document Approval" : "Reject Document Approval"}
                   </h3>
                   <p className="text-xs text-slate-500">

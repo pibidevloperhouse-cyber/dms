@@ -95,7 +95,7 @@ export default function ControlsAuditOverviewPage() {
   };
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto w-full font-sans space-y-6">
+    <div className="p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full font-sans space-y-4 sm:space-y-6">
       {/* ── 1. PAGE HEADER ── */}
       <PageHeader
         title="Controls & Audit"
@@ -181,7 +181,7 @@ export default function ControlsAuditOverviewPage() {
               <Milestone size={16} />
             </span>
           </div>
-          <div className="text-2xl font-extrabold text-slate-900 tracking-tight">
+          <div className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight">
             {kpis.stageProgress.currentStageNumber} / {kpis.stageProgress.totalStages}
           </div>
           <div className="flex items-center justify-between mt-1">
@@ -224,7 +224,7 @@ export default function ControlsAuditOverviewPage() {
             </span>
           </div>
           <div
-            className={`text-2xl font-extrabold tracking-tight ${
+            className={`text-lg sm:text-2xl font-extrabold tracking-tight ${
               currentBlockers.length === 0 ? "text-emerald-700" : "text-rose-700"
             }`}
           >
@@ -261,7 +261,7 @@ export default function ControlsAuditOverviewPage() {
               <ShieldAlert size={16} />
             </span>
           </div>
-          <div className="text-2xl font-extrabold text-slate-900 tracking-tight">
+          <div className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight">
             {kpis.highRisks.count}
           </div>
           <div className="flex items-center justify-between mt-1">
@@ -282,11 +282,11 @@ export default function ControlsAuditOverviewPage() {
       </div>
 
       {/* ── 3. STAGE & GATE STATUS — PRIMARY SECTION ── */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl p-6 lg:p-7 shadow-xs space-y-6">
+      <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 lg:p-7 shadow-xs space-y-4 sm:space-y-6">
         {/* Section Title & Primary Action */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-sm sm:text-base font-bold text-slate-900">
               Stage & Gate Status
             </h2>
 
@@ -473,7 +473,7 @@ export default function ControlsAuditOverviewPage() {
       {/* ── LOWER ZONE: 4. NEEDS ATTENTION & 5. RECENT AUDIT ACTIVITY ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* ── 4. NEEDS ATTENTION ── */}
-        <div className="lg:col-span-5 bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs flex flex-col justify-between">
           <div className="space-y-4">
             {/* Header */}
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -606,7 +606,7 @@ export default function ControlsAuditOverviewPage() {
         </div>
 
         {/* ── 5. RECENT AUDIT ACTIVITY ── */}
-        <div className="lg:col-span-7 bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs flex flex-col justify-between">
+        <div className="lg:col-span-7 bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs flex flex-col justify-between">
           <div className="space-y-4">
             {/* Header */}
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">

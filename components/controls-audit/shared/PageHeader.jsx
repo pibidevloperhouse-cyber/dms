@@ -13,15 +13,15 @@ export default function PageHeader({
   className = "",
 }) {
   return (
-    <div className={`mb-6 font-sans ${className}`}>
+    <div className={`mb-4 sm:mb-6 font-sans ${className}`}>
       {/* Breadcrumbs */}
       {breadcrumbs.length > 0 && (
-        <nav className="flex items-center gap-1.5 text-xs text-slate-400 mb-2">
+        <nav className="flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-400 mb-1.5 sm:mb-2 flex-wrap">
           <Link
             href="/control-audits"
             className="hover:text-[var(--brand)] transition-colors font-medium"
           >
-            Controls & Audit
+            Controls &amp; Audit
           </Link>
           {breadcrumbs.map((crumb, idx) => (
             <React.Fragment key={idx}>
@@ -42,23 +42,23 @@ export default function PageHeader({
       )}
 
       {/* Main Title + Actions row */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <h1 className="text-base sm:text-2xl font-bold text-slate-900 tracking-tight">
               {title}
             </h1>
             {badge && <div>{badge}</div>}
           </div>
           {subtitle && (
-            <p className="text-xs md:text-sm text-slate-500 mt-1 font-medium max-w-3xl leading-relaxed">
+            <p className="text-[11.5px] sm:text-xs md:text-sm text-slate-500 mt-1 font-medium max-w-3xl leading-relaxed">
               {subtitle}
             </p>
           )}
         </div>
 
         {actions && (
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
             {actions}
           </div>
         )}

@@ -15,7 +15,7 @@ export default function AuditTrailPage() {
   ];
 
   return (
-    <div className="w-full h-full p-8 flex flex-col bg-[#F8F9FB] overflow-y-auto">
+    <div className="w-full h-full p-3.5 sm:p-8 flex flex-col bg-[#F8F9FB] overflow-y-auto">
       <div className="max-w-6xl mx-auto w-full">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">

@@ -56,7 +56,7 @@ export default function DetailDrawer({
           <div className="px-6 py-5 border-b border-slate-100 flex items-start justify-between gap-4 bg-slate-50/50">
             <div>
               <div className="flex items-center gap-2.5 mb-1">
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-sm sm:text-base font-bold text-slate-900">
                   {title}
                 </h3>
                 {badge && <div>{badge}</div>}

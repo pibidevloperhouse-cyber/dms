@@ -301,7 +301,7 @@ export default function RisksAlertsPage() {
     filterBlockersOnly;
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto w-full font-sans space-y-7">
+    <div className="p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full font-sans space-y-4 sm:space-y-7">
       {/* ── HEADER ── */}
       <PageHeader
         title="Risks & Alerts Governance"
@@ -425,7 +425,7 @@ export default function RisksAlertsPage() {
               Current Stage: Bidding (Stage 3)
             </span>
           </div>
-          <h2 className="text-base md:text-lg font-extrabold tracking-tight text-white flex items-center gap-2">
+          <h2 className="text-sm md:text-lg font-extrabold tracking-tight text-white flex items-center gap-2">
             <span>Transaction Risk Matrix & Security Alerts</span>
           </h2>
           
@@ -434,12 +434,12 @@ export default function RisksAlertsPage() {
         <div className="flex items-center gap-3 shrink-0">
           <div className="bg-white/10 backdrop-blur-xs rounded-xl p-3 border border-white/10 text-center min-w-[110px]">
             <div className="text-[10px] font-bold text-sky-300 uppercase tracking-wider">Buyer Risks</div>
-            <div className="text-lg font-black text-white mt-0.5">{scopedCounts.buyer}</div>
+            <div className="text-base sm:text-lg font-black text-white mt-0.5">{scopedCounts.buyer}</div>
             <div className="text-[10px] text-slate-300 font-medium">Compliance & DD</div>
           </div>
           <div className="bg-white/10 backdrop-blur-xs rounded-xl p-3 border border-white/10 text-center min-w-[110px]">
             <div className="text-[10px] font-bold text-indigo-300 uppercase tracking-wider">Seller Risks</div>
-            <div className="text-lg font-black text-white mt-0.5">{scopedCounts.seller}</div>
+            <div className="text-base sm:text-lg font-black text-white mt-0.5">{scopedCounts.seller}</div>
             <div className="text-[10px] text-slate-300 font-medium">Clearance & IP</div>
           </div>
         </div>
@@ -463,7 +463,7 @@ export default function RisksAlertsPage() {
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
               High Risks (Blockers)
             </span>
-            <div className="text-2xl font-extrabold text-rose-700 tracking-tight">
+            <div className="text-lg sm:text-2xl font-extrabold text-rose-700 tracking-tight">
               {scopedCounts.high}
             </div>
             <p className="text-[11px] text-rose-600 font-medium mt-1">
@@ -491,7 +491,7 @@ export default function RisksAlertsPage() {
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
               Medium & Low Risks
             </span>
-            <div className="text-2xl font-extrabold text-amber-700 tracking-tight">
+            <div className="text-lg sm:text-2xl font-extrabold text-amber-700 tracking-tight">
               {scopedCounts.mediumLow}
             </div>
             <p className="text-[11px] text-slate-400 mt-1">Operational & DD scope</p>
@@ -517,7 +517,7 @@ export default function RisksAlertsPage() {
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
               Security & Policy Alerts
             </span>
-            <div className="text-2xl font-extrabold text-purple-700 tracking-tight">
+            <div className="text-lg sm:text-2xl font-extrabold text-purple-700 tracking-tight">
               {scopedCounts.policyViolations}
             </div>
             <p className="text-[11px] text-slate-400 mt-1">Automated leak & auth signals</p>
@@ -543,7 +543,7 @@ export default function RisksAlertsPage() {
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
               Mitigated Risks
             </span>
-            <div className="text-2xl font-extrabold text-emerald-700 tracking-tight">
+            <div className="text-lg sm:text-2xl font-extrabold text-emerald-700 tracking-tight">
               {scopedCounts.mitigated}
             </div>
             <p className="text-[11px] text-emerald-600 font-medium mt-1">Signoffs verified and cleared</p>

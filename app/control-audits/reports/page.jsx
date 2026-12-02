@@ -293,7 +293,7 @@ export default function ReportsPage() {
   };
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto w-full font-sans space-y-7">
+    <div className="p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full font-sans space-y-4 sm:space-y-7">
       {/* ── HEADER ── */}
       <PageHeader
         title="Compliance & Governance Reports"
@@ -413,7 +413,7 @@ export default function ReportsPage() {
           return (
             <div
               key={doc.id}
-              className={`rounded-2xl p-6 shadow-2xs transition-all flex flex-col justify-between border ${
+              className={`rounded-2xl p-4 sm:p-6 shadow-2xs transition-all flex flex-col justify-between border ${
                 isDDC
                   ? "bg-gradient-to-br from-white via-white to-teal-50/30 border-teal-500/50 ring-1 ring-teal-500/20"
                   : isLOI
@@ -451,7 +451,7 @@ export default function ReportsPage() {
                 </div>
 
                 {/* Title & Document File */}
-                <h3 className="text-base font-bold text-slate-900 tracking-tight">
+                <h3 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
                   {doc.title}
                 </h3>
                 <p className="text-xs font-medium text-slate-500 mt-0.5">
@@ -564,7 +564,7 @@ export default function ReportsPage() {
                   <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-slate-500 block font-bold mb-0.5">
                     DEAL MANAGEMENT SYSTEM
                   </span>
-                  <h3 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 tracking-tight mb-1">
+                  <h3 className="font-serif text-base sm:text-2xl font-normal text-slate-900 tracking-tight mb-1">
                     Certificate of due diligence completion
                   </h3>
                   <p className="text-[11px] font-mono text-slate-500">
@@ -719,7 +719,7 @@ export default function ReportsPage() {
                   <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-slate-500 block font-bold mb-0.5">
                     M&amp;A BINDING PROPOSAL INSTRUMENT
                   </span>
-                  <h3 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 tracking-tight mb-1">
+                  <h3 className="font-serif text-base sm:text-2xl font-normal text-slate-900 tracking-tight mb-1">
                     Letter of Intent (LOI)
                   </h3>
                   <p className="text-[11px] font-mono text-slate-500">
@@ -780,7 +780,7 @@ export default function ReportsPage() {
                   <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-slate-500 block font-bold mb-0.5">
                     COMMERCIAL AGREEMENT
                   </span>
-                  <h3 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 tracking-tight mb-1">
+                  <h3 className="font-serif text-base sm:text-2xl font-normal text-slate-900 tracking-tight mb-1">
                     Binding M&amp;A Term Sheet
                   </h3>
                   <p className="text-[11px] font-mono text-slate-500">
@@ -830,7 +830,7 @@ export default function ReportsPage() {
                   <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-slate-500 block font-bold mb-0.5">
                     DEFINITIVE CLOSING INSTRUMENT
                   </span>
-                  <h3 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 tracking-tight mb-1">
+                  <h3 className="font-serif text-base sm:text-2xl font-normal text-slate-900 tracking-tight mb-1">
                     Share Purchase Agreement (SPA)
                   </h3>
                   <p className="text-[11px] font-mono text-slate-500">

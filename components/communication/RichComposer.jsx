@@ -501,12 +501,12 @@ export default function RichComposer({ onSend, disabled = false, members = [] })
           onKeyDown={handleKeyDown}
           placeholder="Type a message... (Shift + Enter for new line, @ to mention, Ctrl+B for bold)"
           disabled={disabled}
-          className="w-full min-h-[80px] max-h-[200px] p-3 resize-none outline-none text-sm bg-transparent placeholder:text-slate-400 disabled:opacity-50"
+          className="bidding-compact-input w-full min-h-[54px] sm:min-h-[80px] max-h-[200px] p-2.5 sm:p-3 resize-none outline-none text-xs sm:text-sm bg-transparent placeholder:text-slate-400 disabled:opacity-50"
           rows={2}
         />
 
         {/* Bottom Actions */}
-        <div className="flex items-center justify-between p-2">
+        <div className="flex items-center justify-between p-1.5 sm:p-2">
           <div className="flex items-center gap-1">
             <button
               type="button"

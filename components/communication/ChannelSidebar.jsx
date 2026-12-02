@@ -167,7 +167,7 @@ export default function ChannelSidebar() {
             <input
               type="text"
               placeholder="Search conversations..."
-              className="w-full pl-9 pr-3 h-9 bg-slate-50 hover:bg-slate-100/70 focus:bg-white border border-slate-200/90 focus:border-blue-500 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-blue-500/15 transition-all shadow-2xs font-normal"
+              className="bidding-compact-input w-full pl-9 pr-3 h-9 bg-slate-50 hover:bg-slate-100/70 focus:bg-white border border-slate-200/90 focus:border-blue-500 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 outline-none focus:ring-2 focus:ring-blue-500/15 transition-all shadow-2xs font-normal"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />

@@ -103,7 +103,7 @@ export default function StageControlPage() {
   };
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto w-full font-sans space-y-7">
+    <div className="p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full font-sans space-y-4 sm:space-y-7">
       {/* ── HEADER ── */}
       <PageHeader
         title="Stage & Gate Control"
@@ -147,7 +147,7 @@ export default function StageControlPage() {
       />
 
       {/* ── A. 5 STAGE STEPPER ── */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs">
+      <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs">
         <div className="flex items-center justify-between mb-4">
           {/* <div>
             <h3 className="text-sm font-bold text-slate-900">
@@ -223,7 +223,7 @@ export default function StageControlPage() {
       {/* ── B & C. GATE CHECKLIST & BLOCKERS SECTION ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Gate Checklist (8 cols) */}
-        <div className="lg:col-span-8 bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs flex flex-col justify-between space-y-5">
+        <div className="lg:col-span-8 bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs flex flex-col justify-between space-y-4 sm:space-y-5">
           <div>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
@@ -452,7 +452,7 @@ export default function StageControlPage() {
                   <AlertTriangle size={22} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900">
                     Stage Advancement Blocked
                   </h3>
                   <p className="text-xs text-rose-600 font-semibold">
@@ -510,7 +510,7 @@ export default function StageControlPage() {
                   <Sparkles size={22} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900">
                     Advance Transaction Stage
                   </h3>
                   <p className="text-xs text-emerald-700 font-semibold">

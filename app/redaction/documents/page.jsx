@@ -586,38 +586,38 @@ const handleSaveConfig = async () => {
   return (
     <div className="relative flex w-full h-full bg-[#FAFBFD] overflow-hidden">
       {/* Main Content Area */}
-      <div className={`flex-1 flex flex-col p-6 transition-all duration-300 ${isDrawerOpen ? 'mr-96' : ''} overflow-y-auto`}>
-        <h1 className="text-2xl font-bold text-slate-800 mb-6">Predefined Documents</h1>
+      <div className={`flex-1 flex flex-col p-3.5 sm:p-6 transition-all duration-300 ${isDrawerOpen ? 'lg:mr-96' : ''} overflow-y-auto`}>
+        <h1 className="text-lg sm:text-2xl font-bold text-slate-800 mb-3.5 sm:mb-6">Predefined Documents</h1>
         
         {loading ? (
           <div className="flex items-center justify-center h-48">
             <div className="w-8 h-8 border-4 border-slate-200 border-t-brand rounded-full animate-spin" />
           </div>
         ) : documents.length === 0 ? (
-          <div className="text-center text-slate-500 py-10">
+          <div className="text-center text-slate-500 py-10 text-xs sm:text-sm">
             No documents found.
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
             {documents.map((doc) => (
               <div 
                 key={doc.id} 
                 onClick={() => openConfigDrawer(doc)}
-                className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col hover:border-brand hover:shadow-md transition-all cursor-pointer group"
+                className="bg-white p-3 sm:p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col hover:border-brand hover:shadow-md transition-all cursor-pointer group"
               >
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 rounded-lg bg-brand-soft text-brand flex items-center justify-center flex-shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                <div className="flex items-center gap-2.5 sm:gap-3 mb-2.5 sm:mb-3">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-brand-soft text-brand flex items-center justify-center flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
                   </div>
                   <div className="overflow-hidden flex-1">
-                    <h3 className="font-semibold text-slate-800 truncate" title={doc.name}>{doc.name}</h3>
-                    <p className="text-xs text-slate-500 truncate">
+                    <h3 className="text-[13px] sm:text-sm font-semibold text-slate-800 truncate" title={doc.name}>{doc.name}</h3>
+                    <p className="text-[11px] sm:text-xs text-slate-500 truncate">
                       {new Date(doc.created_at).toLocaleDateString()}
                     </p>
                   </div>
                 </div>
-                <div className="mt-auto pt-3 border-t border-slate-100 flex justify-between items-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  <span className="text-xs font-bold text-brand">Configure Redaction →</span>
+                <div className="mt-auto pt-2.5 sm:pt-3 border-t border-slate-100 flex justify-between items-center opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                  <span className="text-[11px] sm:text-xs font-bold text-brand">Configure Redaction →</span>
                 </div>
               </div>
             ))}
@@ -627,56 +627,56 @@ const handleSaveConfig = async () => {
 
       {/* Slide-over Config Drawer */}
       <div 
-        className={`fixed inset-y-0 right-0 w-96 bg-white border-l border-slate-200 shadow-2xl transform transition-transform duration-300 ease-in-out z-50 flex flex-col ${
+        className={`fixed inset-y-0 right-0 w-full max-w-[340px] sm:w-96 sm:max-w-none bg-white border-l border-slate-200 shadow-2xl transform transition-transform duration-300 ease-in-out z-50 flex flex-col ${
           isDrawerOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
         {selectedDoc && (
           <>
             {/* Drawer Header */}
-            <div className="px-6 py-5 border-b border-slate-200 flex justify-between items-center bg-slate-50">
-              <div>
-                <h2 className="text-lg font-bold text-slate-800">Redaction Setup</h2>
-                <p className="text-xs text-slate-500 truncate w-64" title={selectedDoc.name}>{selectedDoc.name}</p>
+            <div className="px-4 py-3.5 sm:px-6 sm:py-5 border-b border-slate-200 flex justify-between items-center gap-2 bg-slate-50">
+              <div className="min-w-0 flex-1">
+                <h2 className="text-base sm:text-lg font-bold text-slate-800">Redaction Setup</h2>
+                <p className="text-[11px] sm:text-xs text-slate-500 truncate" title={selectedDoc.name}>{selectedDoc.name}</p>
               </div>
               <button 
                 onClick={closeConfigDrawer}
-                className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-full transition-colors"
+                className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-full transition-colors shrink-0"
               >
                 <FaTimes />
               </button>
             </div>
 
             {/* Drawer Body */}
-            <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-8">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col gap-5 sm:gap-8">
               
               {/* Document Preview Trigger */}
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-2.5 sm:gap-3">
                 <button
                   onClick={openPreview}
-                  className="w-full h-32 bg-slate-100 rounded-xl border-2 border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 hover:border-brand hover:text-brand hover:bg-brand-soft/40 transition-colors group"
+                  className="w-full h-24 sm:h-32 bg-slate-100 rounded-xl border-2 border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 hover:border-brand hover:text-brand hover:bg-brand-soft/40 transition-colors group"
                 >
-                  <FaEye className="w-6 h-6 mb-1 text-slate-300 group-hover:text-brand transition-colors" />
-                  <span className="text-sm font-bold">Preview Document</span>
-                  <span className="text-xs text-slate-400 mt-1">See redaction rules applied live</span>
+                  <FaEye className="w-5 h-5 sm:w-6 sm:h-6 mb-1 text-slate-300 group-hover:text-brand transition-colors" />
+                  <span className="text-xs sm:text-sm font-bold">Preview Document</span>
+                  <span className="text-[11px] sm:text-xs text-slate-400 mt-0.5 sm:mt-1">See redaction rules applied live</span>
                 </button>
                 
                 <Link
                   href={`/redaction/documents/viewer?id=${selectedDoc.id}`}
-                  className="w-full h-16 bg-slate-100 rounded-xl border-2 border-slate-300 flex items-center justify-center text-slate-600 hover:border-brand hover:text-brand hover:bg-brand-soft/40 transition-colors group gap-2"
+                  className="w-full h-12 sm:h-16 bg-slate-100 rounded-xl border-2 border-slate-300 flex items-center justify-center text-slate-600 hover:border-brand hover:text-brand hover:bg-brand-soft/40 transition-colors group gap-2"
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-400 group-hover:text-brand transition-colors"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                  <span className="text-sm font-bold">Advanced Redaction Tool</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-400 group-hover:text-brand transition-colors"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                  <span className="text-xs sm:text-sm font-bold">Advanced Redaction Tool</span>
                 </Link>
               </div>
 
               {/* Mode Toggle */}
               <div>
-                <label className="block text-sm font-bold text-slate-700 mb-3">Visibility Mode</label>
+                <label className="block text-xs sm:text-sm font-bold text-slate-700 mb-2 sm:mb-3">Visibility Mode</label>
                 <div className="flex bg-slate-100 p-1 rounded-lg">
                   <button
                     onClick={() => setVisibilityMode('show')}
-                    className={`flex-1 py-2 text-sm font-bold rounded-md transition-all ${
+                    className={`flex-1 py-1.5 sm:py-2 text-xs sm:text-sm font-bold rounded-md transition-all ${
                       visibilityMode === 'show' ? 'bg-white text-brand shadow-sm' : 'text-slate-500 hover:text-slate-700'
                     }`}
                   >
@@ -684,14 +684,14 @@ const handleSaveConfig = async () => {
                   </button>
                   <button
                     onClick={() => setVisibilityMode('hide')}
-                    className={`flex-1 py-2 text-sm font-bold rounded-md transition-all ${
+                    className={`flex-1 py-1.5 sm:py-2 text-xs sm:text-sm font-bold rounded-md transition-all ${
                       visibilityMode === 'hide' ? 'bg-white text-rose-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
                     }`}
                   >
                     Hide Specific Pages
                   </button>
                 </div>
-                <p className="mt-2 text-xs text-slate-500">
+                <p className="mt-2 text-[11px] sm:text-xs text-slate-500">
                   {visibilityMode === 'show' 
                     ? "Only the pages you specify below will be visible. All other pages will be redacted."
                     : "The pages you specify below will be redacted. All other pages will be visible."}
@@ -700,14 +700,14 @@ const handleSaveConfig = async () => {
 
               {/* Smart Page Selection */}
               <div>
-                <label className="block text-sm font-bold text-slate-700 mb-3">Page Selection</label>
+                <label className="block text-xs sm:text-sm font-bold text-slate-700 mb-2 sm:mb-3">Page Selection</label>
                 
                 {/* Tag Container */}
                 <div className="flex flex-wrap gap-2 mb-3">
                   {pageRanges.map((range) => (
                     <div 
                       key={range} 
-                      className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold ${
+                      className={`flex items-center gap-2 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-bold ${
                         visibilityMode === 'show' ? 'bg-brand-50 text-brand-dark' : 'bg-rose-100 text-rose-700'
                       }`}
                     >
@@ -721,7 +721,7 @@ const handleSaveConfig = async () => {
                     </div>
                   ))}
                   {pageRanges.length === 0 && (
-                    <span className="text-sm text-slate-400 italic">No pages specified yet.</span>
+                    <span className="text-xs sm:text-sm text-slate-400 italic">No pages specified yet.</span>
                   )}
                 </div>
 
@@ -733,9 +733,9 @@ const handleSaveConfig = async () => {
                     onChange={(e) => setInputValue(e.target.value)}
                     onKeyDown={handleAddRange}
                     placeholder="e.g. 1-3 or 5 (Press Enter)"
-                    className="w-full px-4 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent transition-all"
+                    className="bidding-compact-input w-full px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent transition-all"
                   />
-                  <div className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-medium">
+                  <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[10.5px] sm:text-xs text-slate-400 font-medium">
                     Press Enter ↵
                   </div>
                 </div>
@@ -744,11 +744,11 @@ const handleSaveConfig = async () => {
             </div>
 
             {/* Drawer Footer */}
-            <div className="p-6 border-t border-slate-200 bg-white">
+            <div className="p-4 sm:p-6 border-t border-slate-200 bg-white">
               <button 
                 onClick={handleSaveConfig}
                 disabled={isSaving || saveSuccess}
-                className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-white transition-all ${
+                className={`w-full flex items-center justify-center gap-2 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold text-white transition-all ${
                   saveSuccess ? 'bg-green-500' : 'bg-brand hover:bg-brand-dark shadow-lg shadow-[var(--brand)]/20'
                 }`}
               >
@@ -777,15 +777,15 @@ const handleSaveConfig = async () => {
 
       {/* Preview Modal */}
       {isPreviewOpen && selectedDoc && (
-        <div className="fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-3 sm:p-4">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
             {/* Modal Header */}
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+            <div className="px-4 py-3 sm:px-6 sm:py-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50">
               <div className="overflow-hidden">
-                <h3 className="text-base font-bold text-slate-800 truncate" title={selectedDoc.name}>
+                <h3 className="text-sm sm:text-base font-bold text-slate-800 truncate" title={selectedDoc.name}>
                   {selectedDoc.name}
                 </h3>
-                <p className="text-xs text-slate-500">Live preview with redaction rules applied</p>
+                <p className="text-[11px] sm:text-xs text-slate-500">Live preview with redaction rules applied</p>
               </div>
               <button
                 onClick={closePreview}
@@ -796,7 +796,7 @@ const handleSaveConfig = async () => {
             </div>
 
             {/* Modal Body */}
-            <div className="flex-1 overflow-auto p-6 flex items-center justify-center bg-slate-100 relative min-h-[400px]">
+            <div className="flex-1 overflow-auto p-3 sm:p-6 flex items-center justify-center bg-slate-100 relative min-h-[260px] sm:min-h-[400px]">
               {previewLoading ? (
                 <div className="flex flex-col items-center gap-3 text-slate-400">
                   <FaSpinner className="w-6 h-6 animate-spin" />
