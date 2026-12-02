@@ -125,11 +125,11 @@ export default function ControlsAuditOverviewPage() {
         }
         actions={
           isMounted && callerSide === "super_admin" ? (
-            <div className="inline-flex p-1 bg-white border border-slate-200 rounded-xl shadow-2xs">
+            <div className="inline-flex w-full sm:w-auto p-1 bg-white border border-slate-200 rounded-xl shadow-2xs">
               <button
                 type="button"
                 onClick={() => setSelectedSide("all")}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                className={`flex-1 sm:flex-initial justify-center px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                   selectedSide === "all"
                     ? "bg-slate-900 text-white shadow-2xs"
                     : "text-slate-600 hover:text-slate-900"
@@ -140,25 +140,25 @@ export default function ControlsAuditOverviewPage() {
               <button
                 type="button"
                 onClick={() => setSelectedSide("buyer")}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
+                className={`flex-1 sm:flex-initial justify-center px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   selectedSide === "buyer"
                     ? "bg-sky-600 text-white shadow-2xs"
                     : "text-slate-600 hover:text-sky-700"
                 }`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
                 Buyer Side
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedSide("seller")}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
+                className={`flex-1 sm:flex-initial justify-center px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   selectedSide === "seller"
                     ? "bg-sky-600 text-white shadow-2xs"
                     : "text-slate-600 hover:text-sky-700"
                 }`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
                 Seller Side
               </button>
             </div>
@@ -167,29 +167,29 @@ export default function ControlsAuditOverviewPage() {
       />
 
       {/* ── 2. KPI SUMMARY — 3 BALANCED CARDS (NO APPROVALS) ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4.5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4.5">
         {/* Card 1: Stage Progress */}
         <div
           onClick={() => router.push("/control-audits/stage-control")}
-          className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs hover:border-[var(--brand)]/60 hover:shadow-md transition-all cursor-pointer group"
+          className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs hover:border-[var(--brand)]/60 hover:shadow-md transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
               Stage Progress
             </span>
-            <span className="w-8 h-8 rounded-lg bg-blue-50 text-[var(--brand)] flex items-center justify-center group-hover:scale-105 transition-transform">
-              <Milestone size={16} />
+            <span className="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-blue-50 text-[var(--brand)] flex items-center justify-center group-hover:scale-105 transition-transform">
+              <Milestone size={17} />
             </span>
           </div>
-          <div className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+          <div className="text-2xl font-extrabold text-slate-900 tracking-tight">
             {kpis.stageProgress.currentStageNumber} / {kpis.stageProgress.totalStages}
           </div>
-          <div className="flex items-center justify-between mt-1">
+          <div className="flex items-center justify-between gap-2 mt-1.5">
             <p className="text-xs font-semibold text-slate-600 truncate">
               {currentStage.name}
             </p>
             <span
-              className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+              className={`text-[10.5px] sm:text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${
                 currentStage.name === "Closing"
                   ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                   : "bg-blue-50 text-blue-700 border border-blue-200"
@@ -203,41 +203,41 @@ export default function ControlsAuditOverviewPage() {
         {/* Card 2: Blockers */}
         <div
           onClick={() => router.push("/control-audits/stage-control")}
-          className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs hover:border-rose-300 hover:shadow-md transition-all cursor-pointer group"
+          className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs hover:border-rose-300 hover:shadow-md transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
               Active Blockers
             </span>
             <span
-              className={`w-8 h-8 rounded-lg flex items-center justify-center group-hover:scale-105 transition-transform ${
+              className={`w-9 h-9 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center group-hover:scale-105 transition-transform ${
                 currentBlockers.length === 0
                   ? "bg-emerald-50 text-emerald-600"
                   : "bg-rose-50 text-rose-600"
               }`}
             >
               {currentBlockers.length === 0 ? (
-                <CheckCircle2 size={16} />
+                <CheckCircle2 size={17} />
               ) : (
-                <AlertTriangle size={16} />
+                <AlertTriangle size={17} />
               )}
             </span>
           </div>
           <div
-            className={`text-lg sm:text-2xl font-extrabold tracking-tight ${
+            className={`text-2xl font-extrabold tracking-tight ${
               currentBlockers.length === 0 ? "text-emerald-700" : "text-rose-700"
             }`}
           >
             {currentBlockers.length}
           </div>
-          <div className="flex items-center justify-between mt-1">
+          <div className="flex items-center justify-between gap-2 mt-1.5">
             <p className="text-xs font-semibold text-slate-600">
               {currentBlockers.length === 0
                 ? "No active blockers"
                 : "Blocking next stage"}
             </p>
             <span
-              className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+              className={`text-[10.5px] sm:text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${
                 currentBlockers.length === 0
                   ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                   : "bg-rose-50 text-rose-700 border border-rose-200"
@@ -251,25 +251,25 @@ export default function ControlsAuditOverviewPage() {
         {/* Card 3: High Risks */}
         <div
           onClick={() => router.push("/control-audits/risks-alerts")}
-          className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs hover:border-rose-300 hover:shadow-md transition-all cursor-pointer group"
+          className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs hover:border-rose-300 hover:shadow-md transition-all cursor-pointer group"
         >
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
               High Risks
             </span>
-            <span className="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center group-hover:scale-105 transition-transform">
-              <ShieldAlert size={16} />
+            <span className="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+              <ShieldAlert size={17} />
             </span>
           </div>
-          <div className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+          <div className="text-2xl font-extrabold text-slate-900 tracking-tight">
             {kpis.highRisks.count}
           </div>
-          <div className="flex items-center justify-between mt-1">
+          <div className="flex items-center justify-between gap-2 mt-1.5">
             <p className="text-xs font-semibold text-slate-600">
               Active high risks
             </p>
             <span
-              className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+              className={`text-[10.5px] sm:text-[10px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${
                 kpis.highRisks.count === 0
                   ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                   : "bg-rose-50 text-rose-700 border border-rose-200"
@@ -282,18 +282,18 @@ export default function ControlsAuditOverviewPage() {
       </div>
 
       {/* ── 3. STAGE & GATE STATUS — PRIMARY SECTION ── */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 lg:p-7 shadow-xs space-y-4 sm:space-y-6">
+      <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 lg:p-7 shadow-xs space-y-5 sm:space-y-6">
         {/* Section Title & Primary Action */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5 sm:pb-4">
           <div>
-            <h2 className="text-sm sm:text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900">
               Stage & Gate Status
             </h2>
 
           </div>
           <button
             onClick={() => router.push("/control-audits/stage-control")}
-            className="px-4 py-2 bg-[var(--brand)] hover:bg-[var(--brand-dark)] text-white text-xs font-bold rounded-xl shadow-xs transition-all inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 sm:px-4 py-2 bg-[var(--brand)] hover:bg-[var(--brand-dark)] text-white text-xs font-bold rounded-xl shadow-xs transition-all inline-flex items-center gap-1.5 cursor-pointer"
           >
             <span>View Stage Control</span>
             <ArrowRight size={14} />
@@ -302,10 +302,10 @@ export default function ControlsAuditOverviewPage() {
 
         {/* 5 Stage Lifecycle Stepper */}
         <div>
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-3">
+          <span className="text-xs sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-3">
             Transaction Stages
           </span>
-          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
             {stages.map((stage) => {
               const isCompleted = stage.status === "completed";
               const isCurrent = stage.isCurrent;
@@ -314,7 +314,7 @@ export default function ControlsAuditOverviewPage() {
               return (
                 <div
                   key={stage.id}
-                  className={`p-3 rounded-xl border text-center transition-all ${
+                  className={`p-3.5 sm:p-3 rounded-xl border text-center transition-all ${
                     isCurrent
                       ? stage.name === "Closing"
                         ? "bg-emerald-50/50 border-emerald-500 ring-2 ring-emerald-500/20 shadow-xs"
@@ -326,33 +326,33 @@ export default function ControlsAuditOverviewPage() {
                 >
                   <div className="flex items-center justify-center mb-1.5">
                     {isCompleted ? (
-                      <span className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-[11px] font-bold">
-                        <CheckCircle2 size={14} />
+                      <span className="w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs sm:text-[11px] font-bold">
+                        <CheckCircle2 size={15} />
                       </span>
                     ) : isCurrent ? (
-                      <span className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold ${stage.name === "Closing" ? "bg-emerald-600 text-white" : "bg-[var(--brand)] text-white"}`}>
-                        {stage.name === "Closing" ? <CheckCircle2 size={14} /> : stage.order}
+                      <span className={`w-7 h-7 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-xs sm:text-[11px] font-bold ${stage.name === "Closing" ? "bg-emerald-600 text-white" : "bg-[var(--brand)] text-white"}`}>
+                        {stage.name === "Closing" ? <CheckCircle2 size={15} /> : stage.order}
                       </span>
                     ) : (
-                      <span className="w-6 h-6 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-[11px] font-bold">
-                        <Lock size={12} />
+                      <span className="w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xs sm:text-[11px] font-bold">
+                        <Lock size={13} />
                       </span>
                     )}
                   </div>
-                  <div className="text-xs font-bold text-slate-900 truncate">
+                  <div className="text-[13px] sm:text-xs font-bold text-slate-900 truncate">
                     {stage.name}
                   </div>
                   <div className="mt-1">
                     {isCompleted ? (
-                      <span className="text-[10px] font-semibold text-emerald-700">
+                      <span className="text-[11px] sm:text-[10px] font-semibold text-emerald-700">
                         Completed
                       </span>
                     ) : isCurrent ? (
-                      <span className={`text-[10px] font-bold ${stage.name === "Closing" ? "text-emerald-700" : "text-[var(--brand)]"}`}>
+                      <span className={`text-[11px] sm:text-[10px] font-bold ${stage.name === "Closing" ? "text-emerald-700" : "text-[var(--brand)]"}`}>
                         {stage.name === "Closing" ? "Deal Complete" : "Current Stage"}
                       </span>
                     ) : (
-                      <span className="text-[10px] font-medium text-slate-400">
+                      <span className="text-[11px] sm:text-[10px] font-medium text-slate-400">
                         Locked
                       </span>
                     )}
@@ -365,8 +365,8 @@ export default function ControlsAuditOverviewPage() {
 
         {/* Current Stage Gate Conditions */}
         <div>
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 mb-3">
+            <span className="text-xs sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">
               {currentStage.name === "Closing"
                 ? `Stage ${currentStage.order} Closing & Completion Checklist`
                 : `Stage ${currentStage.order} Gate Checklist (${currentStage.name})`}
@@ -378,13 +378,13 @@ export default function ControlsAuditOverviewPage() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-3.5">
             {displayedGates.map((gate) => {
               const isSatisfied = gate.status === "completed";
               return (
                 <div
                   key={gate.id}
-                  className={`p-3.5 rounded-xl border flex items-center justify-between ${
+                  className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 ${
                     isSatisfied
                       ? "bg-slate-50/50 border-slate-200"
                       : "bg-rose-50/20 border-rose-200"
@@ -393,10 +393,10 @@ export default function ControlsAuditOverviewPage() {
                   <div className="flex items-center gap-2.5 min-w-0">
                     {getGateIcon(gate.source)}
                     <div className="min-w-0">
-                      <span className="text-xs font-bold text-slate-800 capitalize block truncate">
+                      <span className="text-[13px] sm:text-xs font-bold text-slate-800 capitalize block truncate">
                         {gate.source}
                       </span>
-                      <span className="text-[11px] font-mono text-slate-500">
+                      <span className="text-xs sm:text-[11px] font-mono text-slate-500">
                         {gate.satisfied} / {gate.total}
                       </span>
                     </div>
@@ -415,13 +415,13 @@ export default function ControlsAuditOverviewPage() {
 
         {/* Readiness Status Banner */}
         <div
-          className={`p-4 rounded-xl border flex flex-wrap items-center justify-between gap-3 ${
+          className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
             isReadyToAdvance
               ? "bg-emerald-50/60 border-emerald-200"
               : "bg-rose-50/50 border-rose-200"
           }`}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-start sm:items-center gap-3">
             <span
               className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
                 isReadyToAdvance
@@ -435,15 +435,15 @@ export default function ControlsAuditOverviewPage() {
                 <AlertTriangle size={20} />
               )}
             </span>
-            <div>
-              <div className="text-xs font-extrabold text-slate-900 flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="text-[13px] sm:text-xs font-extrabold text-slate-900 flex flex-wrap items-center gap-2">
                 <span>
                   {isReadyToAdvance
                     ? "Ready to Advance Stage"
                     : "Not Ready to Advance"}
                 </span>
                 <span
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                  className={`text-[10.5px] sm:text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     isReadyToAdvance
                       ? "bg-emerald-100 text-emerald-800"
                       : "bg-rose-100 text-rose-800"
@@ -452,7 +452,7 @@ export default function ControlsAuditOverviewPage() {
                   {isReadyToAdvance ? "All Gates Cleared" : `${currentBlockers.length} Blocking Conditions`}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-600 mt-0.5">
+              <p className="text-xs sm:text-[11px] text-slate-600 mt-1 leading-relaxed">
                 {isReadyToAdvance
                   ? `All prerequisite document, task, and risk conditions have been satisfied. Transaction can advance to Stage ${currentStage.order + 1}.`
                   : currentBlockers.map((b) => b.title).join(" • ")}
@@ -462,23 +462,23 @@ export default function ControlsAuditOverviewPage() {
 
           <Link
             href="/control-audits/stage-control"
-            className="text-xs font-bold text-[var(--brand)] hover:underline inline-flex items-center gap-1 shrink-0"
+            className="text-xs font-bold text-[var(--brand)] hover:underline inline-flex items-center gap-1 shrink-0 self-end sm:self-center py-1"
           >
             <span>Resolve Stage Gates</span>
-            <ChevronRight size={13} />
+            <ChevronRight size={14} />
           </Link>
         </div>
       </div>
 
       {/* ── LOWER ZONE: 4. NEEDS ATTENTION & 5. RECENT AUDIT ACTIVITY ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
         {/* ── 4. NEEDS ATTENTION ── */}
         <div className="lg:col-span-5 bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs flex flex-col justify-between">
           <div className="space-y-4">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900">
+            <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+              <div className="min-w-0">
+                <h3 className="text-base sm:text-sm font-bold text-slate-900">
                   Needs Attention
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -487,7 +487,7 @@ export default function ControlsAuditOverviewPage() {
               </div>
               <button
                 onClick={() => router.push("/control-audits/risks-alerts")}
-                className="text-xs font-bold text-[var(--brand)] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                className="text-xs font-bold text-[var(--brand)] hover:underline inline-flex items-center gap-1 cursor-pointer shrink-0 pt-0.5"
               >
                 <span>Review Issues</span>
                 <ChevronRight size={13} />
@@ -499,22 +499,22 @@ export default function ControlsAuditOverviewPage() {
               {/* Item 1: High Risks */}
               <div
                 onClick={() => router.push("/control-audits/risks-alerts")}
-                className="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/40 hover:bg-slate-50 hover:border-slate-300 transition-all cursor-pointer flex items-center justify-between group"
+                className="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/40 hover:bg-slate-50 hover:border-slate-300 transition-all cursor-pointer flex items-center justify-between gap-3 group"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-                    <ShieldAlert size={16} />
+                <div className="flex items-start sm:items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                    <ShieldAlert size={17} />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-900 truncate group-hover:text-[var(--brand)] transition-colors">
+                    <div className="text-[13px] sm:text-xs font-bold text-slate-900 truncate group-hover:text-[var(--brand)] transition-colors">
                       {activeHighRisks.length} High Risks
                     </div>
-                    <p className="text-[11px] text-slate-500 truncate">
+                    <p className="text-xs sm:text-[11px] text-slate-500 line-clamp-2 sm:truncate leading-snug mt-0.5">
                       Antitrust clearance & IP license consent
                     </p>
                   </div>
                 </div>
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
+                <span className="px-2.5 py-0.5 rounded-md text-[10.5px] sm:text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 shrink-0">
                   High
                 </span>
               </div>
@@ -522,22 +522,22 @@ export default function ControlsAuditOverviewPage() {
               {/* Item 2: Security & Policy Alerts (Replaces Approvals) */}
               <div
                 onClick={() => router.push("/control-audits/risks-alerts")}
-                className="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/40 hover:bg-slate-50 hover:border-slate-300 transition-all cursor-pointer flex items-center justify-between group"
+                className="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/40 hover:bg-slate-50 hover:border-slate-300 transition-all cursor-pointer flex items-center justify-between gap-3 group"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-                    <ShieldCheck size={16} />
+                <div className="flex items-start sm:items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                    <ShieldCheck size={17} />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-900 truncate group-hover:text-[var(--brand)] transition-colors">
+                    <div className="text-[13px] sm:text-xs font-bold text-slate-900 truncate group-hover:text-[var(--brand)] transition-colors">
                       {policyAlertsCount} Security & Policy Alerts
                     </div>
-                    <p className="text-[11px] text-slate-500 truncate">
+                    <p className="text-xs sm:text-[11px] text-slate-500 line-clamp-2 sm:truncate leading-snug mt-0.5">
                       Unauthorized document access probe & leak signals
                     </p>
                   </div>
                 </div>
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">
+                <span className="px-2.5 py-0.5 rounded-md text-[10.5px] sm:text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">
                   Active
                 </span>
               </div>
@@ -545,23 +545,23 @@ export default function ControlsAuditOverviewPage() {
               {/* Item 3: Gated Tasks */}
               <div
                 onClick={() => router.push("/control-audits/stage-control")}
-                className="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/40 hover:bg-slate-50 hover:border-slate-300 transition-all cursor-pointer flex items-center justify-between group"
+                className="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/40 hover:bg-slate-50 hover:border-slate-300 transition-all cursor-pointer flex items-center justify-between gap-3 group"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-blue-50 text-[var(--brand)] flex items-center justify-center shrink-0">
-                    <ListTodo size={16} />
+                <div className="flex items-start sm:items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-blue-50 text-[var(--brand)] flex items-center justify-center shrink-0">
+                    <ListTodo size={17} />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-900 truncate group-hover:text-[var(--brand)] transition-colors">
+                    <div className="text-[13px] sm:text-xs font-bold text-slate-900 truncate group-hover:text-[var(--brand)] transition-colors">
                       {gatedTasksCount} Gated Tasks
                     </div>
-                    <p className="text-[11px] text-slate-500 truncate">
+                    <p className="text-xs sm:text-[11px] text-slate-500 line-clamp-2 sm:truncate leading-snug mt-0.5">
                       {currentTasksGate?.details || "Milestone checklist task blockers"}
                     </p>
                   </div>
                 </div>
                 <span
-                  className={`px-2 py-0.5 rounded-md text-[10px] font-bold border shrink-0 ${
+                  className={`px-2.5 py-0.5 rounded-md text-[10.5px] sm:text-[10px] font-bold border shrink-0 ${
                     gatedTasksCount === 0
                       ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                       : "bg-slate-100 text-slate-700 border-slate-200"
@@ -572,21 +572,21 @@ export default function ControlsAuditOverviewPage() {
               </div>
 
               {/* Stage Compliance & Integrity Banner (Eliminates empty white space) */}
-              <div className="p-3.5 rounded-xl border border-slate-200/80 bg-gradient-to-r from-slate-50 to-blue-50/30 flex items-center justify-between">
+              <div className="p-3.5 rounded-xl border border-slate-200/80 bg-gradient-to-r from-slate-50 to-blue-50/30 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-800 truncate">
+                    <div className="text-[13px] sm:text-xs font-bold text-slate-800 truncate">
                       Stage Compliance Status
                     </div>
-                    <p className="text-[11px] text-slate-500 truncate">
+                    <p className="text-xs sm:text-[11px] text-slate-500 line-clamp-2 sm:truncate leading-snug mt-0.5">
                       {currentStage.name === "Closing"
                         ? "Deal completed • Bilateral e-seal verified"
                         : `${currentStage.name} active • WORM log integrity`}
                     </p>
                   </div>
                 </div>
-                <span className="text-[10px] font-mono font-bold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">
+                <span className="text-[10.5px] sm:text-[10px] font-mono font-bold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">
                   SHA-256
                 </span>
               </div>
@@ -597,10 +597,10 @@ export default function ControlsAuditOverviewPage() {
           <div className="pt-4 mt-4 border-t border-slate-100">
             <button
               onClick={() => router.push("/control-audits/risks-alerts")}
-              className="w-full py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 sm:py-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
             >
               <span>Review Issues</span>
-              <ArrowRight size={13} />
+              <ArrowRight size={14} />
             </button>
           </div>
         </div>
@@ -609,9 +609,9 @@ export default function ControlsAuditOverviewPage() {
         <div className="lg:col-span-7 bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs flex flex-col justify-between">
           <div className="space-y-4">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900">
+            <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+              <div className="min-w-0">
+                <h3 className="text-base sm:text-sm font-bold text-slate-900">
                   Recent Audit Activity
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -620,7 +620,7 @@ export default function ControlsAuditOverviewPage() {
               </div>
               <button
                 onClick={() => router.push("/control-audits/audit-trail")}
-                className="text-xs font-bold text-[var(--brand)] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                className="text-xs font-bold text-[var(--brand)] hover:underline inline-flex items-center gap-1 cursor-pointer shrink-0 pt-0.5"
               >
                 <span>View Audit Trail</span>
                 <ChevronRight size={13} />
@@ -641,16 +641,16 @@ export default function ControlsAuditOverviewPage() {
           </div>
 
           {/* Action CTA */}
-          <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
+          <div className="pt-4 mt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
             <span className="text-[11px] text-slate-400 font-mono">
               WORM Compliant • SHA-256 Verified
             </span>
             <button
               onClick={() => router.push("/control-audits/audit-trail")}
-              className="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1"
+              className="w-full sm:w-auto justify-center px-3.5 py-2 sm:py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1.5"
             >
               <span>View Full Audit Trail</span>
-              <ArrowRight size={12} />
+              <ArrowRight size={13} />
             </button>
           </div>
         </div>
