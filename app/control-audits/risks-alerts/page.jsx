@@ -40,7 +40,6 @@ import {
   StatusBadge,
   RiskBadge,
   EmptyState,
-  CompactSelect,
 } from "@/components/controls-audit/shared";
 import ModalPortal from "@/components/ui/ModalPortal";
 
@@ -329,14 +328,14 @@ export default function RisksAlertsPage() {
           </div>
         }
         actions={
-          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full md:w-auto">
+          <div className="flex flex-wrap items-center gap-2.5">
             {/* Party Side Filter Pills */}
             {callerSide === "super_admin" ? (
-              <div className="inline-flex w-full sm:w-auto p-1 bg-white border border-slate-200 rounded-xl shadow-2xs">
+              <div className="inline-flex p-1 bg-white border border-slate-200 rounded-xl shadow-2xs">
                 <button
                   type="button"
                   onClick={() => setSelectedSide("all")}
-                  className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                     selectedSide === "all"
                       ? "bg-slate-900 text-white shadow-2xs"
                       : "text-slate-600 hover:text-slate-900"
@@ -347,26 +346,26 @@ export default function RisksAlertsPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedSide("buyer")}
-                  className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
                     selectedSide === "buyer"
                       ? "bg-sky-600 text-white shadow-2xs"
                       : "text-slate-600 hover:text-sky-700"
                   }`}
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
-                  <span>Buyer ({scopedCounts.buyer})</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+                  Buyer Side ({scopedCounts.buyer})
                 </button>
                 <button
                   type="button"
                   onClick={() => setSelectedSide("seller")}
-                  className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
                     selectedSide === "seller"
                       ? "bg-indigo-600 text-white shadow-2xs"
                       : "text-slate-600 hover:text-indigo-700"
                   }`}
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0" />
-                  <span>Seller ({scopedCounts.seller})</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
+                  Seller Side ({scopedCounts.seller})
                 </button>
               </div>
             ) : callerSide === "buyer" ? (
@@ -381,99 +380,97 @@ export default function RisksAlertsPage() {
               </span>
             )}
 
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-              {/* Stage Gate Link */}
-              <Link
-                href="/control-audits/stage-control"
-                className="flex-1 sm:flex-initial justify-center px-3 py-2 sm:py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-              >
-                <ArrowRight size={13} className="text-slate-400 shrink-0" />
-                <span>Stage Gates</span>
-              </Link>
+            {/* Stage Gate Link */}
+            <Link
+              href="/control-audits/stage-control"
+              className="px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <ArrowRight size={13} className="text-slate-400" />
+              <span>Stage Gates</span>
+            </Link>
 
-              {/* Report New Risk Button */}
-              <button
-                onClick={() => setIsCreateModalOpen(true)}
-                className="flex-1 sm:flex-initial justify-center px-3.5 py-2 sm:py-1.5 bg-[var(--brand)] hover:bg-[var(--brand-dark)] text-white text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-              >
-                <Plus size={14} className="shrink-0" />
-                <span>Log Risk</span>
-              </button>
+            {/* Report New Risk Button */}
+            <button
+              onClick={() => setIsCreateModalOpen(true)}
+              className="px-3.5 py-1.5 bg-[var(--brand)] hover:bg-[var(--brand-dark)] text-white text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Plus size={14} />
+              <span>Log Risk</span>
+            </button>
 
-              {/* Refresh */}
-              <button
-                onClick={() => fetchRisksData(selectedDealId || activeDeal?.id)}
-                disabled={isLoading}
-                title="Refresh risks and security alerts"
-                className="p-2.5 sm:p-2 bg-white border border-slate-200 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer disabled:opacity-50 shrink-0"
-              >
-                <RefreshCw size={14} className={isLoading ? "animate-spin" : ""} />
-              </button>
-            </div>
+            {/* Refresh */}
+            <button
+              onClick={() => fetchRisksData(selectedDealId || activeDeal?.id)}
+              disabled={isLoading}
+              title="Refresh risks and security alerts"
+              className="p-2 bg-white border border-slate-200 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors shadow-2xs cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw size={14} className={isLoading ? "animate-spin" : ""} />
+            </button>
           </div>
         }
       />
 
       {/* ── DEAL STAGE & BLOCKER BANNER ── */}
-      <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-2 min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10.5px] sm:text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300">
+      <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
+        <div className="space-y-1.5 min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-slate-300 whitespace-nowrap">
               Active Deal
             </span>
-            <span className="text-xs font-mono text-slate-300 truncate max-w-full">
+            <span className="text-xs font-mono text-slate-300 whitespace-nowrap">
               {dealInfo?.name || activeDeal?.name || "Deal Workspace"}
             </span>
-            <span className="text-[10.5px] sm:text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 whitespace-nowrap">
               Current Stage: Bidding (Stage 3)
             </span>
           </div>
-          <h2 className="text-base md:text-lg font-extrabold tracking-tight text-white flex items-center gap-2 leading-snug">
+          <h2 className="text-sm md:text-lg font-extrabold tracking-tight text-white flex items-center gap-2">
             <span>Transaction Risk Matrix & Security Alerts</span>
           </h2>
           
         </div>
 
-        <div className="grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3 shrink-0 w-full md:w-auto">
-          <div className="bg-white/10 backdrop-blur-xs rounded-xl p-3 border border-white/10 text-center sm:min-w-[110px]">
-            <div className="text-[10.5px] sm:text-[10px] font-bold text-sky-300 uppercase tracking-wider">Buyer Risks</div>
-            <div className="text-lg font-black text-white mt-0.5">{scopedCounts.buyer}</div>
-            <div className="text-[10.5px] sm:text-[10px] text-slate-300 font-medium">Compliance & DD</div>
+        <div className="grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3 w-full md:w-auto shrink-0">
+          <div className="bg-white/10 backdrop-blur-xs rounded-xl p-2.5 sm:p-3 border border-white/10 text-center sm:min-w-[110px]">
+            <div className="text-[11px] font-bold text-sky-300 uppercase tracking-wider">Buyer Risks</div>
+            <div className="text-base sm:text-lg font-black text-white mt-0.5">{scopedCounts.buyer}</div>
+            <div className="text-[11px] text-slate-300 font-medium">Compliance & DD</div>
           </div>
-          <div className="bg-white/10 backdrop-blur-xs rounded-xl p-3 border border-white/10 text-center sm:min-w-[110px]">
-            <div className="text-[10.5px] sm:text-[10px] font-bold text-indigo-300 uppercase tracking-wider">Seller Risks</div>
-            <div className="text-lg font-black text-white mt-0.5">{scopedCounts.seller}</div>
-            <div className="text-[10.5px] sm:text-[10px] text-slate-300 font-medium">Clearance & IP</div>
+          <div className="bg-white/10 backdrop-blur-xs rounded-xl p-2.5 sm:p-3 border border-white/10 text-center sm:min-w-[110px]">
+            <div className="text-[11px] font-bold text-indigo-300 uppercase tracking-wider">Seller Risks</div>
+            <div className="text-base sm:text-lg font-black text-white mt-0.5">{scopedCounts.seller}</div>
+            <div className="text-[11px] text-slate-300 font-medium">Clearance & IP</div>
           </div>
         </div>
       </div>
 
       {/* ── 4 KPI SUMMARY CARDS ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* 1. High Risks (Blocking) */}
         <div
           onClick={() => {
             setSelectedSeverity(selectedSeverity === "High" && filterBlockersOnly ? "all" : "High");
             setFilterBlockersOnly(!filterBlockersOnly);
           }}
-          className={`bg-white border rounded-2xl p-4 sm:p-5 shadow-xs transition-all cursor-pointer flex items-center justify-between gap-3 ${
+          className={`bg-white border rounded-2xl p-5 shadow-xs transition-all cursor-pointer flex items-center justify-between ${
             selectedSeverity === "High" && filterBlockersOnly
               ? "border-rose-400 bg-rose-50/30 ring-2 ring-rose-300/50"
               : "border-slate-200/80 hover:border-rose-300"
           }`}
         >
-          <div className="min-w-0">
+          <div>
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
               High Risks (Blockers)
             </span>
-            <div className="text-2xl font-extrabold text-rose-700 tracking-tight">
+            <div className="text-lg sm:text-2xl font-extrabold text-rose-700 tracking-tight">
               {scopedCounts.high}
             </div>
-            <p className="text-xs sm:text-[11px] text-rose-600 font-medium mt-1">
+            <p className="text-[11px] text-rose-600 font-medium mt-1">
               {scopedCounts.blockingStage} currently blocking Stage 3 Bidding
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold">
             <AlertTriangle size={18} />
           </div>
         </div>
@@ -484,22 +481,22 @@ export default function RisksAlertsPage() {
             setSelectedSeverity(selectedSeverity === "Medium" ? "all" : "Medium");
             setFilterBlockersOnly(false);
           }}
-          className={`bg-white border rounded-2xl p-4 sm:p-5 shadow-xs transition-all cursor-pointer flex items-center justify-between gap-3 ${
+          className={`bg-white border rounded-2xl p-5 shadow-xs transition-all cursor-pointer flex items-center justify-between ${
             selectedSeverity === "Medium"
               ? "border-amber-400 bg-amber-50/30 ring-2 ring-amber-300/50"
               : "border-slate-200/80 hover:border-amber-300"
           }`}
         >
-          <div className="min-w-0">
+          <div>
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
               Medium & Low Risks
             </span>
-            <div className="text-2xl font-extrabold text-amber-700 tracking-tight">
+            <div className="text-lg sm:text-2xl font-extrabold text-amber-700 tracking-tight">
               {scopedCounts.mediumLow}
             </div>
-            <p className="text-xs sm:text-[11px] text-slate-400 mt-1">Operational & DD scope</p>
+            <p className="text-[11px] text-slate-400 mt-1">Operational & DD scope</p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
             <Clock size={18} />
           </div>
         </div>
@@ -510,22 +507,22 @@ export default function RisksAlertsPage() {
             setSelectedCategory(selectedCategory === "Security Alert" ? "all" : "Security Alert");
             setFilterBlockersOnly(false);
           }}
-          className={`bg-white border rounded-2xl p-4 sm:p-5 shadow-xs transition-all cursor-pointer flex items-center justify-between gap-3 ${
+          className={`bg-white border rounded-2xl p-5 shadow-xs transition-all cursor-pointer flex items-center justify-between ${
             selectedCategory === "Security Alert"
               ? "border-purple-400 bg-purple-50/30 ring-2 ring-purple-300/50"
               : "border-slate-200/80 hover:border-purple-300"
           }`}
         >
-          <div className="min-w-0">
+          <div>
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
               Security & Policy Alerts
             </span>
-            <div className="text-2xl font-extrabold text-purple-700 tracking-tight">
+            <div className="text-lg sm:text-2xl font-extrabold text-purple-700 tracking-tight">
               {scopedCounts.policyViolations}
             </div>
-            <p className="text-xs sm:text-[11px] text-slate-400 mt-1">Automated leak & auth signals</p>
+            <p className="text-[11px] text-slate-400 mt-1">Automated leak & auth signals</p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
             <ShieldAlert size={18} />
           </div>
         </div>
@@ -536,39 +533,39 @@ export default function RisksAlertsPage() {
             setSelectedStatus(selectedStatus === "mitigated" ? "all" : "mitigated");
             setFilterBlockersOnly(false);
           }}
-          className={`bg-white border rounded-2xl p-4 sm:p-5 shadow-xs transition-all cursor-pointer flex items-center justify-between gap-3 ${
+          className={`bg-white border rounded-2xl p-5 shadow-xs transition-all cursor-pointer flex items-center justify-between ${
             selectedStatus === "mitigated"
               ? "border-emerald-400 bg-emerald-50/30 ring-2 ring-emerald-300/50"
               : "border-slate-200/80 hover:border-emerald-300"
           }`}
         >
-          <div className="min-w-0">
+          <div>
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
               Mitigated Risks
             </span>
-            <div className="text-2xl font-extrabold text-emerald-700 tracking-tight">
+            <div className="text-lg sm:text-2xl font-extrabold text-emerald-700 tracking-tight">
               {scopedCounts.mitigated}
             </div>
-            <p className="text-xs sm:text-[11px] text-emerald-600 font-medium mt-1">Signoffs verified and cleared</p>
+            <p className="text-[11px] text-emerald-600 font-medium mt-1">Signoffs verified and cleared</p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
             <CheckCircle2 size={18} />
           </div>
         </div>
       </div>
 
       {/* ── FILTER & SEARCH TOOLBAR ── */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-4 shadow-xs space-y-3">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="bg-white border border-slate-200/80 rounded-2xl p-3 sm:p-4 shadow-xs space-y-2.5 sm:space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
           {/* Search bar */}
-          <div className="relative flex-1 w-full md:max-w-md">
+          <div className="relative w-full sm:flex-1 sm:min-w-[260px] sm:max-w-md">
             <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search risk title, owner, category, related item, or side..."
-              className="bidding-compact-input w-full pl-9 pr-8 py-2.5 sm:py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] font-medium text-slate-800 placeholder:text-slate-400"
+              className="bidding-compact-input w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] font-medium text-slate-800 placeholder:text-slate-400"
             />
             {searchQuery && (
               <button
@@ -580,96 +577,92 @@ export default function RisksAlertsPage() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            {/* Severity filter pills */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">
-                Severity:
-              </span>
-              {["all", "Critical", "High", "Medium", "Low"].map((sev) => (
-                <button
-                  key={sev}
-                  onClick={() => setSelectedSeverity(sev)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                    selectedSeverity === sev
-                      ? "bg-slate-900 text-white shadow-2xs"
-                      : "bg-slate-100 hover:bg-slate-200 text-slate-600"
-                  }`}
-                >
-                  {sev === "all" ? "All Severities" : sev}
-                </button>
-              ))}
-            </div>
+          {/* Severity filter pills */}
+          <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">
+              Severity:
+            </span>
+            {["all", "Critical", "High", "Medium", "Low"].map((sev) => (
+              <button
+                key={sev}
+                onClick={() => setSelectedSeverity(sev)}
+                className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                  selectedSeverity === sev
+                    ? "bg-slate-900 text-white shadow-2xs"
+                    : "bg-slate-100 hover:bg-slate-200 text-slate-600"
+                }`}
+              >
+                {sev === "all" ? "All Severities" : sev}
+              </button>
+            ))}
+          </div>
 
-            {/* View mode switcher */}
-            <div className="hidden md:flex items-center border border-slate-200 rounded-xl p-0.5 bg-slate-50 shrink-0">
-              <button
-                onClick={() => setViewMode("table")}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
-                  viewMode === "table"
-                    ? "bg-white text-[var(--brand)] font-bold shadow-2xs"
-                    : "text-slate-500 hover:text-slate-800"
-                }`}
-                title="Dense Table View"
-              >
-                <TableIcon size={14} />
-                <span>Table</span>
-              </button>
-              <button
-                onClick={() => setViewMode("cards")}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
-                  viewMode === "cards"
-                    ? "bg-white text-[var(--brand)] font-bold shadow-2xs"
-                    : "text-slate-500 hover:text-slate-800"
-                }`}
-                title="Grid Cards View"
-              >
-                <LayoutGrid size={14} />
-                <span>Cards</span>
-              </button>
-            </div>
+          {/* View mode switcher */}
+          <div className="flex items-center border border-slate-200 rounded-xl p-0.5 bg-slate-50">
+            <button
+              onClick={() => setViewMode("table")}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+                viewMode === "table"
+                  ? "bg-white text-[var(--brand)] font-bold shadow-2xs"
+                  : "text-slate-500 hover:text-slate-800"
+              }`}
+              title="Dense Table View"
+            >
+              <TableIcon size={14} />
+              <span className="hidden sm:inline">Table</span>
+            </button>
+            <button
+              onClick={() => setViewMode("cards")}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
+                viewMode === "cards"
+                  ? "bg-white text-[var(--brand)] font-bold shadow-2xs"
+                  : "text-slate-500 hover:text-slate-800"
+              }`}
+              title="Grid Cards View"
+            >
+              <LayoutGrid size={14} />
+              <span className="hidden sm:inline">Cards</span>
+            </button>
           </div>
         </div>
 
         {/* Secondary filter dropdowns */}
-        <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 pt-2.5 border-t border-slate-100 text-xs">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-2.5 pt-2 border-t border-slate-100 text-xs">
           {/* Category Dropdown */}
-          <div className="flex items-center gap-2">
-            <span className="text-slate-400 font-medium shrink-0">Category:</span>
-            <CompactSelect
-              ariaLabel="Filter by category"
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-slate-400 font-medium shrink-0 w-16 sm:w-auto">Category:</span>
+            <select
               value={selectedCategory}
-              onChange={(val) => setSelectedCategory(val)}
-              options={[
-                { value: "all", label: "All Categories" },
-                ...dynamicCategories.map((c) => ({ value: c, label: c })),
-              ]}
-              className="flex-1 sm:flex-initial min-w-0"
-              buttonClassName="h-9 sm:h-8 px-2.5 sm:rounded-lg"
-            />
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="bidding-compact-input flex-1 sm:flex-initial w-full sm:w-auto max-w-full min-w-0 truncate bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 sm:py-1 text-xs text-slate-700 font-medium focus:outline-none focus:border-[var(--brand)] cursor-pointer"
+            >
+              <option value="all">All Categories</option>
+              {dynamicCategories.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Status Dropdown */}
-          <div className="flex items-center gap-2">
-            <span className="text-slate-400 font-medium shrink-0">Status:</span>
-            <CompactSelect
-              ariaLabel="Filter by status"
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-slate-400 font-medium shrink-0 w-16 sm:w-auto">Status:</span>
+            <select
               value={selectedStatus}
-              onChange={(val) => setSelectedStatus(val)}
-              options={[
-                { value: "all", label: "All Statuses" },
-                { value: "active", label: "Active" },
-                { value: "in_review", label: "In Review" },
-                { value: "escalated", label: "Escalated" },
-                { value: "mitigated", label: "Mitigated" },
-              ]}
-              className="flex-1 sm:flex-initial min-w-0"
-              buttonClassName="h-9 sm:h-8 px-2.5 sm:rounded-lg"
-            />
+              onChange={(e) => setSelectedStatus(e.target.value)}
+              className="bidding-compact-input flex-1 sm:flex-initial w-full sm:w-auto max-w-full min-w-0 truncate bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 sm:py-1 text-xs text-slate-700 font-medium focus:outline-none focus:border-[var(--brand)] cursor-pointer"
+            >
+              <option value="all">All Statuses</option>
+              <option value="active">Active</option>
+              <option value="in_review">In Review</option>
+              <option value="escalated">Escalated</option>
+              <option value="mitigated">Mitigated</option>
+            </select>
           </div>
 
           {/* Stage Blocker Only Toggle */}
-          <label className="inline-flex items-center gap-2 px-3 py-2 sm:py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl sm:rounded-lg cursor-pointer text-slate-700 font-medium">
+          <label className="inline-flex items-center gap-2 px-2.5 py-1.5 sm:py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg cursor-pointer text-slate-700 font-medium w-full sm:w-auto">
             <input
               type="checkbox"
               checked={filterBlockersOnly}
@@ -683,7 +676,7 @@ export default function RisksAlertsPage() {
           {hasActiveFilters && (
             <button
               onClick={resetFilters}
-              className="inline-flex items-center justify-center gap-1 text-rose-600 hover:text-rose-700 font-semibold sm:ml-auto cursor-pointer py-1.5 px-2.5 rounded-lg hover:bg-rose-50"
+              className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-800 font-medium ml-auto cursor-pointer"
             >
               <RotateCcw size={12} />
               <span>Reset Filters</span>
@@ -705,20 +698,22 @@ export default function RisksAlertsPage() {
         </div>
       )}
 
-      {/* ── VIEW 1: DENSE TABLE VIEW (DESKTOP) / CARDS (MOBILE) ── */}
+      {/* ── VIEW 1: DENSE TABLE VIEW ── */}
       {!isLoading && viewMode === "table" && (
         <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
-          <div className="p-3.5 sm:p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50">
-            <div className="flex items-center gap-2">
-              <ShieldAlert className="w-4 h-4 text-[var(--brand)]" />
-              <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                Active Risks & Security Ledger
-              </h3>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">
+          <div className="p-3 sm:p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 bg-slate-50/50">
+            <div className="flex items-center justify-between sm:justify-start gap-2 min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <ShieldAlert className="w-4 h-4 text-[var(--brand)] shrink-0" />
+                <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                  Active Risks & Security Ledger
+                </h3>
+              </div>
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 whitespace-nowrap shrink-0">
                 {filteredRisks.length} {filteredRisks.length === 1 ? "item" : "items"}
               </span>
             </div>
-            <div className="text-[11px] text-slate-400">
+            <div className="text-xs text-slate-400">
               Verified transaction risks and security audit signals
             </div>
           </div>
@@ -732,108 +727,7 @@ export default function RisksAlertsPage() {
               </p>
             </div>
           ) : (
-            <>
-              {/* Mobile Cards View */}
-              <div className="md:hidden divide-y divide-slate-100">
-                {filteredRisks.map((risk) => {
-                  const isBuyer = risk.side === "buyer";
-                  const isBlocker = risk.blocksStageAdvancement && risk.status !== "mitigated";
-
-                  return (
-                    <div key={risk.id} className="p-4 space-y-3">
-                      {/* Top badges row */}
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span
-                          className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${
-                            isBuyer
-                              ? "bg-sky-50 text-sky-700 border border-sky-200"
-                              : "bg-indigo-50 text-indigo-700 border border-indigo-200"
-                          }`}
-                        >
-                          {isBuyer ? "Buyer Side" : "Seller Side"}
-                        </span>
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <RiskBadge severity={risk.severity} size="sm" />
-                          <StatusBadge status={risk.status} size="sm" />
-                        </div>
-                      </div>
-
-                      {/* Title & Category */}
-                      <div className="flex items-start gap-2.5">
-                        <div
-                          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${
-                            risk.category === "Security Alert" || risk.category === "Policy Violation"
-                              ? "bg-purple-50 text-purple-600"
-                              : risk.severity === "High"
-                              ? "bg-rose-50 text-rose-600"
-                              : "bg-slate-100 text-slate-600"
-                          }`}
-                        >
-                          {risk.category === "Security Alert" ? (
-                            <ShieldAlert size={15} />
-                          ) : risk.severity === "High" ? (
-                            <AlertTriangle size={15} />
-                          ) : (
-                            <FileWarning size={15} />
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <h4 className="text-[13px] font-bold text-slate-900 leading-snug">
-                            {risk.title}
-                          </h4>
-                          <p className="text-[11px] text-slate-500 mt-0.5">
-                            {risk.category} • {risk.type}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Stage Gate & Related Asset */}
-                      <div className="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70 space-y-1.5 text-xs">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] text-slate-500 font-medium">Related Asset:</span>
-                          <span className="font-mono text-[11px] text-slate-800 font-semibold truncate max-w-[190px]">
-                            {risk.relatedItem || "General Workspace"}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] text-slate-500 font-medium">Stage Gate:</span>
-                          {isBlocker ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                              <Lock size={10} className="text-rose-600" />
-                              <span>Stage 3 Blocker</span>
-                            </span>
-                          ) : risk.blocksStageAdvancement ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                              <Check size={10} className="text-emerald-600" />
-                              <span>Gate Cleared</span>
-                            </span>
-                          ) : (
-                            <span className="text-[11px] text-slate-500 font-mono">Non-blocking</span>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Owner */}
-                      <div className="flex items-center justify-between text-xs pt-0.5">
-                        <div className="flex items-center gap-2">
-                          <div className="w-6 h-6 rounded-md bg-slate-200 text-slate-700 flex items-center justify-center font-bold text-[10px] shrink-0">
-                            {risk.ownerAvatar || "US"}
-                          </div>
-                          <span className="text-slate-800 font-semibold">
-                            {risk.owner}
-                          </span>
-                        </div>
-                        <span className="text-[11px] text-slate-400 font-mono">
-                          {risk.dueDate || "Active"}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Desktop Table View */}
-              <div className="hidden md:block overflow-x-auto">
+            <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead className="bg-slate-50/80 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
                   <tr>
@@ -957,7 +851,6 @@ export default function RisksAlertsPage() {
                 </tbody>
               </table>
             </div>
-            </>
           )}
         </div>
       )}
@@ -1071,7 +964,7 @@ export default function RisksAlertsPage() {
                 </button>
               </div>
 
-              <form onSubmit={handleCreateRiskSubmit} className="p-4 sm:p-6 space-y-4 text-xs">
+              <form onSubmit={handleCreateRiskSubmit} className="p-6 space-y-4 text-xs">
                 {/* Title */}
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">Risk Title *</label>
@@ -1081,7 +974,7 @@ export default function RisksAlertsPage() {
                     value={newRiskForm.title}
                     onChange={(e) => setNewRiskForm({ ...newRiskForm, title: e.target.value })}
                     placeholder="e.g. Antitrust Regulatory Review Notice"
-                    className="bidding-compact-input w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] text-xs text-slate-800 font-medium"
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] text-xs text-slate-800 font-medium"
                   />
                 </div>
 
@@ -1089,31 +982,27 @@ export default function RisksAlertsPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block font-bold text-slate-700 mb-1">Party Side</label>
-                    <CompactSelect
-                      ariaLabel="Select party side"
+                    <select
                       value={newRiskForm.side}
-                      onChange={(val) => setNewRiskForm({ ...newRiskForm, side: val })}
-                      options={[
-                        { value: "seller", label: "Seller Side" },
-                        { value: "buyer", label: "Buyer Side" },
-                      ]}
-                      buttonClassName="h-9.5 px-3"
-                    />
+                      onChange={(e) => setNewRiskForm({ ...newRiskForm, side: e.target.value })}
+                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[var(--brand)] text-xs text-slate-800 font-medium cursor-pointer"
+                    >
+                      <option value="seller">Seller Side</option>
+                      <option value="buyer">Buyer Side</option>
+                    </select>
                   </div>
 
                   <div>
                     <label className="block font-bold text-slate-700 mb-1">Severity</label>
-                    <CompactSelect
-                      ariaLabel="Select severity"
+                    <select
                       value={newRiskForm.severity}
-                      onChange={(val) => setNewRiskForm({ ...newRiskForm, severity: val })}
-                      options={[
-                        { value: "High", label: "High (Stage Gate Risk)" },
-                        { value: "Medium", label: "Medium (Operational)" },
-                        { value: "Low", label: "Low (Informational)" },
-                      ]}
-                      buttonClassName="h-9.5 px-3"
-                    />
+                      onChange={(e) => setNewRiskForm({ ...newRiskForm, severity: e.target.value })}
+                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[var(--brand)] text-xs text-slate-800 font-medium cursor-pointer"
+                    >
+                      <option value="High">High (Stage Gate Risk)</option>
+                      <option value="Medium">Medium (Operational)</option>
+                      <option value="Low">Low (Informational)</option>
+                    </select>
                   </div>
                 </div>
 
@@ -1121,20 +1010,18 @@ export default function RisksAlertsPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block font-bold text-slate-700 mb-1">Category</label>
-                    <CompactSelect
-                      ariaLabel="Select risk category"
+                    <select
                       value={newRiskForm.category}
-                      onChange={(val) => setNewRiskForm({ ...newRiskForm, category: val })}
-                      options={[
-                        { value: "Regulatory & Compliance", label: "Regulatory & Compliance" },
-                        { value: "High Risk", label: "High Risk" },
-                        { value: "Deal Governance", label: "Deal Governance" },
-                        { value: "Policy Violation", label: "Policy Violation" },
-                        { value: "Security Alert", label: "Security Alert" },
-                        { value: "Overdue Milestone", label: "Overdue Milestone" },
-                      ]}
-                      buttonClassName="h-9.5 px-3"
-                    />
+                      onChange={(e) => setNewRiskForm({ ...newRiskForm, category: e.target.value })}
+                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[var(--brand)] text-xs text-slate-800 font-medium cursor-pointer"
+                    >
+                      <option value="Regulatory & Compliance">Regulatory & Compliance</option>
+                      <option value="High Risk">High Risk</option>
+                      <option value="Deal Governance">Deal Governance</option>
+                      <option value="Policy Violation">Policy Violation</option>
+                      <option value="Security Alert">Security Alert</option>
+                      <option value="Overdue Milestone">Overdue Milestone</option>
+                    </select>
                   </div>
 
                   <div>
@@ -1144,7 +1031,7 @@ export default function RisksAlertsPage() {
                       value={newRiskForm.owner}
                       onChange={(e) => setNewRiskForm({ ...newRiskForm, owner: e.target.value })}
                       placeholder="e.g. Legal Counsel"
-                      className="bidding-compact-input w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none text-xs text-slate-800 font-medium"
+                      className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none text-xs text-slate-800 font-medium"
                     />
                   </div>
                 </div>
@@ -1157,7 +1044,7 @@ export default function RisksAlertsPage() {
                     value={newRiskForm.relatedItem}
                     onChange={(e) => setNewRiskForm({ ...newRiskForm, relatedItem: e.target.value })}
                     placeholder="e.g. Financial Disclosure Schedules or Task #104"
-                    className="bidding-compact-input w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none text-xs text-slate-800 font-medium"
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none text-xs text-slate-800 font-medium"
                   />
                 </div>
 
@@ -1185,7 +1072,7 @@ export default function RisksAlertsPage() {
                     value={newRiskForm.mitigationPlan}
                     onChange={(e) => setNewRiskForm({ ...newRiskForm, mitigationPlan: e.target.value })}
                     placeholder="Describe planned resolution or escrow carveout..."
-                    className="bidding-compact-input w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none text-xs text-slate-800 font-medium"
+                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none text-xs text-slate-800 font-medium"
                   />
                 </div>
 

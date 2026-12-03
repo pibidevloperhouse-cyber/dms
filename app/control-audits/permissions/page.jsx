@@ -239,14 +239,14 @@ export default function PermissionsPage() {
           />
         }
         actions={
-          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full md:w-auto">
+          <div className="flex flex-wrap items-center gap-2.5">
             {/* PARTY SIDE TOGGLE */}
             {callerSide === "super_admin" ? (
-              <div className="inline-flex w-full sm:w-auto p-1 bg-white border border-slate-200 rounded-xl shadow-2xs">
+              <div className="inline-flex flex-wrap w-full sm:w-auto max-w-full p-1 bg-white border border-slate-200 rounded-xl shadow-2xs gap-1">
                 <button
                   type="button"
                   onClick={() => setSelectedSide("all")}
-                  className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                     selectedSide === "all"
                       ? "bg-slate-900 text-white shadow-2xs"
                       : "text-slate-600 hover:text-slate-900"
@@ -257,7 +257,7 @@ export default function PermissionsPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedSide("buyer")}
-                  className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                  className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                     selectedSide === "buyer"
                       ? "bg-sky-600 text-white shadow-2xs"
                       : "text-slate-600 hover:text-sky-700"
@@ -269,7 +269,7 @@ export default function PermissionsPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedSide("seller")}
-                  className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                  className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                     selectedSide === "seller"
                       ? "bg-sky-600 text-white shadow-2xs"
                       : "text-slate-600 hover:text-sky-700"
@@ -287,10 +287,10 @@ export default function PermissionsPage() {
             )}
 
             {/* VIEW MODE TOGGLE (By Document | By User | By Group) */}
-            <div className="inline-flex w-full sm:w-auto p-1 bg-white border border-slate-200 rounded-xl shadow-2xs">
+            <div className="flex flex-wrap sm:inline-flex w-full sm:w-auto max-w-full p-1 bg-white border border-slate-200 rounded-xl shadow-2xs gap-1">
               <button
                 onClick={() => setViewMode("document")}
-                className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                className={`flex-auto sm:flex-initial justify-center px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   viewMode === "document"
                     ? "bg-[var(--brand)] text-white shadow-2xs"
                     : "text-slate-600 hover:text-slate-900"
@@ -301,7 +301,7 @@ export default function PermissionsPage() {
               </button>
               <button
                 onClick={() => setViewMode("user")}
-                className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                className={`flex-auto sm:flex-initial justify-center px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   viewMode === "user"
                     ? "bg-[var(--brand)] text-white shadow-2xs"
                     : "text-slate-600 hover:text-slate-900"
@@ -312,14 +312,14 @@ export default function PermissionsPage() {
               </button>
               <button
                 onClick={() => setViewMode("role")}
-                className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                className={`flex-auto sm:flex-initial justify-center px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   viewMode === "role"
                     ? "bg-[var(--brand)] text-white shadow-2xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <Users size={13} className="shrink-0" />
-                <span>By Group</span>
+                <span>By Role / Group</span>
               </button>
             </div>
           </div>
@@ -328,41 +328,41 @@ export default function PermissionsPage() {
 
       {/* ── B. ACTIVE DEAL METRICS BANNER ── */}
       <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-4 sm:p-5 text-white shadow-sm border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 min-w-0">
-          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/10 flex items-center justify-center backdrop-blur-md border border-white/10 shrink-0">
-            <Shield className="w-6 h-6 text-emerald-400" />
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white/10 flex items-center justify-center backdrop-blur-md border border-white/10 shrink-0">
+            <Shield className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-400" />
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-base sm:text-sm font-extrabold tracking-tight">
+              <h2 className="text-sm font-extrabold tracking-tight">
                 {activeDeal?.name || "Active Deal Room"}
               </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10.5px] sm:text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                 {activeDeal?.stage || "Due Diligence"}
               </span>
             </div>
-            <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+            <p className="text-xs text-slate-300 mt-0.5">
               Document Access Matrix: View, Delete, Upload, Download Original, Download Secure, Document Edit
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-xs shrink-0">
-          <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 sm:py-2 text-center">
-            <div className="text-[10.5px] sm:text-[10px] text-slate-400 uppercase font-semibold">Deal Documents</div>
-            <div className="text-lg sm:text-base font-extrabold text-white mt-0.5">{stats?.totalDocuments || documents.length}</div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-xs">
+          <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-center">
+            <div className="text-xs text-slate-400 uppercase font-semibold">Deal Documents</div>
+            <div className="text-base font-extrabold text-white mt-0.5">{stats?.totalDocuments || documents.length}</div>
           </div>
-          <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 sm:py-2 text-center">
-            <div className="text-[10.5px] sm:text-[10px] text-slate-400 uppercase font-semibold">Total Members</div>
-            <div className="text-lg sm:text-base font-extrabold text-white mt-0.5">{users.length}</div>
+          <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-center">
+            <div className="text-xs text-slate-400 uppercase font-semibold">Total Members</div>
+            <div className="text-base font-extrabold text-white mt-0.5">{users.length}</div>
           </div>
-          <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 sm:py-2 text-center">
-            <div className="text-[10.5px] sm:text-[10px] text-slate-400 uppercase font-semibold">Buyer Members</div>
-            <div className="text-lg sm:text-base font-extrabold text-sky-400 mt-0.5">{stats?.buyerUsersCount || 0}</div>
+          <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-center">
+            <div className="text-xs text-slate-400 uppercase font-semibold">Buyer Members</div>
+            <div className="text-base font-extrabold text-sky-400 mt-0.5">{stats?.buyerUsersCount || 0}</div>
           </div>
-          <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2.5 sm:py-2 text-center">
-            <div className="text-[10.5px] sm:text-[10px] text-slate-400 uppercase font-semibold">Seller Members</div>
-            <div className="text-lg sm:text-base font-extrabold text-emerald-400 mt-0.5">{stats?.sellerUsersCount || 0}</div>
+          <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-center">
+            <div className="text-xs text-slate-400 uppercase font-semibold">Seller Members</div>
+            <div className="text-base font-extrabold text-emerald-400 mt-0.5">{stats?.sellerUsersCount || 0}</div>
           </div>
         </div>
       </div>
@@ -371,21 +371,21 @@ export default function PermissionsPage() {
       {viewMode === "document" && (
         <div className="space-y-4">
           {/* Filters & Quick Permission Filter Chips */}
-          <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
+          <div className="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
             {/* Search */}
-            <div className="relative flex-1 w-full md:max-w-md">
+            <div className="relative flex-1 max-w-md">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={documentSearch}
                 onChange={(e) => setDocumentSearch(e.target.value)}
                 placeholder="Search documents or folders in this deal..."
-                className="bidding-compact-input w-full pl-9 pr-4 py-2.5 sm:py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[var(--brand)] font-medium text-slate-800 placeholder:text-slate-400"
+                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[var(--brand)] font-medium text-slate-800 placeholder:text-slate-400"
               />
             </div>
 
             {/* Permission Filter Chips */}
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
               <button
                 type="button"
                 onClick={() => setSelectedPermissionFilter("all")}
@@ -395,7 +395,7 @@ export default function PermissionsPage() {
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
               >
-                All ({DOCUMENT_PERMISSIONS.length})
+                All Permissions ({DOCUMENT_PERMISSIONS.length})
               </button>
               {DOCUMENT_PERMISSIONS.map((perm) => {
                 const isSelected = selectedPermissionFilter === perm.key;
@@ -418,17 +418,17 @@ export default function PermissionsPage() {
             </div>
           </div>
 
-          {/* DOCUMENT PERMISSIONS MATRIX TABLE / MOBILE CARDS */}
+          {/* DOCUMENT PERMISSIONS MATRIX TABLE */}
           <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
-            <div className="p-3.5 sm:p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50">
+            <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[var(--brand)] shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-[var(--brand)]" />
                 <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                  Document Permissions ({filteredDocuments.length})
+                  Document vs. Member Permissions Matrix ({filteredDocuments.length} Documents)
                 </h3>
               </div>
-              <span className="text-[11px] text-slate-400">
-                Tap any cell to inspect members
+              <span className="text-[11px] text-slate-400 hidden sm:inline">
+                Click any cell to inspect members holding permission
               </span>
             </div>
 
@@ -448,64 +448,7 @@ export default function PermissionsPage() {
                 </p>
               </div>
             ) : (
-              <>
-                {/* Mobile Card List */}
-                <div className="md:hidden divide-y divide-slate-100">
-                  {filteredDocuments.map((doc) => (
-                    <div key={doc.id} className="p-4 space-y-3">
-                      <div className="flex items-start gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
-                          <FileText size={16} />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="font-bold text-slate-900 text-[13px] leading-snug break-words">
-                            {doc.name}
-                          </div>
-                          <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400 mt-0.5 font-mono">
-                            <span className="flex items-center gap-1">
-                              <Folder size={10} />
-                              {doc.folderName}
-                            </span>
-                            <span>•</span>
-                            <span>{doc.fileSizeFormatted}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2">
-                        {DOCUMENT_PERMISSIONS.map((perm) => {
-                          const permData = doc.permissions[perm.key] || { count: 0, users: [] };
-                          const hasAccess = permData.count > 0;
-                          return (
-                            <button
-                              key={perm.key}
-                              type="button"
-                              onClick={() => inspectDocPermission(doc, perm.key, permData)}
-                              className="p-2.5 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-slate-100/70 transition-colors flex items-center justify-between gap-2 text-left cursor-pointer"
-                            >
-                              <div className="flex items-center gap-1.5 min-w-0">
-                                <perm.icon size={13} className="text-[var(--brand)] shrink-0" />
-                                <span className="text-[11px] font-semibold text-slate-700 truncate">
-                                  {perm.shortName}
-                                </span>
-                              </div>
-                              {hasAccess ? (
-                                <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold shrink-0">
-                                  {permData.count}
-                                </span>
-                              ) : (
-                                <span className="text-[11px] font-bold text-slate-400 shrink-0">—</span>
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Desktop Table View */}
-                <div className="hidden md:block overflow-x-auto">
+              <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead className="bg-slate-50/90 text-[10px] font-bold text-slate-600 uppercase tracking-wider border-b border-slate-200/80">
                     <tr>
@@ -609,7 +552,6 @@ export default function PermissionsPage() {
                   </tbody>
                 </table>
               </div>
-              </>
             )}
           </div>
         </div>
@@ -617,15 +559,15 @@ export default function PermissionsPage() {
 
       {/* ── D. VIEW MODE 2: BY USER (USER-CENTRIC INSPECTION) ── */}
       {viewMode === "user" && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* User selector list (4 cols) */}
-          <div className="lg:col-span-4 bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col space-y-3.5 sm:space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <h3 className="text-[15px] sm:text-sm font-bold text-slate-900">Deal Room Members</h3>
-                <p className="text-xs sm:text-[11px] text-slate-400">Select a member to inspect clearances</p>
+          <div className="lg:col-span-4 bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs flex flex-col space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">Deal Room Members</h3>
+                <p className="text-[11px] text-slate-400">Select a member to inspect document clearances</p>
               </div>
-              <span className="text-xs font-bold text-slate-500 font-mono shrink-0">{users.length} members</span>
+              <span className="text-xs font-bold text-slate-500 font-mono">{users.length} members</span>
             </div>
 
             {/* Search */}
@@ -636,12 +578,12 @@ export default function PermissionsPage() {
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
                 placeholder="Search member name or email..."
-                className="bidding-compact-input w-full pl-9 pr-4 py-2.5 sm:py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[var(--brand)] font-medium text-slate-800 placeholder:text-slate-400"
+                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[var(--brand)] font-medium text-slate-800 placeholder:text-slate-400"
               />
             </div>
 
             {/* Member List */}
-            <div className="space-y-2 overflow-y-auto max-h-[260px] lg:max-h-[550px] pr-1">
+            <div className="space-y-2 overflow-y-auto max-h-[550px] pr-1">
               {users
                 .filter(
                   (u) =>
@@ -657,7 +599,7 @@ export default function PermissionsPage() {
                     <div
                       key={u.id}
                       onClick={() => setSelectedUserId(u.id)}
-                      className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                      className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
                         isSelected
                           ? "border-[var(--brand)] bg-[var(--brand-50)]/40 shadow-xs ring-1 ring-[var(--brand)]/20"
                           : "border-slate-200/80 hover:bg-slate-50 hover:border-slate-300"
@@ -676,11 +618,11 @@ export default function PermissionsPage() {
                           {u.avatar || u.name.slice(0, 2).toUpperCase()}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-[13px] sm:text-xs font-bold text-slate-900 truncate">{u.name}</p>
+                          <p className="text-xs font-bold text-slate-900 truncate">{u.name}</p>
                           <p className="text-[11px] text-slate-400 truncate">{u.email}</p>
-                          <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                          <div className="flex items-center gap-1.5 mt-0.5">
                             <span
-                              className={`text-[10px] sm:text-[9px] font-bold px-1.5 py-0.5 rounded ${
+                              className={`text-[9px] font-bold px-1.5 py-0.2 rounded ${
                                 isBuyer
                                   ? "bg-sky-50 text-sky-700 border border-sky-200"
                                   : "bg-slate-100 text-slate-600 border border-slate-200"
@@ -689,7 +631,7 @@ export default function PermissionsPage() {
                               {u.role}
                             </span>
                             {u.groups && u.groups.length > 0 && (
-                              <span className="text-[10px] sm:text-[9px] text-slate-400 truncate max-w-[140px]">
+                              <span className="text-[9px] text-slate-400 truncate max-w-[120px]">
                                 • {u.groups.map((g) => g.name).join(", ")}
                               </span>
                             )}
@@ -697,8 +639,8 @@ export default function PermissionsPage() {
                         </div>
                       </div>
                       <ChevronRight
-                        size={15}
-                        className={isSelected ? "text-[var(--brand)] shrink-0" : "text-slate-300 shrink-0"}
+                        size={14}
+                        className={isSelected ? "text-[var(--brand)]" : "text-slate-300"}
                       />
                     </div>
                   );
@@ -712,15 +654,15 @@ export default function PermissionsPage() {
               <>
                 {/* Profile Card Header */}
                 <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[var(--brand)] to-[var(--brand-secondary)] text-white font-extrabold text-sm flex items-center justify-center shadow-md shrink-0">
+                  <div className="flex items-center gap-3.5">
+                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[var(--brand)] to-[var(--brand-secondary)] text-white font-extrabold text-sm flex items-center justify-center shadow-md">
                       {currentSelectedUser.avatar || currentSelectedUser.name.slice(0, 2).toUpperCase()}
                     </div>
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base sm:text-sm font-bold text-slate-900">{currentSelectedUser.name}</h3>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-sm font-bold text-slate-900">{currentSelectedUser.name}</h3>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10.5px] sm:text-[10px] font-bold border ${
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                             currentSelectedUser.side === "buyer"
                               ? "bg-sky-50 text-sky-700 border-sky-200"
                               : "bg-emerald-50 text-emerald-700 border-emerald-200"
@@ -729,8 +671,8 @@ export default function PermissionsPage() {
                           {currentSelectedUser.side === "buyer" ? "Buyer Team" : "Seller Team"}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-500 truncate mt-0.5">{currentSelectedUser.email}</p>
-                      <p className="text-xs sm:text-[11px] text-slate-600 font-semibold mt-1">
+                      <p className="text-xs text-slate-500">{currentSelectedUser.email}</p>
+                      <p className="text-[11px] text-slate-600 font-semibold mt-0.5">
                         Role: <span className="text-[var(--brand)]">{currentSelectedUser.role}</span>
                         {currentSelectedUser.groups?.length > 0 && (
                           <span className="text-slate-400 font-normal">
@@ -743,22 +685,22 @@ export default function PermissionsPage() {
                   </div>
 
                   {/* Summary Metric Pills */}
-                  <div className="grid grid-cols-3 gap-2 text-center text-xs shrink-0">
-                    <div className="bg-white p-2.5 sm:p-2 rounded-xl border border-slate-200">
-                      <div className="text-[10.5px] sm:text-[10px] text-slate-400">Viewable</div>
-                      <div className="font-bold text-slate-800 text-sm sm:text-xs mt-0.5">
+                  <div className="grid grid-cols-3 sm:grid-cols-3 gap-2 text-center text-xs">
+                    <div className="bg-white p-2 rounded-xl border border-slate-200">
+                      <div className="text-[10px] text-slate-400">Viewable</div>
+                      <div className="font-bold text-slate-800">
                         {currentSelectedUserMatrix?.summary?.viewCount || 0} / {documents.length}
                       </div>
                     </div>
-                    <div className="bg-white p-2.5 sm:p-2 rounded-xl border border-slate-200">
-                      <div className="text-[10.5px] sm:text-[10px] text-slate-400">Original DL</div>
-                      <div className="font-bold text-amber-700 text-sm sm:text-xs mt-0.5">
+                    <div className="bg-white p-2 rounded-xl border border-slate-200">
+                      <div className="text-[10px] text-slate-400">Original DL</div>
+                      <div className="font-bold text-amber-700">
                         {currentSelectedUserMatrix?.summary?.downloadOriginalCount || 0} / {documents.length}
                       </div>
                     </div>
-                    <div className="bg-white p-2.5 sm:p-2 rounded-xl border border-slate-200">
-                      <div className="text-[10.5px] sm:text-[10px] text-slate-400">Secure DL</div>
-                      <div className="font-bold text-teal-700 text-sm sm:text-xs mt-0.5">
+                    <div className="bg-white p-2 rounded-xl border border-slate-200">
+                      <div className="text-[10px] text-slate-400">Secure DL</div>
+                      <div className="font-bold text-teal-700">
                         {currentSelectedUserMatrix?.summary?.downloadSecureCount || 0} / {documents.length}
                       </div>
                     </div>
@@ -767,78 +709,17 @@ export default function PermissionsPage() {
 
                 {/* Document Access Breakdown for User */}
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-1.5 mb-3">
+                  <div className="flex items-center justify-between mb-3">
                     <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                      <FileText size={14} className="text-[var(--brand)] shrink-0" />
-                      <span>Document-Level Permissions</span>
+                      <FileText size={14} className="text-[var(--brand)]" />
+                      Document-Level Permission Breakdown
                     </h4>
                     <span className="text-[11px] text-slate-400">
-                      Role + Group Inheritance
+                      Evaluated via Role + Group Inheritance
                     </span>
                   </div>
 
-                  {/* Mobile Card Breakdown */}
-                  <div className="md:hidden space-y-2.5">
-                    {currentSelectedUserMatrix?.documentPermissions?.map((item) => (
-                      <div
-                        key={item.documentId}
-                        onClick={() =>
-                          inspectUserDocCell(currentSelectedUser, { name: item.documentName }, item)
-                        }
-                        className="p-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 transition-colors cursor-pointer space-y-2.5"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="font-bold text-slate-900 text-[13px] leading-snug break-words min-w-0 flex-1">
-                            {item.documentName}
-                          </div>
-                          <span className="font-mono text-[10px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 shrink-0 max-w-[130px] truncate">
-                            {item.source}
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-3 gap-1.5 text-center text-[11px]">
-                          <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200/70 flex items-center justify-between px-2">
-                            <span className="text-slate-500 font-medium">View</span>
-                            <span className={item.canView ? "text-emerald-700 font-bold" : "text-rose-600 font-bold"}>
-                              {item.canView ? "✓" : "×"}
-                            </span>
-                          </div>
-                          <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200/70 flex items-center justify-between px-2">
-                            <span className="text-slate-500 font-medium">Edit</span>
-                            <span className={item.canEdit ? "text-emerald-700 font-bold" : "text-rose-600 font-bold"}>
-                              {item.canEdit ? "✓" : "×"}
-                            </span>
-                          </div>
-                          <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200/70 flex items-center justify-between px-2">
-                            <span className="text-slate-500 font-medium">Upload</span>
-                            <span className={item.canUpload ? "text-emerald-700 font-bold" : "text-slate-400 font-bold"}>
-                              {item.canUpload ? "✓" : "—"}
-                            </span>
-                          </div>
-                          <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200/70 flex items-center justify-between px-2">
-                            <span className="text-slate-500 font-medium">Delete</span>
-                            <span className={item.canDelete ? "text-emerald-700 font-bold" : "text-rose-600 font-bold"}>
-                              {item.canDelete ? "✓" : "×"}
-                            </span>
-                          </div>
-                          <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200/70 flex items-center justify-between px-2">
-                            <span className="text-slate-500 font-medium">Orig DL</span>
-                            <span className={item.canDownloadOriginal ? "text-amber-700 font-bold" : "text-rose-600 font-bold"}>
-                              {item.canDownloadOriginal ? "✓" : "×"}
-                            </span>
-                          </div>
-                          <div className="p-1.5 rounded-lg bg-slate-50 border border-slate-200/70 flex items-center justify-between px-2">
-                            <span className="text-slate-500 font-medium">Sec DL</span>
-                            <span className={item.canDownloadSecure ? "text-teal-700 font-bold" : "text-rose-600 font-bold"}>
-                              {item.canDownloadSecure ? "✓" : "×"}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Desktop Table Breakdown */}
-                  <div className="hidden md:block border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+                  <div className="border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
                     <div className="overflow-x-auto max-h-[420px]">
                       <table className="w-full text-left text-xs">
                         <thead className="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200 sticky top-0 z-10">
@@ -975,82 +856,19 @@ export default function PermissionsPage() {
       {viewMode === "role" && (
         <div className="space-y-6">
           <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
-            <div className="p-3.5 sm:p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50">
-              <div className="flex items-center gap-2">
+            <div className="p-3 sm:p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 bg-slate-50/50">
+              <div className="flex items-center gap-2 min-w-0">
                 <Users className="w-4 h-4 text-[var(--brand)] shrink-0" />
                 <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                  Deal Groups & Policy ({roleGroupMatrix.length})
+                  Deal Groups & Policy Matrix ({roleGroupMatrix.length} Groups in {activeDeal?.name})
                 </h3>
               </div>
-              <span className="text-[11px] text-slate-400">
-                Group document scope &amp; clearances
+              <span className="text-xs text-slate-400">
+                Click any group to see member roster and document scope
               </span>
             </div>
 
-            {/* Mobile Cards View */}
-            <div className="md:hidden divide-y divide-slate-100">
-              {roleGroupMatrix.map((item) => {
-                const { group, summary } = item;
-                return (
-                  <div key={group.id} className="p-4 space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="font-bold text-slate-900 text-[13px]">{group.name}</div>
-                        <div className="text-[11px] text-slate-500 mt-0.5">
-                          {group.description || group.role || "Deal Group"}
-                        </div>
-                      </div>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${
-                          group.side === "buyer"
-                            ? "bg-sky-50 text-sky-700 border-sky-200"
-                            : "bg-emerald-50 text-emerald-700 border-emerald-200"
-                        }`}
-                      >
-                        {group.side === "buyer" ? "Buyer" : "Seller"}
-                      </span>
-                    </div>
-
-                    <div className="text-xs bg-slate-50 rounded-xl p-2.5 border border-slate-200/70">
-                      <span className="font-bold text-slate-800">{group.membersCount} users:</span>{" "}
-                      <span className="text-slate-500">
-                        {group.members?.map((m) => m.name).join(", ") || "No users"}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-1.5 text-[11px]">
-                      <div className="p-2 rounded-lg bg-slate-50 border border-slate-200/70 text-center">
-                        <div className="text-slate-400 text-[10px]">View</div>
-                        <div className="font-bold text-emerald-700 mt-0.5">{summary.viewCount} docs</div>
-                      </div>
-                      <div className="p-2 rounded-lg bg-slate-50 border border-slate-200/70 text-center">
-                        <div className="text-slate-400 text-[10px]">Edit</div>
-                        <div className="font-bold text-blue-700 mt-0.5">{summary.editCount} docs</div>
-                      </div>
-                      <div className="p-2 rounded-lg bg-slate-50 border border-slate-200/70 text-center">
-                        <div className="text-slate-400 text-[10px]">Upload</div>
-                        <div className="font-bold text-purple-700 mt-0.5">{summary.uploadCount > 0 ? "Allowed" : "—"}</div>
-                      </div>
-                      <div className="p-2 rounded-lg bg-slate-50 border border-slate-200/70 text-center">
-                        <div className="text-slate-400 text-[10px]">Delete</div>
-                        <div className="font-bold text-rose-700 mt-0.5">{summary.deleteCount} docs</div>
-                      </div>
-                      <div className="p-2 rounded-lg bg-slate-50 border border-slate-200/70 text-center">
-                        <div className="text-slate-400 text-[10px]">Orig DL</div>
-                        <div className="font-bold text-amber-700 mt-0.5">{summary.downloadOriginalCount} docs</div>
-                      </div>
-                      <div className="p-2 rounded-lg bg-slate-50 border border-slate-200/70 text-center">
-                        <div className="text-slate-400 text-[10px]">Sec DL</div>
-                        <div className="font-bold text-teal-700 mt-0.5">{summary.downloadSecureCount} docs</div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Desktop Table View */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead className="bg-slate-50/90 text-[10px] font-bold text-slate-600 uppercase tracking-wider border-b border-slate-200/80">
                   <tr>
@@ -1142,23 +960,23 @@ export default function PermissionsPage() {
             {inspectedDetail.type === "document_permission" && (
               <>
                 <div className="p-4 bg-slate-50 border border-slate-200/80 rounded-xl space-y-2.5">
-                  <div className="flex justify-between gap-3">
-                    <span className="text-slate-400 font-medium shrink-0">Deal Context:</span>
-                    <span className="font-bold text-slate-900 text-right">{inspectedDetail.dealName}</span>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400 font-medium">Deal Context:</span>
+                    <span className="font-bold text-slate-900">{inspectedDetail.dealName}</span>
                   </div>
-                  <div className="flex justify-between gap-3">
-                    <span className="text-slate-400 font-medium shrink-0">Document:</span>
-                    <span className="font-bold text-slate-800 text-right break-words min-w-0">{inspectedDetail.document.name}</span>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400 font-medium">Document:</span>
+                    <span className="font-bold text-slate-800">{inspectedDetail.document.name}</span>
                   </div>
-                  <div className="flex justify-between gap-3">
-                    <span className="text-slate-400 font-medium shrink-0">Permission:</span>
-                    <span className="font-bold text-[var(--brand)] text-right">
+                  <div className="flex justify-between">
+                    <span className="text-slate-400 font-medium">Permission:</span>
+                    <span className="font-bold text-[var(--brand)]">
                       {inspectedDetail.permission.name}
                     </span>
                   </div>
-                  <div className="flex justify-between gap-3">
-                    <span className="text-slate-400 font-medium shrink-0">Members with Clearance:</span>
-                    <span className="font-bold text-emerald-700 font-mono text-right">
+                  <div className="flex justify-between">
+                    <span className="text-slate-400 font-medium">Members with Clearance:</span>
+                    <span className="font-bold text-emerald-700 font-mono">
                       {inspectedDetail.count} Users
                     </span>
                   </div>
@@ -1217,19 +1035,19 @@ export default function PermissionsPage() {
             {inspectedDetail.type === "user_document_cell" && (
               <>
                 <div className="p-4 bg-slate-50 border border-slate-200/80 rounded-xl space-y-2.5">
-                  <div className="flex justify-between gap-3">
-                    <span className="text-slate-400 font-medium shrink-0">Target Member:</span>
-                    <span className="font-bold text-slate-900 text-right">{inspectedDetail.user.name}</span>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400 font-medium">Target Member:</span>
+                    <span className="font-bold text-slate-900">{inspectedDetail.user.name}</span>
                   </div>
-                  <div className="flex justify-between gap-3">
-                    <span className="text-slate-400 font-medium shrink-0">Document:</span>
-                    <span className="font-semibold text-slate-800 text-right break-words min-w-0">
+                  <div className="flex justify-between">
+                    <span className="text-slate-400 font-medium">Document:</span>
+                    <span className="font-semibold text-slate-800">
                       {inspectedDetail.doc.name}
                     </span>
                   </div>
-                  <div className="flex justify-between gap-3">
-                    <span className="text-slate-400 font-medium shrink-0">Authorization Source:</span>
-                    <span className="font-mono text-slate-700 font-semibold text-right break-words min-w-0">
+                  <div className="flex justify-between">
+                    <span className="text-slate-400 font-medium">Authorization Source:</span>
+                    <span className="font-mono text-slate-700 font-semibold">
                       {inspectedDetail.cellData.source}
                     </span>
                   </div>

@@ -137,10 +137,10 @@ export default function ApprovalsPage() {
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
               Pending Approvals
             </span>
-            <div className="text-2xl font-extrabold text-amber-700 tracking-tight">
+            <div className="text-lg sm:text-2xl font-extrabold text-amber-700 tracking-tight">
               {pendingCount}
             </div>
-            <p className="text-xs sm:text-[11px] text-slate-400 mt-1">Awaiting reviewer signoff</p>
+            <p className="text-[11px] text-slate-400 mt-1">Awaiting reviewer signoff</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
             <Clock size={18} />
@@ -150,7 +150,7 @@ export default function ApprovalsPage() {
         {/* Overdue */}
         <div
           onClick={() => setFilterStatus(filterStatus === "overdue" ? "all" : "overdue")}
-          className={`bg-white border rounded-2xl p-4 sm:p-5 shadow-xs transition-all cursor-pointer flex items-center justify-between ${
+          className={`bg-white border rounded-2xl p-5 shadow-xs transition-all cursor-pointer flex items-center justify-between ${
             filterStatus === "overdue"
               ? "border-rose-400 bg-rose-50/30 ring-2 ring-rose-300/50"
               : "border-slate-200/80 hover:border-rose-300"
@@ -160,10 +160,10 @@ export default function ApprovalsPage() {
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
               Overdue Review
             </span>
-            <div className="text-2xl font-extrabold text-rose-700 tracking-tight">
+            <div className="text-lg sm:text-2xl font-extrabold text-rose-700 tracking-tight">
               {overdueCount}
             </div>
-            <p className="text-xs sm:text-[11px] text-rose-600 font-semibold mt-1">Requires escalation</p>
+            <p className="text-[11px] text-rose-600 font-semibold mt-1">Requires escalation</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold">
             <AlertTriangle size={18} />
@@ -173,7 +173,7 @@ export default function ApprovalsPage() {
         {/* Approved */}
         <div
           onClick={() => setFilterStatus(filterStatus === "approved" ? "all" : "approved")}
-          className={`bg-white border rounded-2xl p-4 sm:p-5 shadow-xs transition-all cursor-pointer flex items-center justify-between ${
+          className={`bg-white border rounded-2xl p-5 shadow-xs transition-all cursor-pointer flex items-center justify-between ${
             filterStatus === "approved"
               ? "border-emerald-400 bg-emerald-50/30 ring-2 ring-emerald-300/50"
               : "border-slate-200/80 hover:border-emerald-300"
@@ -183,10 +183,10 @@ export default function ApprovalsPage() {
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
               Approved
             </span>
-            <div className="text-2xl font-extrabold text-emerald-700 tracking-tight">
+            <div className="text-lg sm:text-2xl font-extrabold text-emerald-700 tracking-tight">
               {approvedCount}
             </div>
-            <p className="text-xs sm:text-[11px] text-slate-400 mt-1">Chains 100% verified</p>
+            <p className="text-[11px] text-slate-400 mt-1">Chains 100% verified</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
             <CheckCircle2 size={18} />
@@ -196,7 +196,7 @@ export default function ApprovalsPage() {
         {/* Total Documents */}
         <div
           onClick={() => setFilterStatus("all")}
-          className={`bg-white border rounded-2xl p-4 sm:p-5 shadow-xs transition-all cursor-pointer flex items-center justify-between ${
+          className={`bg-white border rounded-2xl p-5 shadow-xs transition-all cursor-pointer flex items-center justify-between ${
             filterStatus === "all"
               ? "border-[var(--brand)] bg-[var(--brand-50)]/30 ring-2 ring-[var(--brand)]/30"
               : "border-slate-200/80 hover:border-slate-300"
@@ -206,10 +206,10 @@ export default function ApprovalsPage() {
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
               Total Chains
             </span>
-            <div className="text-2xl font-extrabold text-slate-900 tracking-tight">
+            <div className="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight">
               {totalApprovals}
             </div>
-            <p className="text-xs sm:text-[11px] text-slate-400 mt-1">Governed artifacts</p>
+            <p className="text-[11px] text-slate-400 mt-1">Governed artifacts</p>
           </div>
           <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold">
             <CheckSquare size={18} />
@@ -218,16 +218,16 @@ export default function ApprovalsPage() {
       </div>
 
       {/* ── TOOLBAR & SEARCH ── */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-3 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1 min-w-0">
-          <div className="relative flex-1 w-full sm:max-w-sm">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200/80 rounded-2xl p-3 shadow-xs">
+        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0 w-full sm:w-auto">
+          <div className="relative w-full sm:flex-1 sm:max-w-sm">
             <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search document title, version, or approver..."
-              className="bidding-compact-input w-full pl-9 pr-8 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] font-medium text-slate-800 placeholder:text-slate-400"
+              className="w-full pl-9 pr-8 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] font-medium text-slate-800 placeholder:text-slate-400"
             />
             {searchQuery && (
               <button
@@ -239,12 +239,12 @@ export default function ApprovalsPage() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
             {["all", "pending", "overdue", "approved"].map((st) => (
               <button
                 key={st}
                 onClick={() => setFilterStatus(st)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize transition-colors cursor-pointer ${
+                className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold capitalize transition-colors cursor-pointer whitespace-nowrap ${
                   filterStatus === st
                     ? "bg-[var(--brand)] text-white shadow-2xs"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -309,16 +309,16 @@ export default function ApprovalsPage() {
                     >
                       <FileText size={20} />
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-sm font-extrabold text-slate-900 tracking-tight">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-sm font-extrabold text-slate-900 tracking-tight break-words">
                           {item.document}
                         </h3>
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                        <span className="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
                           Version: v2.4 (Latest)
                         </span>
                         {item.urgency === "High" && (
-                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                          <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
                             High Priority
                           </span>
                         )}
@@ -348,7 +348,7 @@ export default function ApprovalsPage() {
 
                 {/* ── C. MULTI-STEP APPROVAL CHAIN TIMELINE ── */}
                 <div className="space-y-2">
-                  <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
+                  <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
                     Sequential Approval Chain ({item.chain.length} steps):
                   </div>
 
