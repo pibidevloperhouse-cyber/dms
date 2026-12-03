@@ -2,7 +2,8 @@
 
 import MobileNavigation from "@/components/MobileNavigation";
 import { useState, useEffect, Suspense } from "react";
-import { FaPowerOff, FaCog, FaDatabase, FaPlus, FaEllipsisV, FaShieldAlt, FaTimes, FaSave, FaArrowLeft, FaBell, FaCheck, FaFolder, FaFileInvoiceDollar, FaTrash, FaBuilding, FaMapMarkerAlt, FaUser, FaEnvelope, FaFileAlt, FaSlidersH, FaCommentDots, FaLock, FaClock, FaSpinner, FaExternalLinkAlt, FaCheckCircle, FaExclamationTriangle } from "react-icons/fa";
+import { FaPowerOff, FaCog, FaDatabase, FaPlus, FaEllipsisV, FaShieldAlt, FaTimes, FaSave, FaArrowLeft, FaBell, FaCheck, FaFolder, FaFileInvoiceDollar, FaTrash, FaBuilding, FaMapMarkerAlt, FaUser, FaEnvelope, FaFileAlt, FaSlidersH, FaCommentDots, FaLock, FaClock, FaSpinner, FaExternalLinkAlt, FaCheckCircle, FaExclamationTriangle, FaSearch, FaChevronRight } from "react-icons/fa";
+import { HelpCircle, Gavel, ClipboardCheck, Users, MessagesSquare, FileText, Building2, Layers, Filter, Database, XCircle, Lock } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import NDAModal from "../../../components/NDAModal";
@@ -28,6 +29,10 @@ function DealDashboardContent() {
   const [newDealDesc, setNewDealDesc] = useState("");
   const [buyersList, setBuyersList] = useState([]);
   const [selectedBuyerId, setSelectedBuyerId] = useState("");
+  const [permissionsSearch, setPermissionsSearch] = useState("");
+  const [proposalsSearch, setProposalsSearch] = useState("");
+  const [proposalsStatusFilter, setProposalsStatusFilter] = useState("all");
+  const [showProposalFilter, setShowProposalFilter] = useState(false);
   const [showNotificationMenu, setShowNotificationMenu] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [requestModalTab, setRequestModalTab] = useState('overview');
@@ -255,14 +260,17 @@ function DealDashboardContent() {
       })
       .catch(console.error);
 
-    // Fetch Buyers for Deal Creation dropdown
-    fetch('/api/dms/buyers')
-      .then(res => res.json())
-      .then(data => setBuyersList(data.buyers || []))
-      .catch(console.error);
+    // Fetch Buyers for Deal Creation dropdown (not needed for buyers)
+    if (role !== 'buyer' && !role.includes('guest')) {
+      fetch('/api/dms/buyers')
+        .then(res => res.json())
+        .then(data => setBuyersList(data.buyers || []))
+        .catch(console.error);
+    }
 
     // Fetch Proposals
     const fetchProposals = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       fetch(`/api/dms/proposals?projectId=${projectId}`)
         .then(res => res.json())
         .then(data => {
@@ -272,7 +280,7 @@ function DealDashboardContent() {
     };
 
     fetchProposals();
-    const proposalInterval = setInterval(fetchProposals, 5000);
+    const proposalInterval = setInterval(fetchProposals, 15000);
     window.addEventListener('deal-proposal-submitted', fetchProposals);
 
     // Fetch Teaser
@@ -549,7 +557,7 @@ function DealDashboardContent() {
     <div className="flex h-screen bg-[#F8F9FA] font-sans overflow-hidden">
 
       {/* Sidebar */}
-      <MobileNavigation label="Deal menu">
+      <MobileNavigation label={userRole === 'buyer' || userRole.includes('guest') ? 'Deal View' : 'Deal Setup'}>
         <aside className="w-64 bg-white border-r border-gray-200 flex flex-col justify-between py-6 z-40 shrink-0 shadow-[4px_0_24px_rgba(0,0,0,0.02)]">
         <div>
           <div className="px-6 mb-8 flex items-center gap-3">
@@ -627,69 +635,65 @@ function DealDashboardContent() {
       <main className="flex-1 min-w-0 overflow-y-auto p-4 md:p-8 relative">
 
         {/* Top Header outside card */}
-        <div className={`w-full mx-auto flex items-center justify-between mb-4 mt-2 ${activeTab === "bidding" ? "max-w-[1600px]" : "max-w-5xl"}`}>
-          <Link href="/dms/marketplace/workspace" className="flex items-center gap-2 text-gray-500 hover:text-gray-900 transition-colors font-medium group">
+        <div className={`w-full mx-auto flex items-center justify-between mb-3.5 md:mb-4 mt-1 md:mt-2 ${activeTab === "bidding" ? "max-w-[1600px]" : "max-w-5xl"}`}>
+          <Link href="/dms/marketplace/workspace" className="flex items-center gap-2 text-sm md:text-base text-gray-500 hover:text-gray-900 transition-colors font-medium group">
             <div className="w-8 h-8 bg-white border border-gray-200 rounded-full flex items-center justify-center shadow-sm group-hover:-translate-x-1 transition-transform">
               <FaArrowLeft className="text-sm" />
             </div>
             Back to Workspace
           </Link>
-
-          {activeTab === 'deals' && userRole !== 'buyer' && vdrRole === 'super_admin' && (
-            <button
-              onClick={() => setIsAddDealModalOpen(true)}
-              className="flex items-center gap-2 px-5 py-2.5 bg-[#0b1120] hover:bg-gray-800 text-white text-sm font-bold rounded-lg shadow-md transition-all hover:-translate-y-0.5"
-            >
-              <FaPlus className="text-xs" />
-              Create Deal
-            </button>
-          )}
         </div>
 
         {/* Main Container */}
         <div className={`w-full mx-auto min-h-[60vh] bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden flex flex-col ${activeTab === "bidding" ? "max-w-[1600px]" : "max-w-5xl"}`}>
           {/* Header Row */}
           {activeTab === 'deals' && (
-            <div className="p-5 border-b border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <h1 className="text-xl font-bold text-gray-900">{projectName}</h1>
+            <div className="p-4 sm:p-5 border-b border-gray-100 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3.5 md:gap-4">
+              <div className="flex items-center gap-3 md:gap-4">
+                <h1 className="text-lg sm:text-xl font-bold text-gray-900">{projectName}</h1>
                 <span className="px-3 py-1 bg-[#e6fbf2] text-[#00c875] text-xs font-bold rounded-full tracking-wide">{userRole === 'buyer' ? 'Deal View' : 'Deal Setup'}</span>
               </div>
 
-              <div className="flex items-center gap-8">
-                <div className="relative">
-                  <select className="appearance-none bg-white border border-gray-200 text-gray-700 text-xs font-medium rounded pl-3 pr-8 py-1.5 outline-none hover:border-gray-300 transition-colors cursor-pointer shadow-sm">
-                    <option>Active</option>
-                  </select>
-                  <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-400">
-                    <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
+              <div className="flex flex-col md:flex-row md:items-center md:justify-end gap-2.5 md:gap-8">
+                {/* Mobile Row 1: Active dropdown + Settings button (Desktop: inline items) */}
+                <div className="flex items-center gap-2.5 md:contents">
+                  <div className="relative flex-1 md:flex-initial">
+                    <select className="w-full md:w-auto appearance-none bg-white border border-gray-200 text-gray-800 md:text-gray-700 text-xs sm:text-sm md:text-xs font-semibold md:font-medium rounded-xl md:rounded pl-3.5 md:pl-3 pr-9 md:pr-8 py-2.5 md:py-1.5 outline-none hover:border-gray-300 transition-colors cursor-pointer shadow-2xs md:shadow-sm">
+                      <option>Active</option>
+                    </select>
+                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 md:px-2 text-gray-400">
+                      <svg className="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" /></svg>
+                    </div>
                   </div>
+
+                  <button className="md:order-3 w-10 h-10 md:w-auto md:h-auto border border-gray-200 md:border-0 rounded-xl md:rounded-none flex items-center justify-center text-gray-600 md:text-gray-400 hover:text-gray-800 md:hover:text-gray-600 transition-colors shrink-0 shadow-2xs md:shadow-none cursor-pointer">
+                    <FaCog className="text-base md:text-lg" />
+                  </button>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-full bg-[#f0f7f8] text-[#337a85] flex items-center justify-center">
-                    <FaDatabase className="text-sm" />
+                {/* Mobile Row 2: Full-width Storage usage card (Desktop: compact inline) */}
+                <div className="md:order-2 flex items-center gap-3 w-full md:w-auto border border-gray-200 md:border-0 rounded-xl md:rounded-none p-3 md:p-0 bg-white md:bg-transparent shadow-2xs md:shadow-none">
+                  <div className="w-10 h-10 md:w-8 md:h-8 rounded-xl md:rounded-full bg-[#edf6f7] md:bg-[#f0f7f8] text-[#2c7a84] md:text-[#337a85] flex items-center justify-center shrink-0">
+                    <FaDatabase className="text-base md:text-sm" />
                   </div>
-                  <div className="flex flex-col w-32">
-                    <div className="flex justify-between items-center text-[10px] text-gray-400 font-semibold mb-1">
-                      <span>0 KB / 50 GB</span>
-                      <span>[0%]</span>
+                  <div className="flex flex-col flex-1 md:w-32 min-w-0">
+                    <div className="flex justify-between items-center text-xs md:text-[10px] mb-1.5 md:mb-1 gap-2">
+                      <span className="md:hidden font-semibold text-gray-900">Storage usage</span>
+                      <span className="hidden md:inline text-gray-400 font-semibold">0 KB / 50 GB</span>
+                      <span className="text-gray-500 md:text-gray-400 font-medium md:font-semibold shrink-0">0%</span>
                     </div>
-                    <div className="w-full h-1 bg-gray-100 rounded-full overflow-hidden">
+                    <div className="w-full h-1.5 md:h-1 bg-gray-100 rounded-full overflow-hidden">
                       <div className="h-full bg-[#337a85] w-0"></div>
                     </div>
+                    <span className="md:hidden text-xs text-gray-500 mt-1.5">0 KB used / 50 GB</span>
                   </div>
                 </div>
-
-                <button className="text-gray-400 hover:text-gray-600 transition-colors">
-                  <FaCog className="text-lg" />
-                </button>
               </div>
             </div>
           )}
 
           {/* Content Grid */}
-          <div className="p-8 pb-12 flex-1">
+          <div className="p-4 sm:p-6 md:p-8 pb-10 md:pb-12 flex-1">
             {activeTab === 'teaser' && (
               <div className="w-full max-w-4xl mx-auto">
                 <div className="flex justify-between items-center mb-6">
@@ -793,7 +797,7 @@ function DealDashboardContent() {
             )}
 
             {(activeTab === 'deals' || activeTab === 'trash') && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 md:gap-6">
                 {/* Empty State */}
                 {deals.filter(d => activeTab === 'trash' ? d.status === 'trashed' : d.status !== 'trashed').length === 0 ? (
                   <div className="col-span-full py-16 flex flex-col items-center justify-center text-center">
@@ -876,10 +880,10 @@ function DealDashboardContent() {
                         localStorage.setItem('active_workspace_id', deal.id);
                         router.push('/documents');
                       }}
-                      className="h-44 bg-white rounded-xl border border-gray-100 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)] p-4 relative flex flex-col hover:shadow-[0_4px_12px_-2px_rgba(0,0,0,0.08)] transition-all cursor-pointer group"
+                      className="h-auto md:h-44 bg-white rounded-2xl md:rounded-xl border border-gray-200/80 md:border-gray-100 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)] p-4 relative flex flex-col gap-2.5 md:gap-0 hover:shadow-[0_4px_12px_-2px_rgba(0,0,0,0.08)] transition-all cursor-pointer group"
                     >
-                      <div className="flex justify-between items-start mb-auto">
-                        <span className={`px-2 py-0.5 text-[9px] font-bold rounded flex items-center gap-1.5 ${
+                      <div className="flex justify-between items-start md:mb-auto">
+                        <span className={`px-2.5 py-0.5 text-[10px] md:text-[9px] font-bold rounded-md md:rounded flex items-center gap-1.5 ${
                           deal.status === 'pending_approval'
                             ? 'bg-amber-50 text-amber-700 border border-amber-200'
                             : deal.status === 'rejected'
@@ -897,9 +901,9 @@ function DealDashboardContent() {
                                 e.stopPropagation();
                                 setOpenDropdownId(openDropdownId === deal.id ? null : deal.id);
                               }}
-                              className="text-gray-400 hover:text-gray-600 p-1 opacity-60 hover:opacity-100"
+                              className="text-gray-400 hover:text-gray-600 p-1 opacity-75 md:opacity-60 hover:opacity-100"
                             >
-                              <FaEllipsisV className="text-[11px]" />
+                              <FaEllipsisV className="text-xs md:text-[11px]" />
                             </button>
                           )}
 
@@ -919,205 +923,537 @@ function DealDashboardContent() {
                         </div>
                       </div>
 
-                      <div className="flex flex-col items-center justify-center flex-1 gap-1 pb-2">
-                        <div className="w-12 h-12 rounded-full bg-[#f4f7f9] flex items-center justify-center mb-1 group-hover:scale-105 transition-transform">
+                      <div className="flex flex-row md:flex-col items-center md:justify-center flex-1 gap-3.5 md:gap-1 pb-0.5 md:pb-2">
+                        <div className="w-12 h-12 rounded-full bg-[#f4f7f9] flex items-center justify-center shrink-0 md:mb-1 group-hover:scale-105 transition-transform">
                           <FaShieldAlt className={`text-2xl ${deal.status === 'pending_approval' ? 'text-amber-500' : 'text-[#b48629]'}`} />
                         </div>
-                        <span className="font-bold text-gray-800 text-sm text-center line-clamp-1">{deal.name || 'Unnamed Deal'}</span>
-                        {deal.storagePlan && (
-                          <span className="text-[10px] text-gray-400 font-medium">
-                            {deal.storagePlan}
-                          </span>
-                        )}
+                        <div className="flex flex-col items-start md:items-center min-w-0">
+                          <span className="font-bold text-gray-900 md:text-gray-800 text-[15px] md:text-sm text-left md:text-center line-clamp-1">{deal.name || 'Unnamed Deal'}</span>
+                          {deal.storagePlan && (
+                            <span className="text-xs md:text-[10px] text-gray-500 md:text-gray-400 font-medium mt-0.5 md:mt-0">
+                              {deal.storagePlan}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
                   )))}
               </div>
             )}
 
-            {activeTab === 'permissions' && (
-              <div className="w-full">
-                <div className="mb-6 flex justify-between items-center">
-                  <div>
-                    <h2 className="text-2xl font-bold text-gray-900">Deal Permissions</h2>
-                    <p className="text-sm text-gray-500 mt-1">Manage module access and granular guest permissions for each deal workspace.</p>
+            {activeTab === 'permissions' && (() => {
+              const filteredDeals = deals.filter(
+                (d) =>
+                  d.status !== 'trashed' &&
+                  (!permissionsSearch.trim() ||
+                    (d.name || 'Unnamed Deal').toLowerCase().includes(permissionsSearch.trim().toLowerCase()))
+              );
+
+              return (
+                <div className="w-full">
+                  <div className="mb-4 md:mb-6 flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#e6fbf2] text-[#00c875] flex items-center justify-center shrink-0 mt-0.5">
+                      <FaShieldAlt className="text-lg" />
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="text-xl md:text-2xl font-bold text-gray-900">Deal Permissions</h2>
+                      <p className="text-xs sm:text-sm text-gray-500 mt-1 leading-snug">
+                        Manage module access and granular guest permissions for each deal workspace.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Search Input */}
+                  <div className="relative mb-4 md:mb-5">
+                    <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs sm:text-sm" />
+                    <input
+                      type="text"
+                      value={permissionsSearch}
+                      onChange={(e) => setPermissionsSearch(e.target.value)}
+                      placeholder="Search deals..."
+                      className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs sm:text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#00c875]/30 focus:border-[#00c875]"
+                    />
+                  </div>
+
+                  {/* Mobile Card List */}
+                  <div className="md:hidden space-y-3.5">
+                    {filteredDeals.length === 0 ? (
+                      <div className="bg-white rounded-2xl border border-gray-200/80 py-8 text-center text-xs sm:text-sm text-gray-500">
+                        No active deals found.
+                      </div>
+                    ) : (
+                      filteredDeals.map((deal) => (
+                        <div
+                          key={deal.id}
+                          onClick={() => setSelectedDealForPermissions(deal)}
+                          className="bg-white rounded-2xl border border-gray-200/80 p-4 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.04)] cursor-pointer active:scale-[0.99] transition-transform"
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-3.5 min-w-0">
+                              <div className="w-11 h-11 rounded-xl bg-[#fdf8ed] flex items-center justify-center shrink-0">
+                                <FaShieldAlt className="text-xl text-[#b48629]" />
+                              </div>
+                              <span className="font-bold text-gray-900 text-[15px] truncate">{deal.name || 'Unnamed Deal'}</span>
+                            </div>
+                            <FaChevronRight className="text-gray-400 text-xs shrink-0" />
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedDealForPermissions(deal);
+                            }}
+                            className="mt-3.5 w-full py-2.5 bg-[#eef5fb] hover:bg-[#e1effa] text-[#17466e] text-xs sm:text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                          >
+                            <FaCog /> Edit Permissions
+                          </button>
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  {/* Desktop Table */}
+                  <div className="hidden md:block bg-white rounded-xl shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)] border border-gray-100 overflow-hidden">
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[800px] text-left border-collapse">
+                        <thead>
+                          <tr className="bg-gray-50 border-b border-gray-100">
+                            <th className="py-4 px-6 text-xs font-bold text-gray-500 uppercase tracking-widest">Deal Name</th>
+                            <th className="py-4 px-6 text-xs font-bold text-gray-500 uppercase tracking-widest text-center">Permissions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100">
+                          {filteredDeals.length === 0 ? (
+                            <tr>
+                              <td colSpan="2" className="py-8 text-center text-sm text-gray-500">No active deals found.</td>
+                            </tr>
+                          ) : (
+                            filteredDeals.map((deal) => (
+                              <tr key={deal.id} className="hover:bg-gray-50/50 transition-colors">
+                                <td className="py-4 px-6">
+                                  <div className="flex items-center gap-3">
+                                    <div className="w-8 h-8 rounded bg-[#f4f7f9] flex items-center justify-center">
+                                      <FaShieldAlt className="text-[#b48629]" />
+                                    </div>
+                                    <span className="font-bold text-gray-900 text-sm">{deal.name || 'Unnamed Deal'}</span>
+                                  </div>
+                                </td>
+                                <td className="py-4 px-6 text-center">
+                                  <button
+                                    onClick={() => setSelectedDealForPermissions(deal)}
+                                    className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-bold rounded-lg transition-colors flex items-center justify-center gap-2 mx-auto cursor-pointer"
+                                  >
+                                    <FaCog /> Edit Permissions
+                                  </button>
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
                 </div>
+              );
+            })()}
 
-                <div className="bg-white rounded-xl shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)] border border-gray-100 overflow-hidden">
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[800px] text-left border-collapse">
+            {activeTab === 'proposals' && (() => {
+              const filteredRequests = requests.filter((req) => {
+                const q = proposalsSearch.trim().toLowerCase();
+                const matchesSearch =
+                  !q ||
+                  (req.fullName || '').toLowerCase().includes(q) ||
+                  (req.company || '').toLowerCase().includes(q);
+                const statusLower = (req.status || '').toLowerCase();
+                const normalizedStatus = statusLower === 'accepted' ? 'approved' : statusLower;
+                const matchesStatus =
+                  proposalsStatusFilter === 'all' || normalizedStatus === proposalsStatusFilter;
+                return matchesSearch && matchesStatus;
+              });
+
+              const cardTints = [
+                'bg-[#eaf3fc] text-[#285a8c]',
+                'bg-[#f2eefa] text-[#55477e]',
+                'bg-[#fdf2e6] text-[#8a6539]'
+              ];
+
+              const renderProposalActions = (req) => (
+                <div className="relative inline-block text-left">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setOpenProposalDropdownId(openProposalDropdownId === req.id ? null : req.id);
+                    }}
+                    className="text-gray-400 hover:text-gray-600 p-2 opacity-80 md:opacity-60 hover:opacity-100 transition-opacity cursor-pointer"
+                  >
+                    <FaEllipsisV />
+                  </button>
+
+                  {openProposalDropdownId === req.id && (
+                    <div className="hidden md:block absolute right-0 top-full mt-1 w-44 bg-white rounded-xl shadow-lg border border-gray-100 z-50 overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setStorageModal({
+                            isOpen: true,
+                            proposal: req
+                          });
+                          setOpenProposalDropdownId(null);
+                        }}
+                        className="w-full text-left px-4 py-2.5 text-xs sm:text-sm text-[var(--brand)] hover:bg-[var(--brand)]/10 transition-colors font-medium cursor-pointer"
+                      >
+                        Approve &amp; Assign Storage
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedRequest(req);
+                          setOpenProposalDropdownId(null);
+                        }}
+                        className="w-full text-left px-4 py-2.5 text-xs sm:text-sm text-red-600 hover:bg-red-50 transition-colors font-medium border-t border-gray-100 cursor-pointer"
+                      >
+                        Reject
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async (e) => {
+                          e.stopPropagation();
+                          try {
+                            const res = await fetch('/api/dms/proposals', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ proposalId: req.id, action: 'revoke', projectId })
+                            });
+                            if (res.ok) {
+                              const updatedReqs = requests.map(r => r.id === req.id ? { ...r, status: 'revoked' } : r);
+                              setRequests(updatedReqs);
+                              try { window.dispatchEvent(new Event('deal-proposal-submitted')); } catch(e){}
+                            }
+                          } catch (err) {
+                            console.error("Failed to revoke proposal", err);
+                          }
+                          setOpenProposalDropdownId(null);
+                        }}
+                        className="w-full text-left px-4 py-2.5 text-xs sm:text-sm text-red-600 hover:bg-red-50 transition-colors font-medium border-t border-gray-100 cursor-pointer"
+                      >
+                        Revoke Access
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+
+              return (
+                <div className="w-full">
+                  <div className="mb-4 md:mb-6 flex flex-col md:flex-row md:justify-between md:items-center gap-3.5">
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-[#e6fbf2] text-[#00c875] flex items-center justify-center shrink-0 mt-0.5">
+                        <FileText className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2.5">
+                          <h2 className="text-xl md:text-2xl font-bold text-gray-900">Deal Proposals</h2>
+                          {unviewedCount > 0 && (
+                            <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#e6fbf2] text-[#008f70] border border-[#00c875]/30">
+                              {unviewedCount}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+                          Review and manage incoming investor proposals.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Search + Filter Row */}
+                  <div className="flex items-center gap-2.5 mb-4 md:mb-5">
+                    <div className="relative flex-1">
+                      <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs sm:text-sm" />
+                      <input
+                        type="text"
+                        value={proposalsSearch}
+                        onChange={(e) => setProposalsSearch(e.target.value)}
+                        placeholder="Search applicant, company..."
+                        className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs sm:text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#00c875]/30 focus:border-[#00c875]"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowProposalFilter((v) => !v)}
+                      className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                        showProposalFilter || proposalsStatusFilter !== 'all'
+                          ? 'bg-[#0f223d] text-white border-[#0f223d]'
+                          : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
+                      }`}
+                      aria-label="Filter proposals"
+                    >
+                      <Filter className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {showProposalFilter && (
+                    <div className="flex flex-wrap gap-2 mb-4">
+                      {[
+                        { id: 'all', label: 'All' },
+                        { id: 'approved', label: 'Approved' },
+                        { id: 'pending', label: 'Pending' },
+                        { id: 'rejected', label: 'Rejected' },
+                        { id: 'revoked', label: 'Revoked' }
+                      ].map((tab) => (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setProposalsStatusFilter(tab.id)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                            proposalsStatusFilter === tab.id
+                              ? 'bg-[#0f223d] text-white'
+                              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Mobile Card List */}
+                  <div className="md:hidden space-y-3.5">
+                    {filteredRequests.length === 0 ? (
+                      <div className="bg-white rounded-2xl border border-gray-200/80 py-10 text-center text-xs sm:text-sm text-gray-400 font-medium">
+                        No deal proposals found.
+                      </div>
+                    ) : (
+                      filteredRequests.map((req, idx) => {
+                        const statusLower = req.status?.toLowerCase();
+                        const isApproved = statusLower === 'approved' || statusLower === 'accepted';
+                        const isRejected = statusLower === 'rejected';
+                        const isRevoked = statusLower === 'revoked';
+                        const statusLabel = isApproved ? 'Approved' : (req.status || 'Pending');
+
+                        return (
+                          <div
+                            key={req.id}
+                            onClick={() => handleSelectRequest(req)}
+                            className="bg-white rounded-2xl border border-gray-200/80 p-4 shadow-[0_2px_8px_-2px_rgba(0,0,0,0.04)] cursor-pointer transition-colors"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-center gap-3 min-w-0">
+                                <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${cardTints[idx % cardTints.length]}`}>
+                                  <Building2 className="w-5 h-5" />
+                                </div>
+                                <div className="min-w-0">
+                                  <h3 className="font-bold text-gray-900 text-[15px] leading-snug truncate">{req.fullName}</h3>
+                                  <p className="text-xs text-gray-500 flex items-center gap-1.5 mt-0.5 truncate">
+                                    <Building2 className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                                    <span className="truncate">{req.company}</span>
+                                  </p>
+                                </div>
+                              </div>
+                              {renderProposalActions(req)}
+                            </div>
+
+                            <div className="mt-3.5 pt-3 border-t border-gray-100 grid grid-cols-3 divide-x divide-gray-100 gap-1">
+                              <div className="flex items-start gap-1.5 pr-2 min-w-0">
+                                <FaUser className="text-gray-400 text-[11px] mt-1 shrink-0" />
+                                <div className="min-w-0">
+                                  <p className="text-[10px] text-gray-400 font-medium">Role</p>
+                                  <p className="text-xs font-bold text-gray-900 truncate">{req.jobTitle || '-'}</p>
+                                </div>
+                              </div>
+
+                              <div className="flex items-start gap-1.5 px-2 min-w-0">
+                                <Layers className="w-3.5 h-3.5 text-gray-400 mt-0.5 shrink-0" />
+                                <div className="min-w-0">
+                                  <p className="text-[10px] text-gray-400 font-medium">Investor Type</p>
+                                  <p className="text-xs font-bold text-gray-900 truncate">{req.investorType || '-'}</p>
+                                </div>
+                              </div>
+
+                              <div className="pl-2 min-w-0">
+                                <p className="text-[10px] text-gray-400 font-medium mb-0.5">Status</p>
+                                <span className={`inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold rounded-full capitalize ${
+                                  isApproved
+                                    ? 'bg-[#e6fbf2] text-[#00a86b]'
+                                    : isRejected
+                                      ? 'bg-red-50 text-red-600'
+                                      : isRevoked
+                                        ? 'bg-orange-50 text-orange-600'
+                                        : 'bg-[#e6fbf2] text-[#008f70]'
+                                }`}>
+                                  {isApproved && <FaCheckCircle className="text-[10px] shrink-0" />}
+                                  <span>{statusLabel}</span>
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+
+                  {/* Desktop Table */}
+                  <div className="hidden md:block bg-white rounded-xl shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)] border border-gray-100">
+                    <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="bg-gray-50 border-b border-gray-100">
-                          <th className="py-4 px-6 text-xs font-bold text-gray-500 uppercase tracking-widest">Deal Name</th>
-                          <th className="py-4 px-6 text-xs font-bold text-gray-500 uppercase tracking-widest text-center">Permissions</th>
+                        <tr className="bg-gray-50/50 border-b border-gray-100 text-sm text-gray-500 font-bold uppercase tracking-wider">
+                          <th className="py-5 px-6">Applicant Name</th>
+                          <th className="py-5 px-6">Company</th>
+                          <th className="py-5 px-6">Role</th>
+                          <th className="py-5 px-6">Investor Type</th>
+                          <th className="py-5 px-6">Status</th>
+                          <th className="py-5 px-6 text-center w-16">Actions</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-100">
-                        {deals.filter(d => d.status !== 'trashed').length === 0 ? (
-                          <tr>
-                            <td colSpan="2" className="py-8 text-center text-sm text-gray-500">No active deals found.</td>
+                        {filteredRequests.map((req) => (
+                          <tr
+                            key={req.id}
+                            onClick={() => handleSelectRequest(req)}
+                            className="hover:bg-[#f4f7f9] cursor-pointer transition-colors group"
+                          >
+                            <td className="py-5 px-6 text-base font-bold text-gray-800 group-hover:text-[#00c875] transition-colors">{req.fullName}</td>
+                            <td className="py-5 px-6 text-base text-gray-600 font-medium">{req.company}</td>
+                            <td className="py-5 px-6 text-base text-gray-500">{req.jobTitle}</td>
+                            <td className="py-5 px-6 text-base text-gray-500">{req.investorType}</td>
+                            <td className="py-5 px-6">
+                              <span className={`px-3 py-1.5 text-xs font-bold rounded-md tracking-wide capitalize ${req.status?.toLowerCase() === 'approved' || req.status?.toLowerCase() === 'accepted' ? 'bg-[#e6fbf2] text-[#00c875]' :
+                                req.status?.toLowerCase() === 'rejected' ? 'bg-red-50 text-red-600' :
+                                  req.status?.toLowerCase() === 'revoked' ? 'bg-orange-50 text-orange-600' :
+                                    'bg-[#e6fbf2] text-[#008f70] border border-[#00c875]/30'
+                                }`}>
+                                {req.status?.toLowerCase() === 'accepted' ? 'Approved' : req.status}
+                              </span>
+                            </td>
+                            <td className="py-5 px-6 text-center">
+                              {renderProposalActions(req)}
+                            </td>
                           </tr>
-                        ) : (
-                          deals.filter(d => d.status !== 'trashed').map((deal) => (
-                            <tr key={deal.id} className="hover:bg-gray-50/50 transition-colors">
-                              <td className="py-4 px-6">
-                                <div className="flex items-center gap-3">
-                                  <div className="w-8 h-8 rounded bg-[#f4f7f9] flex items-center justify-center">
-                                    <FaShieldAlt className="text-[#b48629]" />
-                                  </div>
-                                  <span className="font-bold text-gray-900 text-sm">{deal.name || 'Unnamed Deal'}</span>
-                                </div>
-                              </td>
-                              <td className="py-4 px-6 text-center">
-                                <button
-                                  onClick={() => setSelectedDealForPermissions(deal)}
-                                  className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-bold rounded-lg transition-colors flex items-center justify-center gap-2 mx-auto"
-                                >
-                                  <FaCog /> Edit Permissions
-                                </button>
-                              </td>
-                            </tr>
-                          ))
+                        ))}
+                        {filteredRequests.length === 0 && (
+                          <tr>
+                            <td colSpan="6" className="p-12 text-center text-gray-400 text-sm font-medium">No deal proposals found.</td>
+                          </tr>
                         )}
                       </tbody>
                     </table>
                   </div>
-                </div>
-              </div>
-            )}
 
-            {activeTab === 'proposals' && (
-              <div className="w-full">
-                <div className="mb-6 flex justify-between items-center">
-                  <div className="flex items-center gap-3">
-                    <h2 className="text-2xl font-bold text-gray-900">Deal Proposals</h2>
-                    {unviewedCount > 0 && (
-                      <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[#e6fbf2] text-[#008f70] border border-[#00c875]/30">
-                        {unviewedCount}
-                      </span>
-                    )}
-                  </div>
-                  <button
-                    onClick={() => {
-                      setInviteEmail("");
-                      setInviteLink("");
-                      setIsInviteModalOpen(true);
-                    }}
-                    className="px-5 py-2.5 bg-[#0b1120] hover:bg-gray-800 text-white text-sm font-bold rounded-lg shadow-sm transition-colors"
-                  >
-                    + Invite Known Buyer
-                  </button>
-                </div>
-
-                <div className="bg-white rounded-xl shadow-[0_2px_8px_-2px_rgba(0,0,0,0.05)] border border-gray-100">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="bg-gray-50/50 border-b border-gray-100 text-sm text-gray-500 font-bold uppercase tracking-wider">
-                        <th className="py-5 px-6">Applicant Name</th>
-                        <th className="py-5 px-6">Company</th>
-                        <th className="py-5 px-6">Role</th>
-                        <th className="py-5 px-6">Investor Type</th>
-                        <th className="py-5 px-6">Status</th>
-                        <th className="py-5 px-6 text-center w-16">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                      {requests.map((req) => (
-                        <tr
-                          key={req.id}
-                          onClick={() => handleSelectRequest(req)}
-                          className="hover:bg-[#f4f7f9] cursor-pointer transition-colors group"
+                  {/* Mobile Deal Actions Bottom Sheet */}
+                  {(() => {
+                    const activeProposal = requests.find((r) => r.id === openProposalDropdownId);
+                    if (!activeProposal) return null;
+                    return (
+                      <div
+                        className="md:hidden fixed inset-0 bg-black/50 backdrop-blur-[1px] flex items-end justify-center z-[70]"
+                        onClick={() => setOpenProposalDropdownId(null)}
+                      >
+                        <div
+                          className="bg-white rounded-t-3xl w-full shadow-2xl px-5 pt-3 pb-7 animate-in fade-in duration-200"
+                          onClick={(e) => e.stopPropagation()}
                         >
-                          <td className="py-5 px-6 text-base font-bold text-gray-800 group-hover:text-[#00c875] transition-colors">{req.fullName}</td>
-                          <td className="py-5 px-6 text-base text-gray-600 font-medium">{req.company}</td>
-                          <td className="py-5 px-6 text-base text-gray-500">{req.jobTitle}</td>
-                          <td className="py-5 px-6 text-base text-gray-500">{req.investorType}</td>
-                          <td className="py-5 px-6">
-                            <span className={`px-3 py-1.5 text-xs font-bold rounded-md tracking-wide capitalize ${req.status?.toLowerCase() === 'approved' || req.status?.toLowerCase() === 'accepted' ? 'bg-[#e6fbf2] text-[#00c875]' :
-                              req.status?.toLowerCase() === 'rejected' ? 'bg-red-50 text-red-600' :
-                                req.status?.toLowerCase() === 'revoked' ? 'bg-orange-50 text-orange-600' :
-                                  'bg-[#e6fbf2] text-[#008f70] border border-[#00c875]/30' // pending proposal uses product theme!
-                              }`}>
-                              {req.status?.toLowerCase() === 'accepted' ? 'Approved' : req.status}
-                            </span>
-                          </td>
-                          <td className="py-5 px-6 text-center">
-                            <div className="relative inline-block text-left">
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setOpenProposalDropdownId(openProposalDropdownId === req.id ? null : req.id);
-                                }}
-                                className="text-gray-400 hover:text-gray-600 p-2 opacity-60 hover:opacity-100 transition-opacity"
-                              >
-                                <FaEllipsisV />
-                              </button>
+                          <div className="flex justify-center mb-3">
+                            <div className="w-10 h-1 bg-slate-300 rounded-full" />
+                          </div>
 
-                              {openProposalDropdownId === req.id && (
-                                <div className="absolute right-0 top-full mt-2 w-32 bg-white rounded-md shadow-lg border border-gray-100 z-50 overflow-hidden">
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setStorageModal({
-                                        isOpen: true,
-                                        proposal: req
-                                      });
-                                      setOpenProposalDropdownId(null);
-                                    }}
-                                    className="w-full text-left px-4 py-2 text-sm text-[var(--brand)] hover:bg-[var(--brand)]/10 transition-colors font-medium"
-                                  >
-                                    Approve & Assign Storage
-                                  </button>
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setSelectedRequest(req);
-                                      setOpenProposalDropdownId(null);
-                                    }}
-                                    className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors font-medium border-t border-gray-100"
-                                  >
-                                    Reject
-                                  </button>
-                                  <button
-                                    onClick={async (e) => {
-                                      e.stopPropagation();
-                                      try {
-                                        const res = await fetch('/api/dms/proposals', {
-                                          method: 'POST',
-                                          headers: { 'Content-Type': 'application/json' },
-                                          body: JSON.stringify({ proposalId: req.id, action: 'revoke', projectId })
-                                        });
-                                        if (res.ok) {
-                                          const updatedReqs = requests.map(r => r.id === req.id ? { ...r, status: 'revoked' } : r);
-                                          setRequests(updatedReqs);
-                                          try { window.dispatchEvent(new Event('deal-proposal-submitted')); } catch(e){}
-                                        }
-                                      } catch (err) {
-                                        console.error("Failed to revoke proposal", err);
-                                      }
-                                      setOpenProposalDropdownId(null);
-                                    }}
-                                    className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors font-medium border-t border-gray-100"
-                                  >
-                                    Revoke Access
-                                  </button>
-                                </div>
-                              )}
+                          <div className="flex items-start justify-between gap-3 mb-5">
+                            <div>
+                              <h3 className="text-lg font-bold text-gray-900">Deal Actions</h3>
+                              <p className="text-xs text-gray-500 mt-0.5">
+                                Choose an action for {activeProposal.fullName}
+                              </p>
                             </div>
-                          </td>
-                        </tr>
-                      ))}
-                      {requests.length === 0 && (
-                        <tr>
-                          <td colSpan="6" className="p-12 text-center text-gray-400 text-sm font-medium">No deal proposals found.</td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
+                            <button
+                              type="button"
+                              onClick={() => setOpenProposalDropdownId(null)}
+                              className="text-gray-400 hover:text-gray-600 p-1 cursor-pointer"
+                              aria-label="Close actions"
+                            >
+                              <FaTimes className="text-lg" />
+                            </button>
+                          </div>
+
+                          <div className="space-y-3">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setStorageModal({
+                                  isOpen: true,
+                                  proposal: activeProposal
+                                });
+                                setOpenProposalDropdownId(null);
+                              }}
+                              className="w-full flex items-center justify-between px-4 py-3.5 bg-[#eef6fa] hover:bg-[#e3f1f8] rounded-2xl transition-colors cursor-pointer"
+                            >
+                              <span className="flex items-center gap-3.5">
+                                <span className="w-9 h-9 rounded-full bg-[#dceef7] text-[#176b87] flex items-center justify-center shrink-0">
+                                  <Database className="w-4 h-4" />
+                                </span>
+                                <span className="text-sm font-bold text-gray-900">Approve &amp; Assign Storage</span>
+                              </span>
+                              <FaChevronRight className="text-gray-500 text-xs shrink-0" />
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedRequest(activeProposal);
+                                setOpenProposalDropdownId(null);
+                              }}
+                              className="w-full flex items-center justify-between px-4 py-3.5 bg-[#fdf2f2] hover:bg-[#fbe8e8] rounded-2xl transition-colors cursor-pointer"
+                            >
+                              <span className="flex items-center gap-3.5">
+                                <span className="w-9 h-9 rounded-full bg-[#fae2e2] text-red-600 flex items-center justify-center shrink-0">
+                                  <XCircle className="w-4 h-4" />
+                                </span>
+                                <span className="text-sm font-bold text-red-600">Reject</span>
+                              </span>
+                              <FaChevronRight className="text-gray-500 text-xs shrink-0" />
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  const res = await fetch('/api/dms/proposals', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ proposalId: activeProposal.id, action: 'revoke', projectId })
+                                  });
+                                  if (res.ok) {
+                                    const updatedReqs = requests.map((r) =>
+                                      r.id === activeProposal.id ? { ...r, status: 'revoked' } : r
+                                    );
+                                    setRequests(updatedReqs);
+                                    try { window.dispatchEvent(new Event('deal-proposal-submitted')); } catch (e) {}
+                                  }
+                                } catch (err) {
+                                  console.error("Failed to revoke proposal", err);
+                                }
+                                setOpenProposalDropdownId(null);
+                              }}
+                              className="w-full flex items-center justify-between px-4 py-3.5 bg-[#fdf2f2] hover:bg-[#fbe8e8] rounded-2xl transition-colors cursor-pointer"
+                            >
+                              <span className="flex items-center gap-3.5">
+                                <span className="w-9 h-9 rounded-full bg-[#fae2e2] text-red-600 flex items-center justify-center shrink-0">
+                                  <Lock className="w-4 h-4" />
+                                </span>
+                                <span className="text-sm font-bold text-red-600">Revoke Access</span>
+                              </span>
+                              <FaChevronRight className="text-gray-500 text-xs shrink-0" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {activeTab === 'bidding' && (
               <div className="w-full">
@@ -1644,60 +1980,93 @@ function DealDashboardContent() {
 
       {/* Granular Permissions Modal */}
       {selectedDealForPermissions && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[70] p-4">
-          <div className="bg-white rounded-xl w-full max-w-2xl shadow-2xl relative animate-in fade-in zoom-in duration-200 overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50 flex-shrink-0">
-              <div>
-                <h2 className="text-xl font-bold text-gray-800">Deal Permissions: {selectedDealForPermissions.name || 'Unnamed Deal'}</h2>
-                <p className="text-xs text-gray-500 mt-1">Configure module access and Guest Admin capabilities.</p>
+        <div
+          className="fixed inset-0 bg-black/50 backdrop-blur-[1px] flex items-end md:items-center justify-center z-[70] p-0 md:p-4"
+          onClick={() => setSelectedDealForPermissions(null)}
+        >
+          <div
+            className="bg-white rounded-t-3xl md:rounded-2xl w-full max-w-2xl shadow-2xl relative animate-in fade-in duration-200 overflow-hidden flex flex-col max-h-[92vh] md:max-h-[90vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Mobile Drag Handle */}
+            <div className="md:hidden flex justify-center pt-3 pb-1 shrink-0">
+              <div className="w-10 h-1 bg-slate-300 rounded-full" />
+            </div>
+
+            <div className="px-5 pt-3 pb-4 md:p-6 border-b border-gray-100 flex justify-between items-start gap-3 md:bg-gray-50 flex-shrink-0">
+              <div className="flex items-start gap-3 min-w-0">
+                <div className="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-[#e6fbf2] text-[#00c875] flex items-center justify-center shrink-0 mt-0.5">
+                  <FaShieldAlt className="text-lg md:text-xl" />
+                </div>
+                <div className="min-w-0">
+                  <h2 className="text-base sm:text-lg md:text-xl font-bold text-gray-900 leading-snug">
+                    Deal Permissions: {selectedDealForPermissions.name || 'Unnamed Deal'}
+                  </h2>
+                  <p className="text-xs text-gray-500 mt-0.5 leading-snug">
+                    Configure module access and Guest Admin capabilities.
+                  </p>
+                </div>
               </div>
-              <button onClick={() => setSelectedDealForPermissions(null)} className="text-gray-400 hover:text-gray-600 transition-colors">
+              <button
+                type="button"
+                onClick={() => setSelectedDealForPermissions(null)}
+                className="text-gray-400 hover:text-gray-600 transition-colors p-1 shrink-0 cursor-pointer"
+                aria-label="Close modal"
+              >
                 <FaTimes className="text-lg" />
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto space-y-8 flex-1">
+            <div className="px-5 py-4 md:p-6 overflow-y-auto flex-1">
               {/* Modules Section */}
               <div>
-                <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4 border-b border-gray-100 pb-2">Enabled Modules</h3>
-                <div className="grid grid-cols-2 gap-4">
+                <h3 className="text-sm md:text-base font-bold text-gray-900 mb-3.5 md:mb-4">Enabled Modules</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
                   {[
-                    { key: 'featureQa', label: 'Q&A Module' },
-                    { key: 'featureBidding', label: 'Bidding Module' },
-                    { key: 'featureTasks', label: 'Tasks & Workflow' },
-                    { key: 'featureGroups', label: 'Groups Management' },
-                    { key: 'featureCommunication', label: 'Communication' }
-                  ].map(module => (
-                    <label key={module.key} className="flex items-center justify-between p-3 border border-gray-100 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
-                      <span className="text-sm font-medium text-gray-700">{module.label}</span>
-                      <div className="relative inline-flex items-center">
-                        <input
-                          type="checkbox"
-                          className="sr-only peer"
-                          checked={selectedDealForPermissions[module.key] || false}
-                          onChange={(e) => {
-                            setSelectedDealForPermissions({
-                              ...selectedDealForPermissions,
-                              [module.key]: e.target.checked
-                            });
-                          }}
-                        />
-                        <div className="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#00c875]"></div>
-                      </div>
-                    </label>
-                  ))}
+                    { key: 'featureQa', label: 'Q&A Module', Icon: HelpCircle },
+                    { key: 'featureBidding', label: 'Bidding Module', Icon: Gavel },
+                    { key: 'featureTasks', label: 'Tasks & Workflow', Icon: ClipboardCheck },
+                    { key: 'featureGroups', label: 'Groups Management', Icon: Users },
+                    { key: 'featureCommunication', label: 'Communication', Icon: MessagesSquare }
+                  ].map((mod) => {
+                    const ModIcon = mod.Icon;
+                    return (
+                      <label key={mod.key} className="flex items-center justify-between px-4 py-3.5 md:p-3.5 border border-gray-200/80 md:border-gray-100 rounded-2xl md:rounded-xl hover:bg-gray-50 cursor-pointer transition-colors">
+                        <span className="flex items-center gap-3 min-w-0">
+                          <ModIcon className="w-[18px] h-[18px] text-slate-500 shrink-0" strokeWidth={1.8} />
+                          <span className="text-sm font-semibold md:font-medium text-gray-800 truncate">{mod.label}</span>
+                        </span>
+                        <div className="relative inline-flex items-center shrink-0 ml-3">
+                          <input
+                            type="checkbox"
+                            className="sr-only peer"
+                            checked={selectedDealForPermissions[mod.key] || false}
+                            onChange={(e) => {
+                              setSelectedDealForPermissions({
+                                ...selectedDealForPermissions,
+                                [mod.key]: e.target.checked
+                              });
+                            }}
+                          />
+                          <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:shadow-xs after:transition-all peer-checked:bg-[#00c875]"></div>
+                        </div>
+                      </label>
+                    );
+                  })}
                 </div>
               </div>
             </div>
 
-            <div className="p-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-3 flex-shrink-0">
+            <div className="px-5 py-4 md:p-4 bg-white md:bg-gray-50 border-t border-gray-100 grid grid-cols-2 md:flex md:justify-end gap-3 flex-shrink-0">
               <button
+                type="button"
                 onClick={() => setSelectedDealForPermissions(null)}
-                className="px-5 py-2 text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 rounded-lg font-bold transition-colors text-sm shadow-sm"
+                className="w-full md:w-auto px-5 py-3 md:py-2 text-[#0f223d] md:text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 rounded-xl md:rounded-lg font-bold transition-colors text-sm shadow-2xs cursor-pointer"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={async () => {
                   try {
                     const res = await fetch('/api/dms/deals/features', {
@@ -1724,9 +2093,10 @@ function DealDashboardContent() {
                     alert('An error occurred while saving.');
                   }
                 }}
-                className="px-5 py-2 bg-[#0b1120] hover:bg-gray-800 text-white rounded-lg font-bold transition-colors text-sm shadow-sm flex items-center gap-2"
+                className="w-full md:w-auto px-5 py-3 md:py-2 bg-[#0f223d] md:bg-[#0b1120] hover:bg-[#162d4f] md:hover:bg-gray-800 text-white rounded-xl md:rounded-lg font-bold transition-colors text-sm shadow-sm flex items-center justify-center gap-2 cursor-pointer"
               >
-                Save Changes
+                <FaCheck className="text-xs" />
+                <span>Save Changes</span>
               </button>
             </div>
           </div>

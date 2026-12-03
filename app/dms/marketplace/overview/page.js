@@ -362,10 +362,17 @@ export default function OverviewPage() {
                         valueClass: 'text-red-600',
                         labelClass: 'text-red-500',
                       },
+                      {
+                        label: 'NDA Required',
+                        count: workspaces.filter((ws) => ws.status?.toLowerCase() === 'active' && ws.ndaStatus?.toLowerCase() !== 'signed').length,
+                        cardClass: 'bg-sky-50/60 border-sky-200/80 hover:border-sky-300',
+                        valueClass: 'text-sky-700',
+                        labelClass: 'text-sky-600',
+                      },
                     ];
 
                     return (
-                      <div className="grid grid-cols-3 gap-2.5 sm:gap-4 my-auto">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 my-auto">
                         {summaryCards.map((item) => (
                           <button
                             key={item.label}
@@ -510,32 +517,6 @@ export default function OverviewPage() {
                                     <span>{recTagTwo}</span>
                                   </span>
                                 </div>
-                              </div>
-                            </div>
-
-                            {/* Right / Mobile Stacked: Signal Score Badge with Laurel Wreaths */}
-                            <div className="flex flex-col items-center justify-center gap-1.5 bg-[#f0fdf8] sm:bg-transparent rounded-xl py-3 px-4 sm:p-0 sm:pl-4 sm:border-l border-emerald-100/80 sm:border-gray-100 shrink-0">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-slate-400">
-                                SIGNAL SCORE
-                              </span>
-                              <div className="flex items-center gap-1.5">
-                                {/* Left Laurel */}
-                                <svg viewBox="0 0 18 32" fill="none" className="w-4 h-7 sm:w-3.5 sm:h-6 text-[#008f70] shrink-0">
-                                  <path d="M14 28C8 24 5 18 6 10C6.5 6 8.5 3.5 11 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                                  <ellipse cx="7" cy="22" rx="2.5" ry="1.3" transform="rotate(-35 7 22)" fill="currentColor" />
-                                  <ellipse cx="5.5" cy="16" rx="2.5" ry="1.3" transform="rotate(-20 5.5 16)" fill="currentColor" />
-                                  <ellipse cx="6.5" cy="10" rx="2.4" ry="1.2" transform="rotate(5 6.5 10)" fill="currentColor" />
-                                </svg>
-                                <span className="px-4 py-1.5 rounded-full bg-[#008f70] text-white font-extrabold text-base tracking-tight shadow-xs whitespace-nowrap">
-                                  {scoreLabel}
-                                </span>
-                                {/* Right Laurel */}
-                                <svg viewBox="0 0 18 32" fill="none" className="w-4 h-7 sm:w-3.5 sm:h-6 text-[#008f70] shrink-0 -scale-x-100">
-                                  <path d="M14 28C8 24 5 18 6 10C6.5 6 8.5 3.5 11 2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                                  <ellipse cx="7" cy="22" rx="2.5" ry="1.3" transform="rotate(-35 7 22)" fill="currentColor" />
-                                  <ellipse cx="5.5" cy="16" rx="2.5" ry="1.3" transform="rotate(-20 5.5 16)" fill="currentColor" />
-                                  <ellipse cx="6.5" cy="10" rx="2.4" ry="1.2" transform="rotate(5 6.5 10)" fill="currentColor" />
-                                </svg>
                               </div>
                             </div>
                           </div>

@@ -412,6 +412,9 @@ export default function WorkspacePage() {
       return ws.status?.toLowerCase() === 'inactive' || (ws.pendingProposalsCount || 0) > 0;
     }
     if (projectFilter === 'Rejected') return ws.status?.toLowerCase() === 'rejected';
+    if (projectFilter === 'NDA Required') {
+      return ws.status?.toLowerCase() === 'active' && ws.ndaStatus?.toLowerCase() !== 'signed';
+    }
     return true;
   });
 
@@ -1158,12 +1161,12 @@ export default function WorkspacePage() {
             </div>
 
             {/* Project Filter Tabs */}
-            <div className="grid grid-cols-4 md:flex items-center overflow-x-auto gap-0 sm:gap-2 mb-4 md:mb-6 border-b border-gray-200 pb-px shrink-0">
-              {['All', 'Approved', 'Pending', 'Rejected'].map((tab) => (
+            <div className="flex items-center overflow-x-auto gap-1 sm:gap-2 mb-4 md:mb-6 border-b border-gray-200 pb-px shrink-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+              {['All', 'Approved', 'Pending', 'Rejected', 'NDA Required'].map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setProjectFilter(tab)}
-                  className={`shrink-0 px-2 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition-colors text-center cursor-pointer ${projectFilter === tab
+                  className={`shrink-0 px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition-colors text-center whitespace-nowrap cursor-pointer ${projectFilter === tab
                     ? 'border-[#008f70] text-[#008f70]'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                     }`}
