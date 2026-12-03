@@ -1,10 +1,9 @@
 "use client";
 
-import MobileNavigation from "@/components/MobileNavigation";
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Hash, Lock, Search, Users, RefreshCw, User, MessageSquare } from 'lucide-react';
+import { Hash, Lock, Search, Users, RefreshCw, User, MessageSquare, ChevronDown, ChevronRight, X } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
@@ -17,6 +16,8 @@ export default function ChannelSidebar() {
   const [activeDeal, setActiveDeal] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileTab, setMobileTab] = useState('channels');
 
   const fetchChannels = useCallback(async () => {
     try {
@@ -110,10 +111,324 @@ export default function ChannelSidebar() {
 
   const directChannels = filteredChannels.filter((c) => c.type === 'direct_message' || c.isDirectMessage);
   const groupChannels = filteredChannels.filter((c) => c.type !== 'direct_message' && !c.isDirectMessage);
+  const activeChannelObj = channels.find((c) => pathname === `/communication/${c.id}`);
+  const totalUnread = channels.reduce((sum, c) => sum + (c.unreadCount || 0), 0);
 
   return (
-    <MobileNavigation label="Channels">
-      <div className="w-[300px] flex-shrink-0 border-r border-slate-200 bg-white flex flex-col h-full font-sans">
+    <>
+      {/* ── MOBILE COMMUNICATION SWITCHER BAR (img1 redesign) ── */}
+      <div className="md:hidden w-full shrink-0 bg-slate-50/90 border-b border-slate-200/80 px-3 py-2 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          className="flex-1 min-w-0 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200/90 shadow-2xs hover:border-slate-300 active:scale-[0.99] transition-all text-left"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-7 h-7 rounded-lg bg-teal-50 text-[var(--brand)] border border-teal-100 flex items-center justify-center shrink-0">
+              {activeChannelObj ? (
+                activeChannelObj.type === 'direct_message' || activeChannelObj.isDirectMessage ? (
+                  <User size={14} strokeWidth={2.2} />
+                ) : activeChannelObj.type === 'private' ? (
+                  <Lock size={14} strokeWidth={2.2} />
+                ) : (
+                  <Hash size={14} strokeWidth={2.2} />
+                )
+              ) : (
+                <MessageSquare size={14} strokeWidth={2.2} />
+              )}
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-slate-900 truncate leading-tight">
+                {activeChannelObj ? activeChannelObj.name : 'All Conversations'}
+              </p>
+              <p className="text-[11px] text-slate-400 font-medium truncate leading-tight">
+                {activeDeal?.name ? `Deal: ${activeDeal.name}` : 'Switch channel or 1:1 chat'}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {totalUnread > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">
+                {totalUnread > 99 ? '99+' : totalUnread}
+              </span>
+            )}
+            <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">
+              {channels.length}
+            </span>
+            <ChevronDown size={15} className="text-slate-400" />
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={fetchChannels}
+          title="Refresh conversations"
+          className="w-9 h-9 rounded-xl bg-white border border-slate-200/90 text-slate-500 hover:text-slate-700 hover:bg-slate-50 flex items-center justify-center shrink-0 shadow-2xs active:scale-95 transition-all"
+        >
+          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+        </button>
+      </div>
+
+      {/* ── MOBILE CONVERSATIONS BOTTOM SHEET (img2 redesign) ── */}
+      {mobileOpen && (
+        <div className="md:hidden fixed inset-0 z-[120] flex flex-col justify-end">
+          <div
+            className="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px]"
+            onClick={() => setMobileOpen(false)}
+          />
+          <div className="relative z-10 w-full max-h-[85dvh] bg-white rounded-t-3xl shadow-2xl border-t border-slate-200 flex flex-col overflow-hidden">
+            {/* Sheet Handle & Unified Header */}
+            <div className="pt-2.5 px-4 pb-3 border-b border-slate-100 bg-white shrink-0 space-y-2.5">
+              <div className="w-10 h-1 rounded-full bg-slate-200 mx-auto" />
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#006666] to-[#0d9488] text-white flex items-center justify-center shrink-0 shadow-xs">
+                    <MessageSquare size={15} strokeWidth={2.2} />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <h2 className="text-sm font-bold text-slate-900 truncate">Communication</h2>
+                      {activeDeal?.name && (
+                        <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/80 text-[10px] font-bold truncate max-w-[110px]">
+                          {activeDeal.name}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-400 truncate">
+                      {directChannels.length} direct • {groupChannels.length} groups
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <NotificationBell placement="dropdown" dropdownAlign="right" />
+                  <button
+                    type="button"
+                    onClick={fetchChannels}
+                    title="Refresh conversations"
+                    className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0"
+                  >
+                    <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMobileOpen(false)}
+                    className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0"
+                    aria-label="Close Channels"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Segmented Channels | Info Switch */}
+              <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl gap-1">
+                <button
+                  type="button"
+                  onClick={() => setMobileTab('channels')}
+                  className={`py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    mobileTab === 'channels'
+                      ? 'bg-white text-slate-900 shadow-2xs'
+                      : 'text-slate-500 hover:text-slate-700'
+                  }`}
+                >
+                  Channels ({channels.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileTab('info')}
+                  className={`py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    mobileTab === 'info'
+                      ? 'bg-white text-slate-900 shadow-2xs'
+                      : 'text-slate-500 hover:text-slate-700'
+                  }`}
+                >
+                  Deal Info
+                </button>
+              </div>
+
+              {/* Quick Search */}
+              {mobileTab === 'channels' && (
+                <div className="relative">
+                  <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    placeholder="Search conversations..."
+                    className="bidding-compact-input w-full pl-8 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:border-[var(--brand)]"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    >
+                      <X size={12} />
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Scrollable Body */}
+            <div className="flex-1 overflow-y-auto px-4 py-3 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-4 bg-slate-50/40">
+              {mobileTab === 'info' ? (
+                <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 text-xs text-slate-600 space-y-2.5 leading-relaxed">
+                  <p className="font-bold text-slate-800">Deal-Scoped Communication</p>
+                  <p>
+                    In an active deal, communication is private and restricted strictly to authorized deal members:
+                  </p>
+                  <ul className="list-disc list-inside space-y-1 text-slate-600">
+                    <li><strong className="text-slate-800">1:1 Direct Message:</strong> Private conversation between Buyer and Seller.</li>
+                    <li><strong className="text-slate-800">Deal Groups:</strong> Collaborative channels where buyer-side groups and the seller can communicate together.</li>
+                  </ul>
+                </div>
+              ) : loading && channels.length === 0 ? (
+                <div className="py-8 text-center text-xs text-slate-400 font-medium">
+                  Loading conversations...
+                </div>
+              ) : error ? (
+                <div className="py-6 px-3 text-center text-xs text-rose-500 font-medium">
+                  {error}
+                </div>
+              ) : filteredChannels.length === 0 ? (
+                <div className="bg-white rounded-2xl border border-slate-200/80 py-8 px-4 text-center">
+                  <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2">
+                    <Users size={18} />
+                  </div>
+                  <p className="text-xs font-semibold text-slate-700">No Conversations Found</p>
+                  <p className="text-xs text-slate-400 mt-1">
+                    You are not currently assigned to any conversations in this deal.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  {/* 1:1 Direct Messages Card */}
+                  {directChannels.length > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between px-1">
+                        <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Direct Message (1:1)</span>
+                        <span className="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100">
+                          {directChannels.length}
+                        </span>
+                      </div>
+                      <div className="bg-white rounded-2xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden shadow-2xs">
+                        {directChannels.map((channel) => {
+                          const isActive = pathname === `/communication/${channel.id}`;
+                          return (
+                            <Link
+                              key={`mob_dm_${channel.id}`}
+                              href={`/communication/${channel.id}`}
+                              onClick={() => setMobileOpen(false)}
+                              className={`flex items-center justify-between gap-2.5 p-3 transition-colors ${
+                                isActive ? 'bg-indigo-50/90 text-indigo-950' : 'text-slate-700 hover:bg-slate-50'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                                  isActive ? 'bg-indigo-600 text-white shadow-xs' : 'bg-indigo-50 text-indigo-600 border border-indigo-100'
+                                }`}>
+                                  <User size={14} />
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="text-xs font-bold truncate">{channel.name}</p>
+                                  <p className="text-xs text-slate-400 truncate">
+                                    {channel.latestMessage?.messageText || '1:1 Direct Conversation'}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                {!isActive && (channel.unreadCount || 0) > 0 ? (
+                                  <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">
+                                    {channel.unreadCount > 99 ? '99+' : channel.unreadCount}
+                                  </span>
+                                ) : (
+                                  <span className="text-[10px] font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 px-1.5 py-0.5 rounded-md">
+                                    Direct
+                                  </span>
+                                )}
+                                <ChevronRight size={14} className="text-slate-300" />
+                              </div>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Deal Groups Card */}
+                  {groupChannels.length > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between px-1">
+                        <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                          {activeDeal ? 'Deal Groups' : 'Group Conversations'}
+                        </span>
+                        <span className="text-[11px] font-bold text-slate-600 bg-slate-200/70 px-2 py-0.5 rounded-full">
+                          {groupChannels.length}
+                        </span>
+                      </div>
+                      <div className="bg-white rounded-2xl border border-slate-200/80 divide-y divide-slate-100 overflow-hidden shadow-2xs">
+                        {groupChannels.map((channel) => {
+                          const isActive = pathname === `/communication/${channel.id}`;
+                          return (
+                            <Link
+                              key={`mob_grp_${channel.id}`}
+                              href={`/communication/${channel.id}`}
+                              onClick={() => setMobileOpen(false)}
+                              className={`flex items-center justify-between gap-2.5 p-3 transition-colors ${
+                                isActive ? 'bg-blue-50/90 text-blue-950' : 'text-slate-700 hover:bg-slate-50'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                                  isActive ? 'bg-blue-600 text-white shadow-xs' : 'bg-slate-100 text-slate-500'
+                                }`}>
+                                  {channel.type === 'private' ? <Lock size={14} /> : <Hash size={14} />}
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="text-xs font-bold truncate">{channel.name}</p>
+                                  <p className="text-xs text-slate-400 truncate">
+                                    {channel.latestMessage?.messageText ||
+                                      `${channel.memberCount} member${channel.memberCount !== 1 ? 's' : ''}`}
+                                  </p>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                {!isActive && (channel.unreadCount || 0) > 0 ? (
+                                  <>
+                                    {(channel.unreadMentionsCount || 0) > 0 && (
+                                      <span className="px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[10px] font-bold border border-purple-200/80">
+                                        @{channel.unreadMentionsCount}
+                                      </span>
+                                    )}
+                                    <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">
+                                      {channel.unreadCount > 99 ? '99+' : channel.unreadCount}
+                                    </span>
+                                  </>
+                                ) : (
+                                  channel.memberCount > 0 && (
+                                    <span className="text-[11px] font-semibold text-slate-500 px-2 py-0.5 rounded-full bg-slate-100 border border-slate-200/60">
+                                      {channel.memberCount}
+                                    </span>
+                                  )
+                                )}
+                                <ChevronRight size={14} className="text-slate-300" />
+                              </div>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── DESKTOP SIDEBAR (>= md) ── */}
+      <div className="hidden md:flex w-[300px] flex-shrink-0 border-r border-slate-200 bg-white flex-col h-full font-sans">
       {/* Header */}
       <div className="p-4 border-b border-slate-200 flex items-center justify-between">
         <div>
@@ -359,6 +674,6 @@ export default function ChannelSidebar() {
         </ScrollArea>
       </Tabs>
       </div>
-    </MobileNavigation>
+    </>
   );
 }
