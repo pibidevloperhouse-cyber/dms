@@ -242,11 +242,11 @@ export default function PermissionsPage() {
           <div className="flex flex-wrap items-center gap-2.5">
             {/* PARTY SIDE TOGGLE */}
             {callerSide === "super_admin" ? (
-              <div className="inline-flex p-1 bg-white border border-slate-200 rounded-xl shadow-2xs">
+              <div className="inline-flex flex-wrap w-full sm:w-auto max-w-full p-1 bg-white border border-slate-200 rounded-xl shadow-2xs gap-1">
                 <button
                   type="button"
                   onClick={() => setSelectedSide("all")}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                  className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                     selectedSide === "all"
                       ? "bg-slate-900 text-white shadow-2xs"
                       : "text-slate-600 hover:text-slate-900"
@@ -257,25 +257,25 @@ export default function PermissionsPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedSide("buyer")}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
+                  className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                     selectedSide === "buyer"
                       ? "bg-sky-600 text-white shadow-2xs"
                       : "text-slate-600 hover:text-sky-700"
                   }`}
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
                   Buyer Side
                 </button>
                 <button
                   type="button"
                   onClick={() => setSelectedSide("seller")}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
+                  className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                     selectedSide === "seller"
                       ? "bg-sky-600 text-white shadow-2xs"
                       : "text-slate-600 hover:text-sky-700"
                   }`}
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
                   Seller Side
                 </button>
               </div>
@@ -287,38 +287,38 @@ export default function PermissionsPage() {
             )}
 
             {/* VIEW MODE TOGGLE (By Document | By User | By Group) */}
-            <div className="inline-flex p-1 bg-white border border-slate-200 rounded-xl shadow-2xs">
+            <div className="flex flex-wrap sm:inline-flex w-full sm:w-auto max-w-full p-1 bg-white border border-slate-200 rounded-xl shadow-2xs gap-1">
               <button
                 onClick={() => setViewMode("document")}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
+                className={`flex-auto sm:flex-initial justify-center px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   viewMode === "document"
                     ? "bg-[var(--brand)] text-white shadow-2xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                <FileText size={13} />
+                <FileText size={13} className="shrink-0" />
                 <span>By Document</span>
               </button>
               <button
                 onClick={() => setViewMode("user")}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
+                className={`flex-auto sm:flex-initial justify-center px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   viewMode === "user"
                     ? "bg-[var(--brand)] text-white shadow-2xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                <User size={13} />
+                <User size={13} className="shrink-0" />
                 <span>By User</span>
               </button>
               <button
                 onClick={() => setViewMode("role")}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
+                className={`flex-auto sm:flex-initial justify-center px-2.5 sm:px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   viewMode === "role"
                     ? "bg-[var(--brand)] text-white shadow-2xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                <Users size={13} />
+                <Users size={13} className="shrink-0" />
                 <span>By Role / Group</span>
               </button>
             </div>
@@ -327,17 +327,17 @@ export default function PermissionsPage() {
       />
 
       {/* ── B. ACTIVE DEAL METRICS BANNER ── */}
-      <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-5 text-white shadow-sm border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center backdrop-blur-md border border-white/10 shrink-0">
-            <Shield className="w-6 h-6 text-emerald-400" />
+      <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-4 sm:p-5 text-white shadow-sm border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white/10 flex items-center justify-center backdrop-blur-md border border-white/10 shrink-0">
+            <Shield className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-400" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-sm font-extrabold tracking-tight">
                 {activeDeal?.name || "Active Deal Room"}
               </h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                 {activeDeal?.stage || "Due Diligence"}
               </span>
             </div>
@@ -347,21 +347,21 @@ export default function PermissionsPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 text-xs">
           <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-center">
-            <div className="text-[10px] text-slate-400 uppercase font-semibold">Deal Documents</div>
+            <div className="text-xs text-slate-400 uppercase font-semibold">Deal Documents</div>
             <div className="text-base font-extrabold text-white mt-0.5">{stats?.totalDocuments || documents.length}</div>
           </div>
           <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-center">
-            <div className="text-[10px] text-slate-400 uppercase font-semibold">Total Members</div>
+            <div className="text-xs text-slate-400 uppercase font-semibold">Total Members</div>
             <div className="text-base font-extrabold text-white mt-0.5">{users.length}</div>
           </div>
           <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-center">
-            <div className="text-[10px] text-slate-400 uppercase font-semibold">Buyer Members</div>
+            <div className="text-xs text-slate-400 uppercase font-semibold">Buyer Members</div>
             <div className="text-base font-extrabold text-sky-400 mt-0.5">{stats?.buyerUsersCount || 0}</div>
           </div>
           <div className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-center">
-            <div className="text-[10px] text-slate-400 uppercase font-semibold">Seller Members</div>
+            <div className="text-xs text-slate-400 uppercase font-semibold">Seller Members</div>
             <div className="text-base font-extrabold text-emerald-400 mt-0.5">{stats?.sellerUsersCount || 0}</div>
           </div>
         </div>
@@ -856,14 +856,14 @@ export default function PermissionsPage() {
       {viewMode === "role" && (
         <div className="space-y-6">
           <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
-            <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-              <div className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-[var(--brand)]" />
+            <div className="p-3 sm:p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 bg-slate-50/50">
+              <div className="flex items-center gap-2 min-w-0">
+                <Users className="w-4 h-4 text-[var(--brand)] shrink-0" />
                 <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                   Deal Groups & Policy Matrix ({roleGroupMatrix.length} Groups in {activeDeal?.name})
                 </h3>
               </div>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-xs text-slate-400">
                 Click any group to see member roster and document scope
               </span>
             </div>

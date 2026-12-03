@@ -219,8 +219,8 @@ export default function ApprovalsPage() {
 
       {/* ── TOOLBAR & SEARCH ── */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200/80 rounded-2xl p-3 shadow-xs">
-        <div className="flex items-center gap-2 flex-1 min-w-[240px]">
-          <div className="relative flex-1 max-w-sm">
+        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0 w-full sm:w-auto">
+          <div className="relative w-full sm:flex-1 sm:max-w-sm">
             <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
@@ -239,12 +239,12 @@ export default function ApprovalsPage() {
             )}
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
             {["all", "pending", "overdue", "approved"].map((st) => (
               <button
                 key={st}
                 onClick={() => setFilterStatus(st)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize transition-colors cursor-pointer ${
+                className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold capitalize transition-colors cursor-pointer whitespace-nowrap ${
                   filterStatus === st
                     ? "bg-[var(--brand)] text-white shadow-2xs"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -309,16 +309,16 @@ export default function ApprovalsPage() {
                     >
                       <FileText size={20} />
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-sm font-extrabold text-slate-900 tracking-tight">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-sm font-extrabold text-slate-900 tracking-tight break-words">
                           {item.document}
                         </h3>
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                        <span className="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
                           Version: v2.4 (Latest)
                         </span>
                         {item.urgency === "High" && (
-                          <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                          <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
                             High Priority
                           </span>
                         )}
@@ -348,7 +348,7 @@ export default function ApprovalsPage() {
 
                 {/* ── C. MULTI-STEP APPROVAL CHAIN TIMELINE ── */}
                 <div className="space-y-2">
-                  <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
+                  <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
                     Sequential Approval Chain ({item.chain.length} steps):
                   </div>
 

@@ -116,7 +116,7 @@ export default function StageControlPage() {
           />
         }
         actions={
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             {/* Resolution Helper for Demo/Product Testing */}
             {!isReadyToAdvance && (
               <button
@@ -225,17 +225,19 @@ export default function StageControlPage() {
         {/* Gate Checklist (8 cols) */}
         <div className="lg:col-span-8 bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs flex flex-col justify-between space-y-4 sm:space-y-5">
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <Milestone className="w-4 h-4 text-[var(--brand)]" />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <Milestone className="w-4 h-4 text-[var(--brand)] shrink-0" />
                 <h3 className="text-sm font-bold text-slate-900">
                   {displayedStage.name} — Mandatory Gate Conditions
                 </h3>
               </div>
-              <StatusBadge
-                status={displayedStage.status === "completed" ? "completed" : isReadyToAdvance ? "completed" : "blocked"}
-                size="sm"
-              />
+              <div className="self-start sm:self-auto shrink-0">
+                <StatusBadge
+                  status={displayedStage.status === "completed" ? "completed" : isReadyToAdvance ? "completed" : "blocked"}
+                  size="sm"
+                />
+              </div>
             </div>
             {/* <p className="text-xs text-slate-500 mb-5 leading-relaxed">
               Stage gates enforce non-negotiable governance policies. Milestones must be 100% satisfied before counterparty advancement is authorized.
@@ -264,7 +266,7 @@ export default function StageControlPage() {
                     }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-start sm:items-center gap-3 min-w-0">
                         <div
                           className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
                             isComplete
@@ -276,27 +278,27 @@ export default function StageControlPage() {
                         >
                           {getSourceIcon(gate.source)}
                         </div>
-                        <div>
-                          <div className="flex items-center gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
                             <h4 className="text-xs font-bold text-slate-900">
                               {gate.title}
                             </h4>
-                            <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600">
+                            <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 self-start sm:self-auto whitespace-nowrap">
                               Source: {gate.source.toUpperCase()}
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-500 mt-0.5">
+                          <p className="text-xs text-slate-500 mt-1 sm:mt-0.5">
                             {gate.requirement}
                           </p>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
-                        <div className="text-right">
+                      <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/50">
+                        <div className="text-left sm:text-right">
                           <span className="text-xs font-bold text-slate-800">
                             {gate.satisfied} / {gate.total}
                           </span>
-                          <span className="text-[11px] text-slate-400 block">
+                          <span className="text-xs text-slate-400 block">
                             {Math.round((gate.satisfied / gate.total) * 100)}% satisfied
                           </span>
                         </div>
@@ -304,16 +306,16 @@ export default function StageControlPage() {
                       </div>
                     </div>
 
-                    <div className="mt-3 pt-2.5 border-t border-slate-200/60 flex items-center justify-between text-xs">
-                      <p className="text-[11px] text-slate-600 font-medium">
+                    <div className="mt-3 pt-2.5 border-t border-slate-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                      <p className="text-xs text-slate-600 font-medium">
                         <span className="font-bold">Audit Status:</span> {gate.details}
                       </p>
                       <Link
                         href={moduleLink.href}
-                        className="text-[11px] font-semibold text-[var(--brand)] hover:underline inline-flex items-center gap-1 shrink-0 ml-2"
+                        className="text-xs font-semibold text-[var(--brand)] hover:underline inline-flex items-center gap-1 shrink-0 self-start sm:self-center whitespace-nowrap"
                       >
                         <span>{moduleLink.label}</span>
-                        <ExternalLink size={11} />
+                        <ExternalLink size={12} />
                       </Link>
                     </div>
                   </div>

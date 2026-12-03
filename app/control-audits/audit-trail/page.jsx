@@ -377,7 +377,7 @@ export default function AuditTrailPage() {
         title="Enterprise Audit Trail"
         // subtitle="Forensic, read-only ledger capturing historical user interactions, document access, security authorizations, and administrative actions."
         badge={
-          <div className="flex items-center gap-2">
+          <div className="hidden sm:flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-300/80 shadow-2xs font-mono">
               <Shield size={13} className="text-emerald-600" />
               <span>Immutable Ledger Verified</span>
@@ -385,7 +385,11 @@ export default function AuditTrailPage() {
           </div>
         }
         actions={
-          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
+            <span className="sm:hidden inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 text-slate-800 border border-slate-300/80 shadow-2xs font-mono whitespace-nowrap truncate">
+              <Shield size={12} className="text-emerald-600 shrink-0" />
+              <span className="truncate">Ledger Verified</span>
+            </span>
             <button
               onClick={() => {
                 if (refreshAuditLogs) {
@@ -394,26 +398,26 @@ export default function AuditTrailPage() {
                 }
               }}
               disabled={isLoadingAuthLogs}
-              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap"
+              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[11px] sm:text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap"
               title="Refresh audit ledger data"
             >
-              <RotateCcw size={13} className={`text-slate-500 shrink-0 ${isLoadingAuthLogs ? "animate-spin" : ""}`} />
+              <RotateCcw size={12} className={`text-slate-500 shrink-0 ${isLoadingAuthLogs ? "animate-spin" : ""}`} />
               <span>{isLoadingAuthLogs ? "Refreshing…" : "Refresh Ledger"}</span>
             </button>
             <button
               onClick={handleExportCSV}
-              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-[11px] sm:text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
               title="Download filtered records as CSV"
             >
-              <Download size={13} className="text-slate-500 shrink-0" />
+              <Download size={12} className="text-slate-500 shrink-0" />
               <span>Export CSV</span>
             </button>
             <button
               onClick={handleExportJSON}
-              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-slate-900 hover:bg-slate-800 text-white text-[11px] sm:text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
               title="Download structured cryptographic log package"
             >
-              <FileCode2 size={13} className="shrink-0" />
+              <FileCode2 size={12} className="shrink-0" />
               <span>Export JSON Package</span>
             </button>
           </div>
@@ -434,10 +438,10 @@ export default function AuditTrailPage() {
       </div> */}
 
       {/* ── FILTER & SEARCH NAVIGATION BAR ── */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-3 sm:p-4 shadow-xs space-y-2.5 sm:space-y-3 relative z-20">
+      <div className="bg-white border border-slate-200/90 rounded-2xl p-2.5 sm:p-4 shadow-xs space-y-2 sm:space-y-3 relative z-20">
         {/* Row 1: Search */}
         <div className="relative w-full">
-          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={13} className="absolute left-3 sm:left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={searchQuery}
@@ -446,27 +450,27 @@ export default function AuditTrailPage() {
               setCurrentPage(1);
             }}
             placeholder="Search user, email, action, resource, organization, or failure reason..."
-            className="w-full pl-9 sm:pl-10 pr-9 py-2 sm:py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] font-medium text-slate-800 placeholder:text-slate-400 transition-colors shadow-2xs"
+            className="bidding-compact-input w-full pl-8 sm:pl-10 pr-8 py-1.5 sm:py-2.5 text-[11px] sm:text-xs bg-slate-50 border border-slate-200 rounded-lg sm:rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] font-medium text-slate-800 placeholder:text-slate-400 transition-colors shadow-2xs"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
             >
-              <X size={13} />
+              <X size={12} />
             </button>
           )}
         </div>
 
         {/* Row 2: Dropdowns [Deal Filter] [All Dates] [All Modules] [All Actions] [All Results] */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 pt-2 border-t border-slate-100 text-xs">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-3 pt-1.5 sm:pt-2 border-t border-slate-100 text-[11px] sm:text-xs">
           {/* Active Deal Context (Strictly Scoped - No Dropdown) */}
           {activeDeal && activeDeal.name && (
             <div
-              className="flex items-center gap-2 h-8 sm:h-9 px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-blue-50/90 border border-blue-200/90 rounded-xl font-bold text-blue-900 text-xs shadow-2xs select-none max-w-full"
+              className="flex items-center gap-1.5 h-7 sm:h-9 px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-blue-50/90 border border-blue-200/90 rounded-lg sm:rounded-xl font-bold text-blue-900 text-[11px] sm:text-xs shadow-2xs select-none max-w-full"
               title={`Active Deal: ${activeDeal.name} ${activeDeal.projectName ? `(${activeDeal.projectName})` : ""}`}
             >
-              <Briefcase size={13} className="text-blue-600 shrink-0" />
+              <Briefcase size={12} className="text-blue-600 shrink-0" />
               <span className="truncate max-w-[240px]">
                 {activeDeal.name} {activeDeal.projectName ? `(${activeDeal.projectName})` : ""}
               </span>
@@ -475,9 +479,9 @@ export default function AuditTrailPage() {
 
           {/* Party Side Filtering: Super Admin Toggle vs Buyer/Seller Security Lock */}
           {!isMounted ? (
-            <div className="h-8 sm:h-9 w-full sm:w-64 bg-slate-100/80 rounded-xl animate-pulse" />
+            <div className="h-7 sm:h-9 w-full sm:w-64 bg-slate-100/80 rounded-lg sm:rounded-xl animate-pulse" />
           ) : callerSide === "super_admin" ? (
-            <div className="inline-flex w-full sm:w-auto p-0.5 bg-slate-100 rounded-xl border border-slate-200/90 shadow-2xs">
+            <div className="inline-flex w-full sm:w-auto p-0.5 bg-slate-100 rounded-lg sm:rounded-xl border border-slate-200/90 shadow-2xs">
               <button
                 type="button"
                 onClick={() => {
@@ -485,7 +489,7 @@ export default function AuditTrailPage() {
                   setCurrentPage(1);
                   refreshAuditLogs(selectedDealId, "buyer");
                 }}
-                className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                className={`flex-1 sm:flex-initial justify-center px-2 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-bold rounded-md sm:rounded-lg transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   selectedSide === "buyer"
                     ? "bg-sky-600 text-white shadow-xs"
                     : "text-slate-600 hover:text-sky-700"
@@ -493,7 +497,7 @@ export default function AuditTrailPage() {
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
                 <span>Buyer Side</span>
-                <span className={`px-1.5 py-0.2 rounded-full text-xs font-mono ${
+                <span className={`px-1.5 py-0.2 rounded-full text-[10px] sm:text-xs font-mono ${
                   selectedSide === "buyer" ? "bg-sky-700 text-white" : "bg-slate-200 text-slate-700"
                 }`}>
                   {sideCounts.buyer}
@@ -506,7 +510,7 @@ export default function AuditTrailPage() {
                   setCurrentPage(1);
                   refreshAuditLogs(selectedDealId, "seller");
                 }}
-                className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                className={`flex-1 sm:flex-initial justify-center px-2 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-bold rounded-md sm:rounded-lg transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   selectedSide === "seller"
                     ? "bg-sky-600 text-white shadow-xs"
                     : "text-slate-600 hover:text-sky-700"
@@ -514,7 +518,7 @@ export default function AuditTrailPage() {
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
                 <span>Seller Side</span>
-                <span className={`px-1.5 py-0.2 rounded-full text-xs font-mono ${
+                <span className={`px-1.5 py-0.2 rounded-full text-[10px] sm:text-xs font-mono ${
                   selectedSide === "seller" ? "bg-sky-700 text-white" : "bg-slate-200 text-slate-700"
                 }`}>
                   {sideCounts.seller}
@@ -522,18 +526,18 @@ export default function AuditTrailPage() {
               </button>
             </div>
           ) : callerSide === "buyer" ? (
-            <div className="flex items-center gap-2 h-8 sm:h-9 px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-sky-50 border border-sky-200/90 rounded-xl text-sky-800 font-bold text-xs shadow-2xs select-none">
+            <div className="flex items-center gap-1.5 h-7 sm:h-9 px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-sky-50 border border-sky-200/90 rounded-lg sm:rounded-xl text-sky-800 font-bold text-[11px] sm:text-xs shadow-2xs select-none">
               <span className="w-2 h-2 rounded-full bg-sky-500 animate-pulse" />
               <span>Buyer View</span>
             </div>
           ) : (
-            <div className="flex items-center gap-2 h-8 sm:h-9 px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-sky-50 border border-sky-200/90 rounded-xl text-sky-800 font-bold text-xs shadow-2xs select-none">
+            <div className="flex items-center gap-1.5 h-7 sm:h-9 px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-sky-50 border border-sky-200/90 rounded-lg sm:rounded-xl text-sky-800 font-bold text-[11px] sm:text-xs shadow-2xs select-none">
               <span className="w-2 h-2 rounded-full bg-sky-500 animate-pulse" />
               <span>Seller View</span>
             </div>
           )}
 
-          <div className="grid grid-cols-2 sm:contents gap-2 w-full sm:w-auto">
+          <div className="grid grid-cols-2 sm:contents gap-1.5 sm:gap-2 w-full sm:w-auto">
             {/* All Dates */}
             <div className="relative min-w-0">
               <select
@@ -542,7 +546,7 @@ export default function AuditTrailPage() {
                   setSelectedDateRange(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full sm:w-auto max-w-full h-8 sm:h-9 px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-[var(--brand)] cursor-pointer text-xs transition-colors truncate"
+                className="bidding-compact-input w-full sm:w-auto max-w-full h-7 sm:h-9 px-2 sm:px-3.5 py-1 sm:py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-lg sm:rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-[var(--brand)] cursor-pointer text-[11px] sm:text-xs transition-colors truncate"
               >
                 <option value="all">All Dates</option>
                 <option value="today">Today Only</option>
@@ -564,7 +568,7 @@ export default function AuditTrailPage() {
                   }
                   setCurrentPage(1);
                 }}
-                className="w-full sm:w-auto max-w-full h-8 sm:h-9 px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-[var(--brand)] cursor-pointer text-xs transition-colors truncate"
+                className="bidding-compact-input w-full sm:w-auto max-w-full h-7 sm:h-9 px-2 sm:px-3.5 py-1 sm:py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-lg sm:rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-[var(--brand)] cursor-pointer text-[11px] sm:text-xs transition-colors truncate"
               >
                 <option value="all">All Modules</option>
                 {uniqueModules.map((m) => (
@@ -584,7 +588,7 @@ export default function AuditTrailPage() {
                     setSelectedStage(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className={`w-full sm:w-auto max-w-full h-8 sm:h-9 px-2.5 sm:px-3.5 py-1 sm:py-1.5 border rounded-xl font-semibold cursor-pointer text-xs transition-colors truncate ${
+                  className={`bidding-compact-input w-full sm:w-auto max-w-full h-7 sm:h-9 px-2 sm:px-3.5 py-1 sm:py-1.5 border rounded-lg sm:rounded-xl font-semibold cursor-pointer text-[11px] sm:text-xs transition-colors truncate ${
                     selectedStage !== "all"
                       ? "bg-emerald-50 border-emerald-300 text-emerald-800 font-bold"
                       : "bg-slate-50 hover:bg-slate-100/80 border-slate-200 text-slate-700 focus:outline-none focus:border-[var(--brand)]"
@@ -608,7 +612,7 @@ export default function AuditTrailPage() {
                   setSelectedAction(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full sm:w-auto max-w-full sm:max-w-[220px] h-8 sm:h-9 px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-[var(--brand)] cursor-pointer text-xs transition-colors truncate"
+                className="bidding-compact-input w-full sm:w-auto max-w-full sm:max-w-[220px] h-7 sm:h-9 px-2 sm:px-3.5 py-1 sm:py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-lg sm:rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-[var(--brand)] cursor-pointer text-[11px] sm:text-xs transition-colors truncate"
               >
                 <option value="all">All Actions</option>
                 {uniqueActions.map((act) => (
@@ -627,7 +631,7 @@ export default function AuditTrailPage() {
                   setSelectedResult(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full sm:w-auto max-w-full h-8 sm:h-9 px-2.5 sm:px-3.5 py-1 sm:py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-[var(--brand)] cursor-pointer text-xs transition-colors truncate"
+                className="bidding-compact-input w-full sm:w-auto max-w-full h-7 sm:h-9 px-2 sm:px-3.5 py-1 sm:py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-lg sm:rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-[var(--brand)] cursor-pointer text-[11px] sm:text-xs transition-colors truncate"
               >
                 <option value="all">All Results</option>
                 <option value="Success">Success</option>
@@ -642,9 +646,9 @@ export default function AuditTrailPage() {
           {hasActiveFilters && (
             <button
               onClick={handleResetFilters}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl border border-rose-200 transition-colors ml-auto cursor-pointer"
+              className="flex items-center gap-1 px-2.5 sm:px-3.5 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg sm:rounded-xl border border-rose-200 transition-colors ml-auto cursor-pointer"
             >
-              <RotateCcw size={12} />
+              <RotateCcw size={11} />
               <span>Reset Filters</span>
             </button>
           )}
@@ -789,15 +793,15 @@ export default function AuditTrailPage() {
 
         {/* ── CLIENT-SIDE PAGINATION TOOLBAR ── */}
         <div className="px-3 sm:px-5 py-3 sm:py-3.5 bg-slate-50/70 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 text-xs">
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-slate-500">
-            <span>
-              Showing <span className="font-bold text-slate-800">{(currentPage - 1) * pageSize + 1}</span> to{" "}
+          <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2 sm:gap-3 text-slate-500 w-full sm:w-auto">
+            <span className="text-[11px] sm:text-xs">
+              Showing <span className="font-bold text-slate-800">{totalRecords === 0 ? 0 : (currentPage - 1) * pageSize + 1}</span> to{" "}
               <span className="font-bold text-slate-800">{Math.min(currentPage * pageSize, totalRecords)}</span> of{" "}
               <span className="font-bold text-slate-800">{totalRecords}</span> events
             </span>
 
-            <div className="flex items-center gap-1.5 sm:ml-2">
-              <span className="text-slate-400">Rows:</span>
+            <div className="flex items-center gap-1 sm:gap-1.5 sm:ml-2">
+              <span className="text-slate-400 text-[11px] sm:text-xs">Rows:</span>
               {[10, 25, 50].map((sz) => (
                 <button
                   key={sz}
@@ -805,7 +809,7 @@ export default function AuditTrailPage() {
                     setPageSize(sz);
                     setCurrentPage(1);
                   }}
-                  className={`px-2 py-0.5 rounded text-xs font-semibold cursor-pointer ${
+                  className={`px-2 py-0.5 rounded text-[11px] sm:text-xs font-semibold cursor-pointer ${
                     pageSize === sz
                       ? "bg-[var(--brand)] text-white font-bold"
                       : "bg-slate-200 text-slate-600 hover:bg-slate-300"
@@ -818,40 +822,65 @@ export default function AuditTrailPage() {
           </div>
 
           {/* Navigation pagination buttons */}
-          <div className="flex items-center gap-1 self-end sm:self-center">
+          <div className="flex items-center justify-between sm:justify-end gap-1 w-full sm:w-auto">
             <button
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="px-2 sm:px-1.5 h-7 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold"
               title="Previous Page"
             >
-              <ChevronLeft size={14} />
+              <ChevronLeft size={13} />
+              <span className="sm:hidden">Prev</span>
             </button>
 
-            {Array.from({ length: totalPages }).map((_, i) => {
-              const pNum = i + 1;
-              return (
-                <button
-                  key={pNum}
-                  onClick={() => setCurrentPage(pNum)}
-                  className={`w-7 h-7 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                    currentPage === pNum
-                      ? "bg-[var(--brand)] text-white shadow-2xs"
-                      : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
-                  }`}
-                >
-                  {pNum}
-                </button>
-              );
-            })}
+            <div className="flex items-center gap-1">
+              {Array.from({ length: totalPages })
+                .map((_, i) => i + 1)
+                .filter(
+                  (pNum) =>
+                    pNum === 1 ||
+                    pNum === totalPages ||
+                    Math.abs(pNum - currentPage) <= 1
+                )
+                .reduce((acc, pNum, idx, arr) => {
+                  if (idx > 0 && pNum - arr[idx - 1] > 1) {
+                    acc.push(`ellipsis-${pNum}`);
+                  }
+                  acc.push(pNum);
+                  return acc;
+                }, [])
+                .map((item) =>
+                  typeof item === "string" ? (
+                    <span
+                      key={item}
+                      className="px-1 text-slate-400 text-[11px] sm:text-xs select-none"
+                    >
+                      …
+                    </span>
+                  ) : (
+                    <button
+                      key={item}
+                      onClick={() => setCurrentPage(item)}
+                      className={`w-7 h-7 rounded-lg text-[11px] sm:text-xs font-bold transition-colors cursor-pointer ${
+                        currentPage === item
+                          ? "bg-[var(--brand)] text-white shadow-2xs"
+                          : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  )
+                )}
+            </div>
 
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="px-2 sm:px-1.5 h-7 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold"
               title="Next Page"
             >
-              <ChevronRight size={14} />
+              <span className="sm:hidden">Next</span>
+              <ChevronRight size={13} />
             </button>
           </div>
         </div>

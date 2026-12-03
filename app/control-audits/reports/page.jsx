@@ -898,7 +898,7 @@ export default function ReportsPage() {
                 </button>
               </div>
 
-              <form onSubmit={handleScheduleSubmit} className="p-6 space-y-4 text-xs">
+              <form onSubmit={handleScheduleSubmit} className="p-4 sm:p-6 space-y-4 text-xs">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">
                     Report Title *
@@ -909,11 +909,11 @@ export default function ReportsPage() {
                     value={scheduleForm.title}
                     onChange={(e) => setScheduleForm({ ...scheduleForm, title: e.target.value })}
                     placeholder="e.g., Weekly Buyer Diligence Velocity Briefing"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] text-slate-800 font-medium"
+                    className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] text-slate-800 font-medium"
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block font-bold text-slate-700 mb-1">
                       Category
@@ -921,7 +921,7 @@ export default function ReportsPage() {
                     <select
                       value={scheduleForm.category}
                       onChange={(e) => setScheduleForm({ ...scheduleForm, category: e.target.value })}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] text-slate-800 font-medium"
+                      className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] text-slate-800 font-medium"
                     >
                       <option value="Governance">Governance</option>
                       <option value="Due Diligence">Due Diligence</option>
@@ -936,7 +936,7 @@ export default function ReportsPage() {
                     <select
                       value={scheduleForm.frequency}
                       onChange={(e) => setScheduleForm({ ...scheduleForm, frequency: e.target.value })}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] text-slate-800 font-medium"
+                      className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] text-slate-800 font-medium"
                     >
                       <option value="Daily 08:00 UTC">Daily at 08:00 UTC</option>
                       <option value="Weekly (Every Monday)">Weekly (Every Monday)</option>

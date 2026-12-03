@@ -16,7 +16,7 @@ export default function PageHeader({
     <div className={`mb-4 sm:mb-6 font-sans ${className}`}>
       {/* Breadcrumbs */}
       {breadcrumbs.length > 0 && (
-        <nav className="flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-400 mb-1.5 sm:mb-2 flex-wrap">
+        <nav className="flex items-center gap-1.5 text-xs text-slate-400 mb-1.5 sm:mb-2 flex-wrap">
           <Link
             href="/control-audits"
             className="hover:text-[var(--brand)] transition-colors font-medium"
