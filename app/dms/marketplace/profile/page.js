@@ -3,13 +3,14 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FaArrowLeft, FaSearch, FaCheck, FaShieldAlt, FaLink, FaArrowRight, FaLock, FaBriefcase, FaPowerOff, FaEllipsisV, FaMapMarkerAlt, FaRegBookmark, FaFilter, FaChevronDown, FaRedoAlt, FaThLarge, FaUser, FaUserCircle, FaSignOutAlt, FaRegBell, FaBell, FaHandshake, FaEnvelope, FaBuilding, FaPhone, FaGlobe, FaEdit, FaCheckCircle, FaTimes, FaChartLine, FaFolderOpen, FaRegClock, FaPlus, FaDatabase, FaCog } from "react-icons/fa";
+import { FaArrowLeft, FaSearch, FaCheck, FaShieldAlt, FaLink, FaArrowRight, FaLock, FaBriefcase, FaPowerOff, FaEllipsisV, FaMapMarkerAlt, FaRegBookmark, FaFilter, FaChevronDown, FaRedoAlt, FaThLarge, FaUser, FaUserCircle, FaSignOutAlt, FaRegBell, FaBell, FaHandshake, FaEnvelope, FaBuilding, FaPhone, FaGlobe, FaEdit, FaCheckCircle, FaTimes, FaChartLine, FaFolderOpen, FaRegClock, FaPlus, FaDatabase, FaCog, FaCalendarAlt } from "react-icons/fa";
 
 export default function ProfilePage() {
   const [userRole, setUserRole] = useState(null);
   const [userName, setUserName] = useState('');
   const [userEmail, setUserEmail] = useState('');
   const [userPhone, setUserPhone] = useState('');
+  const [showCompanyDetails, setShowCompanyDetails] = useState(true);
   const [userCompanyName, setUserCompanyName] = useState('');
   const [userIndustry, setUserIndustry] = useState('');
   const [activeTab, setActiveTab] = useState('profile');
@@ -621,37 +622,45 @@ export default function ProfilePage() {
 
         {/* Logged-in Profile View */}
         {userRole && activeTab === 'profile' && (
-          <div className="pt-8 px-4 md:px-8 lg:px-12 max-w-[1500px] w-full mx-auto pb-20">
+          <div className="relative pt-5 md:pt-8 px-4 md:px-8 lg:px-12 max-w-[1500px] w-full mx-auto pb-20 overflow-hidden">
+            {/* Subtle top mint wave backdrop */}
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#eaf7f4]/80 via-[#f3fbf9]/50 to-transparent -z-10" />
+
             {/* Profile Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-6">
-              <div className="space-y-2">
-                <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">
+            <div className="flex items-start justify-between gap-3 mb-5 md:mb-8">
+              <div className="space-y-1 min-w-0">
+                <h1 className="text-[22px] md:text-3xl font-extrabold tracking-tight text-gray-900">
                   Your Profile
                 </h1>
-                <p className="text-gray-500 text-sm md:text-base">Manage your personal information, company details, and preferences.</p>
+                {/* <p className="text-gray-500 text-[11px] sm:text-sm md:text-base leading-snug md:leading-relaxed">
+                  Manage your personal information, company details, and preferences.
+                </p> */}
               </div>
-              <div className="flex items-center gap-3">
-                <button onClick={() => setIsEditingProfile(true)} className="flex items-center gap-2 bg-[#008f70] hover:bg-[#007058] text-white px-5 py-2.5 rounded-lg text-sm font-bold transition-colors shadow-sm">
-                  <FaEdit /> Edit Profile
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setIsEditingProfile(true)}
+                className="shrink-0 flex items-center gap-1.5 sm:gap-2 bg-[#008f70] hover:bg-[#007058] text-white px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-colors shadow-sm cursor-pointer mt-0.5"
+              >
+                <FaEdit />
+                <span>Edit Profile</span>
+              </button>
             </div>
 
-            <div className="flex flex-col lg:flex-row gap-8">
+            <div className="flex flex-col lg:flex-row gap-4 md:gap-8">
               {/* Left Column: User Summary Card */}
               <div className="lg:w-1/3">
-                <div className="bg-white rounded-xl shadow-[0_4px_20px_rgb(0,0,0,0.03)] border border-gray-200 overflow-hidden sticky top-[96px]">
+                <div className="bg-white rounded-2xl shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-gray-200/80 overflow-hidden lg:sticky lg:top-[96px]">
                   {/* Cover Photo Area */}
-                  <div className="h-24 bg-gradient-to-r from-teal-500 to-teal-700 w-full relative"></div>
+                  <div className="h-[72px] md:h-24 bg-gradient-to-r from-[#00c49a] via-[#009677] to-[#00634e] w-full relative"></div>
 
                   {/* Profile Info */}
-                  <div className="px-6 pb-6 pt-0 relative flex flex-col items-center text-center">
-                    <div className="w-32 h-32 bg-white rounded-full p-1.5 -mt-16 mb-4 shadow-md relative z-10 flex items-center justify-center">
-                      <div className="w-full h-full bg-gray-100 rounded-full flex items-center justify-center text-teal-700 font-bold text-5xl">
+                  <div className="px-4 sm:px-6 pb-5 pt-0 relative flex flex-col items-center text-center">
+                    <div className="w-[88px] h-[88px] md:w-32 md:h-32 bg-white rounded-full p-1.5 -mt-11 md:-mt-16 mb-2.5 md:mb-4 shadow-md relative z-10 flex items-center justify-center">
+                      <div className="w-full h-full bg-[#f1f5f7] rounded-full flex items-center justify-center text-[#006e58] font-extrabold text-3xl md:text-5xl tracking-tight">
                         {userName ? userName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() : 'VP'}
                       </div>
                       {verificationStatus === 'verified' ? (
-                        <div className="absolute bottom-0 right-0 w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-sm overflow-hidden border border-gray-100">
+                        <div className="absolute -bottom-0.5 -right-0.5 w-8 h-8 md:w-12 md:h-12 rounded-full bg-white flex items-center justify-center shadow-sm overflow-hidden border border-gray-100">
                           <img src="/verified-badge-green.png" alt="Verified" className="w-[115%] h-[115%] object-cover mix-blend-multiply" />
                         </div>
                       ) : (
@@ -659,102 +668,118 @@ export default function ProfilePage() {
                       )}
                     </div>
 
-                    <h2 className="text-xl font-bold text-gray-900">{userName || 'Vairajothi P.'}</h2>
-                    <p className="text-sm font-medium text-teal-600 mb-4">{userRole === 'admin' ? 'Super Admin' : (userRole || 'Buyer')} at {userCompanyName || 'PiBi Tech'}</p>
+                    <h2 className="text-lg md:text-xl font-extrabold text-gray-900">{userName || 'Vairajothi P.'}</h2>
+                    <p className="text-xs sm:text-sm font-semibold text-[#008f70] mb-4 capitalize">
+                      {userRole === 'admin' ? 'Super Admin' : (userRole || 'Buyer')} at {userCompanyName || 'PiBi Tech'}
+                    </p>
 
-                    <div className="w-full flex flex-col gap-3 text-sm text-gray-600 text-left mt-2 border-t border-gray-100 pt-5">
-                      <div className="flex items-center gap-3">
-                        <FaEnvelope className="text-gray-400 w-4 h-4" />
-                        <span className="truncate">{userEmail}</span>
+                    {/* Contact Info: stacked one by one */}
+                    <div className="w-full flex flex-col items-start gap-2.5 md:gap-3 text-xs sm:text-sm text-gray-600 text-left border-t border-gray-100 pt-4">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <FaEnvelope className="text-gray-400 w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
+                        <span className="break-all">{userEmail}</span>
                       </div>
-                      <div className="flex items-center gap-3">
-                        <FaPhone className="text-gray-400 w-4 h-4" />
+                      <div className="flex items-center gap-3 min-w-0">
+                        <FaPhone className="text-gray-400 w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
                         <span>{userPhone || 'Null'}</span>
                       </div>
-                      <div className="flex items-center gap-3">
-                        <FaMapMarkerAlt className="text-gray-400 w-4 h-4" />
+                      <div className="flex items-center gap-3 min-w-0">
+                        <FaMapMarkerAlt className="text-gray-400 w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" />
                         <span>Null</span>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="bg-gray-50 p-4 border-t border-gray-200 flex justify-between items-center text-xs text-gray-500 font-medium">
-                    <span>Member since</span>
-                    <span>Sep 2026</span>
+                    {/* Member Since Pill Row */}
+                    <div className="w-full mt-4 bg-[#f4f7f9] px-3.5 py-2.5 rounded-xl border border-gray-200/60 flex justify-between items-center text-xs text-gray-600 font-semibold">
+                      <span className="flex items-center gap-2 text-gray-500">
+                        <FaCalendarAlt className="text-gray-400" />
+                        <span>Member since</span>
+                      </span>
+                      <span className="text-gray-800">Sep 2026</span>
+                    </div>
                   </div>
                 </div>
               </div>
 
               {/* Right Column: Detailed Sections */}
-              <div className="lg:w-2/3 flex flex-col gap-6">
+              <div className="lg:w-2/3 flex flex-col gap-4 md:gap-6">
 
                 {/* Company Details */}
-                <div className="bg-white rounded-xl shadow-[0_4px_20px_rgb(0,0,0,0.03)] border border-gray-200 p-6 md:p-8">
-                  <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-                    <FaBuilding className="text-teal-600" /> Company Details
-                  </h3>
+                <div className="bg-white rounded-2xl shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-gray-200/80 p-4 sm:p-5 md:p-8">
+                  <button
+                    type="button"
+                    onClick={() => setShowCompanyDetails((v) => !v)}
+                    className="w-full flex items-center justify-between text-left cursor-pointer md:cursor-default"
+                  >
+                    <h3 className="text-[15px] md:text-lg font-bold text-gray-900 flex items-center gap-2">
+                      <FaBuilding className="text-[#008f70]" /> Company Details
+                    </h3>
+                    <FaChevronDown className={`md:hidden text-gray-500 text-xs transition-transform ${showCompanyDetails ? 'rotate-180' : ''}`} />
+                  </button>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-8">
-                    <div>
-                      <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">Company Name</p>
-                      <p className="font-semibold text-gray-800 text-sm">{userCompanyName || profileData.companyName}</p>
+                  {showCompanyDetails && (
+                    <div className="mt-4 md:mt-6 rounded-xl border border-gray-100 bg-[#f8fafc]/80 overflow-hidden grid grid-cols-2">
+                      <div className="p-3.5 md:p-5 border-b border-r border-gray-100 min-w-0">
+                        <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Company Name</p>
+                        <p className="font-bold text-gray-900 text-xs sm:text-sm break-words">{userCompanyName || profileData.companyName}</p>
+                      </div>
+                      <div className="p-3.5 md:p-5 border-b border-gray-100 min-w-0">
+                        <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Industry</p>
+                        <p className="font-bold text-gray-900 text-xs sm:text-sm break-words">{userIndustry || profileData.industry}</p>
+                      </div>
+                      <div className="p-3.5 md:p-5 border-r border-gray-100 min-w-0">
+                        <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Website</p>
+                        <a href="#" className="font-semibold text-[#008f70] hover:text-[#007058] text-xs sm:text-sm flex items-center gap-1.5 break-all">
+                          <FaGlobe className="shrink-0" /> <span>{profileData.website}</span>
+                        </a>
+                      </div>
+                      <div className="p-3.5 md:p-5 min-w-0">
+                        <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Company Size</p>
+                        <p className="font-bold text-gray-900 text-xs sm:text-sm break-words">{profileData.size}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">Industry</p>
-                      <p className="font-semibold text-gray-800 text-sm">{userIndustry || profileData.industry}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">Website</p>
-                      <a href="#" className="font-medium text-teal-600 hover:text-teal-700 text-sm flex items-center gap-1.5">
-                        <FaGlobe /> {profileData.website}
-                      </a>
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1.5">Company Size</p>
-                      <p className="font-semibold text-gray-800 text-sm">{profileData.size}</p>
-                    </div>
-                  </div>
+                  )}
                 </div>
 
                 {/* Investment / Acquisition Mandate */}
-                <div className="bg-white rounded-xl shadow-[0_4px_20px_rgb(0,0,0,0.03)] border border-gray-200 p-6 md:p-8">
-                  <div className="flex justify-between items-center mb-6">
-                    <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                      <FaBriefcase className="text-teal-600" /> Investment Mandate
+                <div className="bg-white rounded-2xl shadow-[0_4px_20px_rgb(0,0,0,0.04)] border border-gray-200/80 p-4 sm:p-5 md:p-8">
+                  <div className="flex justify-between items-center mb-3.5 md:mb-6">
+                    <h3 className="text-[15px] md:text-lg font-bold text-gray-900 flex items-center gap-2">
+                      <FaBriefcase className="text-[#008f70]" /> Investment Mandate
                     </h3>
-                    <span className="bg-teal-50 text-teal-700 text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Active</span>
+                    <span className="bg-[#e6fbf2] text-[#008f70] text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider">Active</span>
                   </div>
 
-                  <p className="text-sm text-gray-600 mb-6 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-gray-600 mb-4 md:mb-6 leading-relaxed">
                     {profileData.mandate}
                   </p>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">
-                      <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Target Sectors</p>
-                      <div className="flex flex-wrap gap-2">
-                        <span className="bg-white border border-gray-200 text-gray-700 text-xs px-2.5 py-1 rounded-md font-medium">SaaS</span>
-                        <span className="bg-white border border-gray-200 text-gray-700 text-xs px-2.5 py-1 rounded-md font-medium">FinTech</span>
-                        <span className="bg-white border border-gray-200 text-gray-700 text-xs px-2.5 py-1 rounded-md font-medium">AI/ML</span>
+                  <div className="grid grid-cols-2 gap-3 md:gap-5">
+                    <div className="bg-[#f8fafc] p-3.5 md:p-4 rounded-xl border border-gray-100 min-w-0">
+                      <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Target Sectors</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        <span className="bg-white border border-gray-200 text-gray-700 text-[11px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg font-medium">SaaS</span>
+                        <span className="bg-white border border-gray-200 text-gray-700 text-[11px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg font-medium">FinTech</span>
+                        <span className="bg-white border border-gray-200 text-gray-700 text-[11px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg font-medium">AI/ML</span>
                       </div>
                     </div>
 
-                    <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">
-                      <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Revenue Range</p>
-                      <p className="font-semibold text-gray-800 text-sm">$5M - $50M ARR</p>
+                    <div className="bg-[#f8fafc] p-3.5 md:p-4 rounded-xl border border-gray-100 min-w-0">
+                      <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Revenue Range</p>
+                      <p className="font-extrabold text-gray-900 text-xs sm:text-sm">$5M &ndash; $50M ARR</p>
                     </div>
 
-                    <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">
-                      <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Geographies</p>
-                      <div className="flex flex-wrap gap-2">
-                        <span className="bg-white border border-gray-200 text-gray-700 text-xs px-2.5 py-1 rounded-md font-medium">North America</span>
-                        <span className="bg-white border border-gray-200 text-gray-700 text-xs px-2.5 py-1 rounded-md font-medium">Europe (UK/DACH)</span>
+                    <div className="bg-[#f8fafc] p-3.5 md:p-4 rounded-xl border border-gray-100 min-w-0">
+                      <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Geographies</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        <span className="bg-white border border-gray-200 text-gray-700 text-[11px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg font-medium">North America</span>
+                        <span className="bg-white border border-gray-200 text-gray-700 text-[11px] sm:text-xs px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg font-medium">Europe (UK/DACH)</span>
                       </div>
                     </div>
 
-                    <div className="bg-gray-50 p-4 rounded-lg border border-gray-100">
-                      <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Deal Types</p>
-                      <p className="font-semibold text-gray-800 text-sm">Majority Buyout, Growth Equity</p>
+                    <div className="bg-[#f8fafc] p-3.5 md:p-4 rounded-xl border border-gray-100 min-w-0">
+                      <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Deal Types</p>
+                      <p className="font-bold text-gray-900 text-xs sm:text-sm">Majority Buyout, Growth Equity</p>
                     </div>
                   </div>
                 </div>

@@ -184,10 +184,7 @@ export default function MarketplaceLayout({ children }) {
     { href: "/dms/marketplace/inbox", label: "Messages", icon: FaEnvelope },
     { href: "/dms/marketplace/workspace", label: "My Deals", icon: FaBriefcase },
     ...(userRole === "seller"
-      ? [
-          { href: "/dms/marketplace/teaser", label: "Documents", icon: FaFileAlt },
-          { href: "/dms/marketplace/templates", label: "Message Templates", icon: FaChartLine },
-        ]
+      ? [{ href: "/dms/marketplace/teaser", label: "Documents", icon: FaFileAlt }]
       : [{ href: "/dms/marketplace/my_teaser", label: "Documents", icon: FaFileAlt }]),
   ];
 
@@ -236,14 +233,6 @@ export default function MarketplaceLayout({ children }) {
               {getIsActive('/dms/marketplace/teaser') && <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#008f70] rounded-r-md"></div>}
               <div className={`${getIsActive('/dms/marketplace/teaser') ? 'bg-[#1f2937]' : ''} p-2.5 rounded-lg hover:bg-[#1f2937] transition-colors`}>
                 <FaBriefcase className={`${getIsActive('/dms/marketplace/teaser') ? 'text-gray-200' : 'text-gray-400 group-hover:text-white transition-colors'} w-[20px] h-[20px]`} />
-              </div>
-            </Link>
-          )}
-          {userRole === 'seller' && (
-            <Link href="/dms/marketplace/templates" className="relative p-3 w-full flex justify-center text-white group mt-1" title="Message Templates">
-              {getIsActive('/dms/marketplace/templates') && <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#008f70] rounded-r-md"></div>}
-              <div className={`${getIsActive('/dms/marketplace/templates') ? 'bg-[#1f2937]' : ''} p-2.5 rounded-lg hover:bg-[#1f2937] transition-colors`}>
-                <FaFileAlt className={`${getIsActive('/dms/marketplace/templates') ? 'text-gray-200' : 'text-gray-400 group-hover:text-white transition-colors'} w-[20px] h-[20px]`} />
               </div>
             </Link>
           )}

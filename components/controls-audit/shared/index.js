@@ -5,4 +5,5 @@ export { default as AuditEventRow, getActionIcon, formatAuditDate } from "./Audi
 export { default as FilterBar } from "./FilterBar";
 export { default as PageHeader } from "./PageHeader";
 export { default as DetailDrawer } from "./DetailDrawer";
+export { default as CompactSelect } from "./CompactSelect";
 export { LoadingState, EmptyState, ErrorState, NoAccessState } from "./UIStates";
