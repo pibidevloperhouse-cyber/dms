@@ -288,6 +288,454 @@ function AccessPageContent() {
     // 🔥 YOUR UI BEGINS HERE: EXACTLY UNTOUCHED. NO CHANGES.
     return (
         <div className="relative flex w-full h-full bg-[#F8F9FB] overflow-hidden text-slate-800 font-sans">
+            {/* ── MOBILE VIEW (< md) ── */}
+            <div className="md:hidden w-full h-full overflow-y-auto px-3 py-3 space-y-3 pb-24">
+                {/* Top Back + Title */}
+                <div className="flex items-center gap-2.5">
+                    <button
+                        type="button"
+                        onClick={() => router.back()}
+                        className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 shadow-2xs shrink-0"
+                        aria-label="Go back"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="m15 18-6-6 6-6" />
+                        </svg>
+                    </button>
+                    <h1 className="text-sm font-bold text-slate-900">Access Control</h1>
+                </div>
+
+                {/* DATA ROOM GROUPS Card */}
+                <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                    <div className="px-3.5 py-2.5 border-b border-slate-100 flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                            </svg>
+                        </div>
+                        <div className="min-w-0">
+                            <p className="text-xs font-bold text-slate-700 uppercase tracking-wider">Data Room Groups</p>
+                            <p className="text-xs text-slate-400">{groups.length} group{groups.length !== 1 ? 's' : ''}</p>
+                        </div>
+                    </div>
+
+                    <div className="p-2.5 space-y-1.5">
+                        {(() => {
+                            const allKnownDepts = Array.from(new Set(
+                                groups.map(g => g.department || 'General').filter(Boolean)
+                            ));
+
+                            if (allKnownDepts.length === 0) {
+                                return (
+                                    <div className="px-3 py-4 text-center text-xs text-slate-400 italic">
+                                        No groups found
+                                    </div>
+                                );
+                            }
+
+                            return allKnownDepts.map(deptName => {
+                                const deptGroups = groups.filter(g => (g.department || 'General').toLowerCase() === deptName.toLowerCase());
+                                const isDeptExpanded = !!expandedDepts[deptName];
+
+                                return (
+                                    <div key={`mob_${deptName}`} className="rounded-xl border border-slate-100 overflow-hidden">
+                                        <button
+                                            type="button"
+                                            onClick={() => toggleDept(deptName)}
+                                            className={`w-full flex items-center justify-between px-3 py-2 text-left transition-colors ${
+                                                isDeptExpanded ? 'bg-slate-50 text-slate-900 font-bold' : 'bg-white text-slate-700 hover:bg-slate-50 font-semibold'
+                                            }`}
+                                        >
+                                            <div className="flex items-center gap-2 min-w-0">
+                                                <span className="text-xs capitalize truncate">{deptName}</span>
+                                                <span className="text-xs text-slate-400 font-medium">({deptGroups.length})</span>
+                                            </div>
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                width="14"
+                                                height="14"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="2.2"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                className={`text-slate-400 transition-transform shrink-0 ${isDeptExpanded ? 'rotate-90 text-slate-700' : ''}`}
+                                            >
+                                                <polyline points="9 18 15 12 9 6" />
+                                            </svg>
+                                        </button>
+
+                                        {isDeptExpanded && (
+                                            <div className="p-2 pt-1 space-y-1.5 bg-white">
+                                                {deptGroups.length === 0 ? (
+                                                    <div className="py-1.5 px-2 text-xs text-slate-400 italic">No groups in this department</div>
+                                                ) : (
+                                                    deptGroups.map(group => {
+                                                        const isActive = selectedGroup === group.id;
+                                                        const isGroupExpanded = expandedGroups.has(group.id);
+                                                        const members = groupMembers[group.id] || [];
+
+                                                        return (
+                                                            <div key={`mob_grp_${group.id}`} className="space-y-1">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        setSelectedGroup(group.id);
+                                                                        setExpandedGroups(prev => new Set(prev).add(group.id));
+                                                                    }}
+                                                                    className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left transition-all ${
+                                                                        isActive ? 'bg-slate-50 text-slate-800 border border-slate-200 shadow-2xs' : 'bg-slate-50 text-slate-700 hover:bg-slate-100'
+                                                                    }`}
+                                                                >
+                                                                    <div className="flex items-center gap-2 min-w-0">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 opacity-90">
+                                                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                                                        </svg>
+                                                                        <span className="text-xs font-bold truncate">{group.name}</span>
+                                                                    </div>
+                                                                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-full shrink-0 ${
+                                                                        isActive ? 'bg-slate-200 text-slate-700' : 'bg-slate-200 text-slate-600'
+                                                                    }`}>
+                                                                        {members.length} Users
+                                                                    </span>
+                                                                </button>
+
+                                                                {isGroupExpanded && (
+                                                                    <div className="pl-3 pr-2 py-1">
+                                                                        {members.length === 0 ? (
+                                                                            <p className="text-xs text-slate-400 italic">No members</p>
+                                                                        ) : (
+                                                                            <div className="space-y-1">
+                                                                                {members.map(user => (
+                                                                                    <div key={`mob_mem_${user.id}`} className="flex items-center gap-2 py-0.5">
+                                                                                        <div className="w-5 h-5 rounded-md bg-slate-200 text-slate-600 flex items-center justify-center text-xs font-bold shrink-0">
+                                                                                            {(user.name || user.email || 'U').charAt(0).toUpperCase()}
+                                                                                        </div>
+                                                                                        <span className="text-xs text-slate-600 truncate">{user.name || user.email}</span>
+                                                                                    </div>
+                                                                                ))}
+                                                                            </div>
+                                                                        )}
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        );
+                                                    })
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            });
+                        })()}
+                    </div>
+                </div>
+
+                {/* Selected Group Info Card */}
+                {activeGroup && (
+                    <div className="bg-white rounded-2xl border border-slate-200/80 px-3.5 py-2.5 shadow-xs flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                </svg>
+                            </div>
+                            <div className="min-w-0">
+                                <p className="text-sm font-bold text-slate-900 truncate">{activeGroup.name}</p>
+                                <p className="text-xs text-slate-400">Group Access Rules</p>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Search files... */}
+                <div className="relative w-full">
+                    <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                        <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input
+                        type="text"
+                        placeholder="Search files..."
+                        value={searchQuery}
+                        onChange={e => setSearchQuery(e.target.value)}
+                        className="bidding-compact-input w-full pl-9 pr-3 py-2 bg-white border border-slate-200/80 rounded-xl text-xs font-medium text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-slate-400 shadow-2xs"
+                    />
+                </div>
+
+                {/* Root Directory & Permissions Matrix Card */}
+                {!selectedGroup ? (
+                    <div className="bg-white rounded-2xl border border-slate-200/80 p-8 text-center text-xs font-semibold text-slate-400">
+                        Select a group to manage access
+                    </div>
+                ) : (
+                    <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+                        {/* Breadcrumbs */}
+                        <div className="px-3.5 py-2.5 border-b border-slate-100 flex items-center gap-1.5 overflow-x-auto">
+                            <button
+                                type="button"
+                                onClick={() => setCurrentFolderId(null)}
+                                className={`text-sm font-bold whitespace-nowrap ${currentFolderId === null ? 'text-slate-900' : 'text-slate-400 hover:text-slate-600'}`}
+                            >
+                                Root Directory
+                            </button>
+                            {getBreadcrumbs().map(crumb => (
+                                <React.Fragment key={`mob_crumb_${crumb.id}`}>
+                                    <span className="text-slate-300 shrink-0">/</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => setCurrentFolderId(crumb.id)}
+                                        className={`text-sm font-bold whitespace-nowrap ${currentFolderId === crumb.id ? 'text-slate-900' : 'text-slate-400 hover:text-slate-600'}`}
+                                    >
+                                        {crumb.name}
+                                    </button>
+                                </React.Fragment>
+                            ))}
+                        </div>
+
+                        {/* APPLY TO ALL BELOW + Check All Toggle */}
+                        {(() => {
+                            const docFields = ['can_view', 'can_edit', 'can_download_secure', 'can_download_original', 'can_delete', 'can_redact'];
+                            const targetDocsMap = new Map();
+                            displayDocs.forEach(d => targetDocsMap.set(d.id, d));
+                            displayFolders.forEach(f => {
+                                getDescendantDocs(f.id).forEach(d => targetDocsMap.set(d.id, d));
+                            });
+                            const targetDocs = Array.from(targetDocsMap.values());
+
+                            const allFoldersChecked = displayFolders.length === 0 || displayFolders.every(f => Boolean(permissions[`${selectedGroup}_fol_${f.id}`]?.can_upload));
+                            const allDocsChecked = targetDocs.length === 0 || targetDocs.every(d => docFields.every(field => Boolean(permissions[`${selectedGroup}_doc_${d.id}`]?.[field])));
+                            const allMasterChecked = (displayFolders.length > 0 || targetDocs.length > 0) && allFoldersChecked && allDocsChecked;
+
+                            const handleMobileCheckAll = () => {
+                                const target = !allMasterChecked;
+                                const nextPerms = {};
+                                const nextPending = {};
+
+                                displayFolders.forEach(f => {
+                                    const key = `${selectedGroup}_fol_${f.id}`;
+                                    const current = permissions[key] || { can_view: false, can_edit: false, can_upload: false, can_download_secure: false, can_download_original: false, can_delete: false, can_redact: false, perm_id: null };
+                                    const updated = { ...current, can_upload: target, can_view: target ? true : current.can_view };
+                                    if (JSON.stringify(current) !== JSON.stringify(updated)) {
+                                        nextPerms[key] = updated;
+                                        nextPending[key] = { groupId: selectedGroup, targetId: f.id, type: 'fol', updatedState: updated };
+                                    }
+                                });
+
+                                targetDocs.forEach(d => {
+                                    const key = `${selectedGroup}_doc_${d.id}`;
+                                    const current = permissions[key] || { can_view: false, can_edit: false, can_upload: false, can_download_secure: false, can_download_original: false, can_delete: false, can_redact: false, perm_id: null };
+                                    const updated = {
+                                        ...current,
+                                        can_view: target,
+                                        can_edit: target,
+                                        can_download_secure: target,
+                                        can_download_original: target,
+                                        can_delete: target,
+                                        can_redact: target,
+                                    };
+                                    if (JSON.stringify(current) !== JSON.stringify(updated)) {
+                                        nextPerms[key] = updated;
+                                        nextPending[key] = { groupId: selectedGroup, targetId: d.id, type: 'doc', updatedState: updated };
+                                    }
+                                });
+
+                                if (Object.keys(nextPerms).length > 0) {
+                                    setPermissions(prev => ({ ...prev, ...nextPerms }));
+                                    setPendingChanges(prev => ({ ...prev, ...nextPending }));
+                                }
+                            };
+
+                            return (
+                                <div className="px-3.5 py-2 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between gap-2">
+                                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Apply to All Below</span>
+                                    <button
+                                        type="button"
+                                        onClick={handleMobileCheckAll}
+                                        className="inline-flex items-center gap-2 px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 shadow-2xs"
+                                    >
+                                        <span>{allMasterChecked ? 'Uncheck All' : 'Check All'}</span>
+                                        <span className={`relative w-8 h-4.5 rounded-full transition-colors ${allMasterChecked ? 'bg-brand' : 'bg-slate-200'}`}>
+                                            <span className={`absolute top-0.5 w-3.5 h-3.5 bg-white rounded-full shadow-xs transition-transform ${allMasterChecked ? 'left-0.5 translate-x-3.5' : 'left-0.5 translate-x-0'}`} />
+                                        </span>
+                                    </button>
+                                </div>
+                            );
+                        })()}
+
+                        {/* Scrollable Matrix Table */}
+                        <div className="overflow-x-auto">
+                            <table className="w-full min-w-[600px] border-collapse text-left">
+                                <thead>
+                                    <tr className="border-b border-slate-100 bg-slate-50/50 text-xs font-semibold text-slate-500">
+                                        <th className="py-2.5 px-2.5 w-8 text-center">#</th>
+                                        <th className="py-2.5 px-2 min-w-[110px]">NAME</th>
+                                        <th className="py-2 px-1.5 text-center">
+                                            <button type="button" onClick={() => toggleAllForGroup(selectedGroup, 'can_view')} className="flex flex-col items-center gap-0.5 mx-auto text-slate-600">
+                                                <FaEye className="text-xs" />
+                                                <span className="text-[10px] font-medium">View</span>
+                                            </button>
+                                        </th>
+                                        <th className="py-2 px-1.5 text-center">
+                                            <button type="button" onClick={() => toggleAllForGroup(selectedGroup, 'can_edit')} className="flex flex-col items-center gap-0.5 mx-auto text-slate-600">
+                                                <FaEdit className="text-xs" />
+                                                <span className="text-[10px] font-medium">Edit</span>
+                                            </button>
+                                        </th>
+                                        <th className="py-2 px-1.5 text-center">
+                                            <button type="button" onClick={() => toggleAllForGroup(selectedGroup, 'can_upload')} className="flex flex-col items-center gap-0.5 mx-auto text-slate-600">
+                                                <FaUpload className="text-xs" />
+                                                <span className="text-[10px] font-medium">Upload</span>
+                                            </button>
+                                        </th>
+                                        <th className="py-2 px-1.5 text-center">
+                                            <button type="button" onClick={() => toggleAllForGroup(selectedGroup, 'can_download_secure')} className="flex flex-col items-center gap-0.5 mx-auto text-slate-600">
+                                                <FaShieldAlt className="text-xs" />
+                                                <span className="text-[10px] font-medium">Security</span>
+                                            </button>
+                                        </th>
+                                        <th className="py-2 px-1.5 text-center">
+                                            <button type="button" onClick={() => toggleAllForGroup(selectedGroup, 'can_download_original')} className="flex flex-col items-center gap-0.5 mx-auto text-slate-600">
+                                                <FaDownload className="text-xs" />
+                                                <span className="text-[10px] font-medium">Download</span>
+                                            </button>
+                                        </th>
+                                        <th className="py-2 px-1.5 text-center">
+                                            <button type="button" onClick={() => toggleAllForGroup(selectedGroup, 'can_delete')} className="flex flex-col items-center gap-0.5 mx-auto text-slate-600">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                    <path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" />
+                                                </svg>
+                                                <span className="text-[10px] font-medium">Delete</span>
+                                            </button>
+                                        </th>
+                                        <th className="py-2 px-1.5 text-center">
+                                            <button type="button" onClick={() => toggleAllForGroup(selectedGroup, 'can_redact')} className="flex flex-col items-center gap-0.5 mx-auto text-slate-600 whitespace-nowrap">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" />
+                                                </svg>
+                                                <span className="text-[10px] font-medium">Doc Access</span>
+                                            </button>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100 text-xs">
+                                    {displayFolders.map(folder => {
+                                        const fields = ['can_view', 'can_edit', 'can_upload', 'can_download_secure', 'can_download_original', 'can_delete', 'can_redact'];
+                                        return (
+                                            <tr key={`mob_fol_${folder.id}`} className="hover:bg-slate-50/60" onClick={() => setCurrentFolderId(folder.id)}>
+                                                <td className="py-2.5 px-2.5 text-center font-mono text-xs text-slate-400">{folder.displayIndex}</td>
+                                                <td className="py-2.5 px-2">
+                                                    <div className="flex items-center gap-2 min-w-0">
+                                                        <div className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 bg-amber-50 text-amber-500">
+                                                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" /></svg>
+                                                        </div>
+                                                        <span className="font-semibold text-xs text-slate-800 truncate max-w-[110px]">{folder.name}</span>
+                                                    </div>
+                                                </td>
+                                                {fields.map(field => {
+                                                    if (field === 'can_upload') {
+                                                        const isActive = permissions[`${selectedGroup}_fol_${folder.id}`]?.can_upload;
+                                                        const isSaving = saving[`${selectedGroup}_fol_${folder.id}_can_upload`];
+                                                        return (
+                                                            <td key={`mob_fol_${folder.id}_${field}`} className="py-2.5 px-1.5 text-center" onClick={e => e.stopPropagation()}>
+                                                                <button type="button" onClick={() => togglePermission(selectedGroup, folder.id, 'fol', 'can_upload')} disabled={isSaving} className={`relative w-9 h-5 rounded-full transition-all mx-auto block ${isActive ? 'bg-brand' : 'bg-slate-200'}`}>
+                                                                    <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow-xs transition-all ${isActive ? 'left-0.5 translate-x-4' : 'left-0.5 translate-x-0'}`} />
+                                                                </button>
+                                                            </td>
+                                                        );
+                                                    }
+                                                    const state = getFolderBulkState(selectedGroup, folder.id, field);
+                                                    return (
+                                                        <td key={`mob_fol_${folder.id}_${field}`} className="py-2.5 px-1.5 text-center" onClick={e => e.stopPropagation()}>
+                                                            <button type="button" onClick={() => toggleFolderBulk(selectedGroup, folder.id, field)} className={`relative w-9 h-5 rounded-full transition-all mx-auto block ${state === 'all' ? 'bg-brand' : state === 'some' ? 'bg-slate-400' : 'bg-slate-200'}`}>
+                                                                <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow-xs transition-all ${state === 'all' ? 'left-0.5 translate-x-4' : state === 'some' ? 'left-[10px]' : 'left-0.5 translate-x-0'}`} />
+                                                            </button>
+                                                        </td>
+                                                    );
+                                                })}
+                                            </tr>
+                                        );
+                                    })}
+
+                                    {displayDocs.map(doc => {
+                                        const key = `${selectedGroup}_doc_${doc.id}`;
+                                        const perm = permissions[key] || { can_view: false, can_edit: false, can_upload: false, can_download_secure: false, can_download_original: false, can_delete: false };
+                                        const ext = doc.name.split('.').pop().toLowerCase();
+                                        const iconClass = { pdf: 'bg-rose-50 text-rose-600', xlsx: 'bg-emerald-50 text-emerald-600', docx: 'bg-indigo-50 text-indigo-600' }[ext] || 'bg-slate-100 text-slate-500';
+                                        const fields = ['can_view', 'can_edit', 'can_upload', 'can_download_secure', 'can_download_original', 'can_delete', 'can_redact'];
+
+                                        return (
+                                            <tr key={`mob_doc_${doc.id}`} className="hover:bg-slate-50/60">
+                                                <td className="py-2.5 px-2.5 text-center font-mono text-xs text-slate-400">{doc.displayIndex}</td>
+                                                <td className="py-2.5 px-2">
+                                                    <div className="flex items-center gap-2 min-w-0">
+                                                        <div className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 text-[9px] font-black ${iconClass}`}>
+                                                            {ext.toUpperCase().slice(0, 3)}
+                                                        </div>
+                                                        <span className="font-semibold text-xs text-slate-800 truncate max-w-[110px]">{doc.name}</span>
+                                                    </div>
+                                                </td>
+                                                {fields.map(field => {
+                                                    if (field === 'can_upload') {
+                                                        return (
+                                                            <td key={`mob_doc_${doc.id}_${field}`} className="py-2.5 px-1.5 text-center">
+                                                                <button type="button" onClick={() => togglePermission(selectedGroup, doc.id, 'doc', 'can_upload')} className="relative w-9 h-5 rounded-full bg-slate-100 cursor-not-allowed mx-auto block opacity-60">
+                                                                    <span className="absolute top-0.5 left-0.5 w-4 h-4 bg-slate-300 rounded-full flex items-center justify-center">
+                                                                        <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                                                                    </span>
+                                                                </button>
+                                                            </td>
+                                                        );
+                                                    }
+                                                    const isActive = perm[field];
+                                                    const isSaving = saving[`${key}_${field}`];
+                                                    return (
+                                                        <td key={`mob_doc_${doc.id}_${field}`} className="py-2.5 px-1.5 text-center">
+                                                            <button type="button" onClick={() => togglePermission(selectedGroup, doc.id, 'doc', field)} disabled={isSaving} className={`relative w-9 h-5 rounded-full transition-all mx-auto block ${isActive ? 'bg-brand' : 'bg-slate-200'} ${isSaving ? 'opacity-50' : ''}`}>
+                                                                <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow-xs transition-all ${isActive ? 'left-0.5 translate-x-4' : 'left-0.5 translate-x-0'}`} />
+                                                            </button>
+                                                        </td>
+                                                    );
+                                                })}
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                )}
+
+                {/* Mobile Inline Status + Full-Width Return/Save Button */}
+                {saveMessage.text && (
+                    <div className={`px-3.5 py-2.5 rounded-xl font-bold text-xs shadow-sm flex items-center gap-2 ${saveMessage.type === 'success'
+                        ? 'bg-emerald-500 text-white border border-emerald-600'
+                        : 'bg-red-500 text-white border border-red-600'
+                        }`}>
+                        {saveMessage.text}
+                    </div>
+                )}
+
+                <button
+                    type="button"
+                    onClick={handleSaveAndReturn}
+                    disabled={isSubmitting}
+                    className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-semibold shadow-sm transition-all active:scale-95 ${Object.keys(pendingChanges).length > 0
+                        ? 'bg-amber-500 hover:bg-amber-600 text-white'
+                        : 'bg-brand hover:bg-brand-dark text-white'
+                        } ${isSubmitting ? 'opacity-75 cursor-wait' : ''}`}
+                >
+                    <span>{isSubmitting ? 'Saving Changes...' : (Object.keys(pendingChanges).length > 0 ? 'Save & Return' : 'Return (No Changes)')}</span>
+                    {!isSubmitting && (
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+                        </svg>
+                    )}
+                </button>
+            </div>
+
+            {/* ── DESKTOP VIEW (>= md) ── */}
+            <div className="hidden md:flex w-full h-full">
             <MobileNavigation label="Access filters">
               <aside className={`${sidebarOpen ? 'w-[280px]' : 'w-0'} shrink-0 border-r border-slate-200 bg-white flex flex-col h-full overflow-hidden transition-all duration-300`}>
                 <div className="px-5 pt-5 pb-3 border-b border-slate-100">
@@ -697,6 +1145,7 @@ function AccessPageContent() {
                         )}
                     </button>
                 </div>
+            </div>
             </div>
         </div>
     );
