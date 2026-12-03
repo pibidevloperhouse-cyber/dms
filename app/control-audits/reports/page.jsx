@@ -30,6 +30,7 @@ import {
   StatusBadge,
   DetailDrawer,
   EmptyState,
+  CompactSelect,
 } from "@/components/controls-audit/shared";
 import ModalPortal from "@/components/ui/ModalPortal";
 
@@ -293,30 +294,30 @@ export default function ReportsPage() {
   };
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto w-full font-sans space-y-7">
+    <div className="p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full font-sans space-y-4 sm:space-y-7">
       {/* ── HEADER ── */}
       <PageHeader
         title="Compliance & Governance Reports"
         badge={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
-              <CheckCircle2 size={13} className="text-emerald-600" />
+              <CheckCircle2 size={13} className="text-emerald-600 shrink-0" />
               <span>4 Mandatory Deal Documents</span>
             </span>
-            <span className="text-xs font-mono font-semibold text-slate-500 bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
+            <span className="text-xs font-mono font-semibold text-slate-500 bg-white border border-slate-200 px-2.5 py-1 rounded-lg max-w-full truncate">
               Target Deal: <strong className="text-slate-800">{dealName}</strong> ({dealNumber})
             </span>
           </div>
         }
         actions={
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full md:w-auto">
             {/* Party Side Toggle for Super Admin */}
             {callerSide === "super_admin" ? (
-              <div className="inline-flex p-1 bg-white border border-slate-200 rounded-xl shadow-2xs">
+              <div className="inline-flex w-full sm:w-auto p-1 bg-white border border-slate-200 rounded-xl shadow-2xs">
                 <button
                   type="button"
                   onClick={() => setSelectedSide("all")}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                  className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                     selectedSide === "all"
                       ? "bg-slate-900 text-white shadow-2xs"
                       : "text-slate-600 hover:text-slate-900"
@@ -327,25 +328,25 @@ export default function ReportsPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedSide("buyer")}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
+                  className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                     selectedSide === "buyer"
                       ? "bg-sky-600 text-white shadow-2xs"
                       : "text-slate-600 hover:text-sky-700"
                   }`}
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
                   Buyer Side
                 </button>
                 <button
                   type="button"
                   onClick={() => setSelectedSide("seller")}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer ${
+                  className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-2 sm:py-1.5 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                     selectedSide === "seller"
                       ? "bg-sky-600 text-white shadow-2xs"
                       : "text-slate-600 hover:text-sky-700"
                   }`}
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
                   Seller Side
                 </button>
               </div>
@@ -363,7 +364,7 @@ export default function ReportsPage() {
 
             <button
               onClick={() => setIsScheduleModalOpen(true)}
-              className="px-3.5 py-2 bg-[var(--brand)] hover:bg-[var(--brand-dark)] text-white text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer"
+              className="w-full sm:w-auto justify-center px-3.5 py-2.5 sm:py-2 bg-[var(--brand)] hover:bg-[var(--brand-dark)] text-white text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Plus size={14} />
               <span>Schedule Custom Report</span>
@@ -373,14 +374,14 @@ export default function ReportsPage() {
       />
 
       {/* ── DEAL INSTRUMENTS SUMMARY STRIP ── */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col md:flex-row items-start md:items-center justify-between gap-3.5 sm:gap-4">
+        <div className="flex items-start sm:items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-[#006666] shrink-0">
             <FileCheck2 className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Official Transaction Legal Instruments</h3>
-            <p className="text-xs text-slate-500">
+            <h3 className="text-[15px] sm:text-sm font-bold text-slate-900">Official Transaction Legal Instruments</h3>
+            <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
               Complete set of 4 mandatory bilateral closing documents executed for <strong className="text-slate-800">{dealName}</strong>. Available to both buyer and seller executives.
             </p>
           </div>
@@ -403,7 +404,7 @@ export default function ReportsPage() {
       </div>
 
       {/* ── THE 4 MANDATORY TRANSACTION DOCUMENTS GRID ── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
         {dealDocuments.map((doc) => {
           const isDDC = doc.id === "doc-ddc";
           const isLOI = doc.id === "doc-loi";
@@ -413,7 +414,7 @@ export default function ReportsPage() {
           return (
             <div
               key={doc.id}
-              className={`rounded-2xl p-6 shadow-2xs transition-all flex flex-col justify-between border ${
+              className={`rounded-2xl p-4 sm:p-6 shadow-2xs transition-all flex flex-col justify-between border ${
                 isDDC
                   ? "bg-gradient-to-br from-white via-white to-teal-50/30 border-teal-500/50 ring-1 ring-teal-500/20"
                   : isLOI
@@ -425,7 +426,7 @@ export default function ReportsPage() {
             >
               <div>
                 {/* Top Badge & Number */}
-                <div className="flex items-center justify-between gap-2 mb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="w-6 h-6 rounded-full bg-slate-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0">
                       {doc.docNumber}
@@ -434,7 +435,7 @@ export default function ReportsPage() {
                       {doc.badge}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] sm:text-[10px] font-bold border ${
                         doc.statusType === "success"
                           ? "bg-emerald-100 text-emerald-800 border-emerald-300"
                           : "bg-teal-100 text-teal-800 border-teal-300"
@@ -445,41 +446,41 @@ export default function ReportsPage() {
                     </span>
                   </div>
 
-                  <span className="font-mono text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
+                  <span className="font-mono text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded shrink-0">
                     {doc.fileSize}
                   </span>
                 </div>
 
                 {/* Title & Document File */}
-                <h3 className="text-base font-bold text-slate-900 tracking-tight">
+                <h3 className="text-base font-bold text-slate-900 tracking-tight leading-snug">
                   {doc.title}
                 </h3>
-                <p className="text-xs font-medium text-slate-500 mt-0.5">
+                <p className="text-xs font-medium text-slate-500 mt-1 leading-relaxed">
                   {doc.subtitle}
                 </p>
 
                 {/* File Attachment Pill */}
-                <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs text-slate-700 w-full">
+                <div className="mt-3 inline-flex items-center gap-2 px-3 py-2 sm:py-1.5 bg-slate-50 border border-slate-200/90 rounded-xl text-xs text-slate-700 w-full">
                   <FileText className="w-3.5 h-3.5 text-[#006666] shrink-0" />
                   <span className="font-mono font-bold truncate flex-1 text-slate-900">
                     {doc.documentName}
                   </span>
-                  <span className="text-[10px] font-mono text-slate-400 uppercase">
+                  <span className="hidden sm:inline text-[10px] font-mono text-slate-400 uppercase shrink-0">
                     {doc.fileFormat}
                   </span>
                 </div>
 
                 {/* Description */}
-                <p className="text-xs text-slate-600 mt-2.5 leading-relaxed">
+                <p className="text-xs text-slate-600 mt-3 leading-relaxed">
                   {doc.description}
                 </p>
 
                 {/* Key Metadata Table / Sub-grid */}
-                <div className="mt-4 p-3 bg-slate-50/80 rounded-xl border border-slate-100 text-xs space-y-1.5">
+                <div className="mt-4 p-3.5 sm:p-3 bg-slate-50/80 rounded-xl border border-slate-100 text-xs space-y-2 sm:space-y-1.5">
                   {doc.metaItems.map((meta, mIdx) => (
-                    <div key={mIdx} className="flex items-center justify-between text-[11px]">
-                      <span className="text-slate-500 font-medium">{meta.label}:</span>
-                      <strong className="text-slate-800 font-semibold text-right truncate max-w-[240px]">
+                    <div key={mIdx} className="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 sm:gap-2 text-xs sm:text-[11px]">
+                      <span className="text-slate-500 font-medium shrink-0">{meta.label}:</span>
+                      <strong className="text-slate-800 font-semibold sm:text-right break-words sm:truncate sm:max-w-[240px]">
                         {meta.value}
                       </strong>
                     </div>
@@ -488,22 +489,22 @@ export default function ReportsPage() {
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+              <div className="pt-4 mt-4 border-t border-slate-100 grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2.5 sm:gap-3">
                 <button
                   type="button"
                   onClick={() => setActivePreviewReport(doc)}
-                  className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
+                  className="justify-center px-3 sm:px-3.5 py-2.5 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs rounded-xl transition-all cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
                 >
-                  <Eye size={14} className="text-[#006666]" />
-                  <span>Interactive Preview</span>
+                  <Eye size={14} className="text-[#006666] shrink-0" />
+                  <span>Preview</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleDownloadPDF(doc)}
-                  className="px-4 py-2 bg-[#006666] hover:bg-[#005252] text-white font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5"
+                  className="justify-center px-3.5 sm:px-4 py-2.5 sm:py-2 bg-[#006666] hover:bg-[#005252] text-white font-bold text-xs rounded-xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-1.5"
                 >
-                  <Download size={13} />
+                  <Download size={14} className="shrink-0" />
                   <span>Download PDF</span>
                 </button>
               </div>
@@ -564,7 +565,7 @@ export default function ReportsPage() {
                   <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-slate-500 block font-bold mb-0.5">
                     DEAL MANAGEMENT SYSTEM
                   </span>
-                  <h3 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 tracking-tight mb-1">
+                  <h3 className="font-serif text-base sm:text-2xl font-normal text-slate-900 tracking-tight mb-1">
                     Certificate of due diligence completion
                   </h3>
                   <p className="text-[11px] font-mono text-slate-500">
@@ -719,7 +720,7 @@ export default function ReportsPage() {
                   <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-slate-500 block font-bold mb-0.5">
                     M&amp;A BINDING PROPOSAL INSTRUMENT
                   </span>
-                  <h3 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 tracking-tight mb-1">
+                  <h3 className="font-serif text-base sm:text-2xl font-normal text-slate-900 tracking-tight mb-1">
                     Letter of Intent (LOI)
                   </h3>
                   <p className="text-[11px] font-mono text-slate-500">
@@ -731,7 +732,7 @@ export default function ReportsPage() {
                   <h4 className="text-[11px] uppercase font-bold text-slate-700 tracking-wider">
                     Executive Proposal Summary
                   </h4>
-                  <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div>
                       <span className="text-slate-500">Proposed Purchase Valuation:</span>
                       <strong className="block text-slate-900 text-sm mt-0.5">$15.0M (+50% vs Ask Benchmark)</strong>
@@ -761,7 +762,7 @@ export default function ReportsPage() {
                   </div>
                 </div>
 
-                <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
                   <span>Authorized Submitter: <strong>Vijay (@Naga Tech)</strong></span>
                   <span>Received &amp; Reviewed by Seller Board</span>
                 </div>
@@ -780,7 +781,7 @@ export default function ReportsPage() {
                   <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-slate-500 block font-bold mb-0.5">
                     COMMERCIAL AGREEMENT
                   </span>
-                  <h3 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 tracking-tight mb-1">
+                  <h3 className="font-serif text-base sm:text-2xl font-normal text-slate-900 tracking-tight mb-1">
                     Binding M&amp;A Term Sheet
                   </h3>
                   <p className="text-[11px] font-mono text-slate-500">
@@ -788,7 +789,7 @@ export default function ReportsPage() {
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
                     <span className="text-slate-500 text-[11px]">Commercial Price:</span>
                     <strong className="block text-slate-900 text-sm mt-0.5">$15.0M Agreed</strong>
@@ -830,7 +831,7 @@ export default function ReportsPage() {
                   <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-slate-500 block font-bold mb-0.5">
                     DEFINITIVE CLOSING INSTRUMENT
                   </span>
-                  <h3 className="font-serif text-xl sm:text-2xl font-normal text-slate-900 tracking-tight mb-1">
+                  <h3 className="font-serif text-base sm:text-2xl font-normal text-slate-900 tracking-tight mb-1">
                     Share Purchase Agreement (SPA)
                   </h3>
                   <p className="text-[11px] font-mono text-slate-500">
@@ -842,7 +843,7 @@ export default function ReportsPage() {
                   <h4 className="text-[11px] uppercase font-bold text-slate-700 tracking-wider">
                     Definitive Transaction Parameters
                   </h4>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <span className="text-slate-500">Purchase Consideration:</span>
                       <strong className="block text-slate-900 text-sm mt-0.5">$15.0M Total Value</strong>
@@ -898,7 +899,7 @@ export default function ReportsPage() {
                 </button>
               </div>
 
-              <form onSubmit={handleScheduleSubmit} className="p-6 space-y-4 text-xs">
+              <form onSubmit={handleScheduleSubmit} className="p-4 sm:p-6 space-y-4 text-xs">
                 <div>
                   <label className="block font-bold text-slate-700 mb-1">
                     Report Title *
@@ -909,39 +910,43 @@ export default function ReportsPage() {
                     value={scheduleForm.title}
                     onChange={(e) => setScheduleForm({ ...scheduleForm, title: e.target.value })}
                     placeholder="e.g., Weekly Buyer Diligence Velocity Briefing"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] text-slate-800 font-medium"
+                    className="bidding-compact-input w-full px-3 py-2.5 sm:py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] text-slate-800 font-medium"
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block font-bold text-slate-700 mb-1">
                       Category
                     </label>
-                    <select
+                    <CompactSelect
+                      ariaLabel="Report category"
                       value={scheduleForm.category}
-                      onChange={(e) => setScheduleForm({ ...scheduleForm, category: e.target.value })}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] text-slate-800 font-medium"
-                    >
-                      <option value="Governance">Governance</option>
-                      <option value="Due Diligence">Due Diligence</option>
-                      <option value="Access & Security">Access &amp; Security</option>
-                      <option value="Compliance">Compliance</option>
-                    </select>
+                      onChange={(val) => setScheduleForm({ ...scheduleForm, category: val })}
+                      options={[
+                        { value: "Governance", label: "Governance" },
+                        { value: "Due Diligence", label: "Due Diligence" },
+                        { value: "Access & Security", label: "Access & Security" },
+                        { value: "Compliance", label: "Compliance" },
+                      ]}
+                      buttonClassName="h-9.5 px-3"
+                    />
                   </div>
                   <div>
                     <label className="block font-bold text-slate-700 mb-1">
                       Delivery Frequency
                     </label>
-                    <select
+                    <CompactSelect
+                      ariaLabel="Delivery frequency"
                       value={scheduleForm.frequency}
-                      onChange={(e) => setScheduleForm({ ...scheduleForm, frequency: e.target.value })}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] text-slate-800 font-medium"
-                    >
-                      <option value="Daily 08:00 UTC">Daily at 08:00 UTC</option>
-                      <option value="Weekly (Every Monday)">Weekly (Every Monday)</option>
-                      <option value="Milestone Stage Advancement">On Milestone Stage Advancement</option>
-                    </select>
+                      onChange={(val) => setScheduleForm({ ...scheduleForm, frequency: val })}
+                      options={[
+                        { value: "Daily 08:00 UTC", label: "Daily at 08:00 UTC" },
+                        { value: "Weekly (Every Monday)", label: "Weekly (Every Monday)" },
+                        { value: "Milestone Stage Advancement", label: "On Milestone Stage Advancement" },
+                      ]}
+                      buttonClassName="h-9.5 px-3"
+                    />
                   </div>
                 </div>
 
@@ -954,7 +959,7 @@ export default function ReportsPage() {
                     required
                     value={scheduleForm.recipientEmail}
                     onChange={(e) => setScheduleForm({ ...scheduleForm, recipientEmail: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] text-slate-800 font-medium"
+                    className="bidding-compact-input w-full px-3 py-2.5 sm:py-2 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] text-slate-800 font-medium"
                   />
                 </div>
 

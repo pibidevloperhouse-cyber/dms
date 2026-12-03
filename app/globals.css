@@ -1251,6 +1251,7 @@ textarea {
   }
 
   body input.bidding-compact-input,
+  body select.bidding-compact-input,
   body textarea.bidding-compact-input {
     font-size: 12px;
   }

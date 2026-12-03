@@ -104,19 +104,19 @@ export default function AuditEventRow({
     return (
       <div
         onClick={() => onClick && onClick(event)}
-        className={`group p-3.5 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50/80 hover:border-slate-300 transition-all flex items-start gap-3 ${onClick ? "cursor-pointer" : ""}`}
+        className={`group p-3.5 sm:p-4 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50/80 hover:border-slate-300 transition-all flex items-start gap-3 ${onClick ? "cursor-pointer" : ""}`}
       >
-        <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
+        <div className="w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-slate-100 flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
           {getActionIcon(event.action)}
         </div>
         <div className="flex-1 min-w-0">
-          <div className="flex items-center justify-between gap-2 mb-1">
+          <div className="flex items-start justify-between gap-2 mb-1.5">
             {event.module === "Communication" && event.recipientName ? (
               <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                <span className="text-xs font-bold text-slate-900 truncate">
+                <span className="text-[13px] sm:text-xs font-bold text-slate-900 truncate">
                   {event.senderName || event.user}
                 </span>
-                <span className={`px-1.5 py-0.2 rounded text-[9px] font-extrabold uppercase tracking-wider shrink-0 ${
+                <span className={`px-1.5 py-0.5 rounded text-[10px] sm:text-[9px] font-extrabold uppercase tracking-wider shrink-0 ${
                   (event.senderSide || event.side) === "buyer"
                     ? "bg-sky-50 text-sky-700 border border-sky-200"
                     : "bg-indigo-50 text-indigo-700 border border-indigo-200"
@@ -124,10 +124,10 @@ export default function AuditEventRow({
                   {(event.senderSide || event.side) === "buyer" ? "Buyer" : "Seller"}
                 </span>
                 <span className="text-slate-400 text-xs font-bold">➔</span>
-                <span className="text-xs font-bold text-slate-800 truncate">
+                <span className="text-[13px] sm:text-xs font-bold text-slate-800 truncate">
                   {event.recipientName}
                 </span>
-                <span className={`px-1.5 py-0.2 rounded text-[9px] font-extrabold uppercase tracking-wider shrink-0 ${
+                <span className={`px-1.5 py-0.5 rounded text-[10px] sm:text-[9px] font-extrabold uppercase tracking-wider shrink-0 ${
                   event.recipientSide === "buyer"
                     ? "bg-sky-50 text-sky-700 border border-sky-200"
                     : "bg-indigo-50 text-indigo-700 border border-indigo-200"
@@ -136,8 +136,8 @@ export default function AuditEventRow({
                 </span>
               </div>
             ) : (
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className="text-xs font-bold text-slate-900 truncate">
+              <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                <span className="text-[13px] sm:text-xs font-bold text-slate-900 truncate">
                   {event.user}
                 </span>
                 {event.side === "buyer" ? (
@@ -151,15 +151,20 @@ export default function AuditEventRow({
                 )}
               </div>
             )}
-            <StatusBadge status={event.result} size="sm" showIcon={false} />
+            <div className="shrink-0">
+              <StatusBadge status={event.result} size="sm" showIcon={false} />
+            </div>
           </div>
-          <p className="text-xs text-slate-600 font-medium truncate mb-1">
+          <p className="text-[12.5px] sm:text-xs text-slate-600 font-medium line-clamp-2 sm:truncate mb-1.5 leading-snug">
             <span className={event.isRedacted || event.action?.includes("Redact") ? "text-purple-700 font-bold" : "text-slate-800 font-semibold"}>
               {event.action}
             </span>{" "}
-            — <span className="text-slate-800 font-semibold">{event.resource}</span>
+            —{" "}
+            <span className={event.failureReason ? "text-rose-600 font-semibold" : "text-slate-800 font-semibold"}>
+              {event.failureReason ? `Failed: ${event.failureReason}` : event.resource}
+            </span>
             {event.module === "Communication" && event.transmissionFlow && (
-              <span className={`ml-2 px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase tracking-wider ${
+              <span className={`ml-2 px-1.5 py-0.5 rounded text-[10px] sm:text-[9px] font-extrabold uppercase tracking-wider ${
                 event.isCrossParty
                   ? "bg-purple-100 text-purple-800 border border-purple-200"
                   : "bg-slate-100 text-slate-600 border border-slate-200"
@@ -168,7 +173,7 @@ export default function AuditEventRow({
               </span>
             )}
             {event.module === "Documents" && (
-              <span className={`ml-2 px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider ${
+              <span className={`ml-2 px-1.5 py-0.5 rounded text-[10px] sm:text-[9px] font-black uppercase tracking-wider ${
                 event.isRedacted || event.action?.includes("Redact")
                   ? "bg-purple-100 text-purple-800 border border-purple-200"
                   : "bg-slate-100 text-slate-600 border border-slate-200"
@@ -179,6 +184,11 @@ export default function AuditEventRow({
           </p>
           <div suppressHydrationWarning className="flex items-center gap-2 text-[11px] text-slate-400 font-mono flex-wrap">
             <span>{date} {time} IST</span>
+            {event.deal && (
+              <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-sans font-semibold border border-slate-200/70">
+                {event.deal}
+              </span>
+            )}
             {event.channelName && (
               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-medium border border-indigo-200/70">
                 #{event.channelName}
@@ -191,7 +201,7 @@ export default function AuditEventRow({
               </span>
             )}
             {event.module === "Tasks & Workflow" && (
-              <div className="flex items-center gap-1.5 w-full mt-1.5 flex-wrap">
+              <div className="flex items-center gap-1.5 w-full mt-1 flex-wrap">
                 {event.metadata?.assignedTo && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-semibold border border-emerald-200">
                     <span className="text-emerald-500 font-normal">To:</span> {event.metadata.assignedTo}

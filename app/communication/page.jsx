@@ -67,12 +67,12 @@ export default function CommunicationPage() {
   }
 
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center min-h-[70vh] p-8 font-sans text-center bg-[#F8F9FB]">
-      <div className="w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-5 shadow-xs">
-        <Users size={30} />
+    <div className="w-full h-full flex flex-col items-center justify-center min-h-[70vh] p-4 sm:p-8 font-sans text-center bg-[#F8F9FB]">
+      <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4 sm:mb-5 shadow-xs">
+        <Users size={24} className="sm:w-[30px] sm:h-[30px]" />
       </div>
-      <h2 className="text-xl font-bold text-slate-800 mb-2">No Group Conversations Found</h2>
-      <p className="text-slate-500 text-sm max-w-md leading-relaxed">
+      <h2 className="text-base sm:text-xl font-bold text-slate-800 mb-1.5 sm:mb-2">No Group Conversations Found</h2>
+      <p className="text-slate-500 text-xs sm:text-sm max-w-md leading-relaxed">
         You are not currently a member of any active groups. Once an administrator adds you to a group
         in the Groups module, your group conversation will automatically appear here.
       </p>

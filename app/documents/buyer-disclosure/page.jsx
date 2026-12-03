@@ -205,8 +205,8 @@ export default function BuyerDisclosurePage() {
 
     return (
         <div className="flex flex-col w-full h-full bg-[#f8f9fb] overflow-y-auto">
-            {/* Top Header Banner (Seller View only - matching img2) */}
-            <div className="bg-white border-b border-slate-200 px-6 py-4">
+            {/* Top Header Banner (Desktop) */}
+            <div className="hidden md:block bg-white border-b border-slate-200 px-6 py-4">
                 <div className="max-w-7xl mx-auto">
                     <h1 className="text-xl font-bold text-slate-900 tracking-tight">Buyer Disclosure</h1>
                     <p className="text-xs text-slate-500 mt-0.5">
@@ -216,7 +216,7 @@ export default function BuyerDisclosurePage() {
             </div>
 
             {/* Main Content Area */}
-            <div className="flex-1 p-6 max-w-7xl w-full mx-auto space-y-4">
+            <div className="flex-1 p-3 sm:p-6 max-w-7xl w-full mx-auto space-y-3 sm:space-y-4">
                 {loading && stages.length === 0 ? (
                     <div className="flex flex-col items-center justify-center p-16">
                         <div className="w-9 h-9 border-3 border-slate-200 border-t-[#0e7490] rounded-full animate-spin mb-3" />

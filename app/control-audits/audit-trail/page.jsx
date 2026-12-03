@@ -32,6 +32,7 @@ import {
   StatusBadge,
   AuditEventRow,
   EmptyState,
+  CompactSelect,
 } from "@/components/controls-audit/shared";
 import { formatAuditDate } from "@/components/controls-audit/shared/AuditEventRow";
 
@@ -371,7 +372,7 @@ export default function AuditTrailPage() {
   };
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto w-full font-sans space-y-6">
+    <div className="p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full font-sans space-y-4 sm:space-y-6">
       {/* ── HEADER ── */}
       <PageHeader
         title="Enterprise Audit Trail"
@@ -385,7 +386,7 @@ export default function AuditTrailPage() {
           </div>
         }
         actions={
-          <div className="flex items-center gap-2.5">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full md:w-auto">
             <button
               onClick={() => {
                 if (refreshAuditLogs) {
@@ -394,50 +395,37 @@ export default function AuditTrailPage() {
                 }
               }}
               disabled={isLoadingAuthLogs}
-              className="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="justify-center px-3 sm:px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap"
               title="Refresh audit ledger data"
             >
-              <RotateCcw size={14} className={`text-slate-500 ${isLoadingAuthLogs ? "animate-spin" : ""}`} />
+              <RotateCcw size={13} className={`text-slate-500 shrink-0 ${isLoadingAuthLogs ? "animate-spin" : ""}`} />
               <span>{isLoadingAuthLogs ? "Refreshing…" : "Refresh Ledger"}</span>
             </button>
             <button
               onClick={handleExportCSV}
-              className="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer"
+              className="justify-center px-3 sm:px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               title="Download filtered records as CSV"
             >
-              <Download size={14} className="text-slate-500" />
+              <Download size={13} className="text-slate-500 shrink-0" />
               <span>Export CSV</span>
             </button>
             <button
               onClick={handleExportJSON}
-              className="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer"
+              className="col-span-2 sm:col-span-1 justify-center px-3 sm:px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-xl transition-all shadow-2xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               title="Download structured cryptographic log package"
             >
-              <FileCode2 size={14} />
+              <FileCode2 size={13} className="shrink-0" />
               <span>Export JSON Package</span>
             </button>
           </div>
         }
       />
 
-      {/* Immutability Banner */}
-      {/* <div className="p-3.5 bg-slate-100/90 border border-slate-200 rounded-2xl flex items-center justify-between text-xs text-slate-600 shadow-2xs">
-        <div className="flex items-center gap-2.5">
-          <Lock size={15} className="text-slate-500 shrink-0" />
-          <span>
-            <strong className="text-slate-800">Compliance Assurance:</strong> Audit records are historical events protected by write-once-read-many (WORM) standards. Records are immutable and cannot be altered or removed.
-          </span>
-        </div>
-        <span className="font-mono text-[11px] text-slate-500 hidden md:block">
-          SHA-256 Block Verification Active
-        </span>
-      </div> */}
-
       {/* ── FILTER & SEARCH NAVIGATION BAR ── */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs space-y-3 relative z-20">
+      <div className="bg-white border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 shadow-xs space-y-3 relative z-20">
         {/* Row 1: Search */}
         <div className="relative w-full">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={searchQuery}
@@ -446,7 +434,7 @@ export default function AuditTrailPage() {
               setCurrentPage(1);
             }}
             placeholder="Search user, email, action, resource, organization, or failure reason..."
-            className="w-full pl-10 pr-9 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] font-medium text-slate-800 placeholder:text-slate-400 transition-colors shadow-2xs"
+            className="bidding-compact-input w-full pl-9 sm:pl-10 pr-9 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-[var(--brand)] font-medium text-slate-800 placeholder:text-slate-400 transition-colors shadow-2xs"
           />
           {searchQuery && (
             <button
@@ -459,15 +447,15 @@ export default function AuditTrailPage() {
         </div>
 
         {/* Row 2: Dropdowns [Deal Filter] [All Dates] [All Modules] [All Actions] [All Results] */}
-        <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100 text-xs">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-2.5 border-t border-slate-100 text-xs">
           {/* Active Deal Context (Strictly Scoped - No Dropdown) */}
           {activeDeal && activeDeal.name && (
             <div
-              className="flex items-center gap-2 h-9 px-3.5 py-1.5 bg-blue-50/90 border border-blue-200/90 rounded-xl font-bold text-blue-900 text-xs shadow-2xs select-none"
+              className="flex items-center gap-2 h-9 px-3 sm:px-3.5 py-1.5 bg-blue-50/90 border border-blue-200/90 rounded-xl font-bold text-blue-900 text-xs shadow-2xs select-none w-full sm:w-auto max-w-full"
               title={`Active Deal: ${activeDeal.name} ${activeDeal.projectName ? `(${activeDeal.projectName})` : ""}`}
             >
               <Briefcase size={13} className="text-blue-600 shrink-0" />
-              <span className="truncate max-w-[240px]">
+              <span className="truncate sm:max-w-[240px]">
                 {activeDeal.name} {activeDeal.projectName ? `(${activeDeal.projectName})` : ""}
               </span>
             </div>
@@ -475,9 +463,9 @@ export default function AuditTrailPage() {
 
           {/* Party Side Filtering: Super Admin Toggle vs Buyer/Seller Security Lock */}
           {!isMounted ? (
-            <div className="h-9 w-64 bg-slate-100/80 rounded-xl animate-pulse" />
+            <div className="h-9 w-full sm:w-64 bg-slate-100/80 rounded-xl animate-pulse" />
           ) : callerSide === "super_admin" ? (
-            <div className="inline-flex p-0.5 bg-slate-100 rounded-xl border border-slate-200/90 shadow-2xs">
+            <div className="inline-flex w-full sm:w-auto p-1 bg-slate-100 rounded-xl border border-slate-200/90 shadow-2xs">
               <button
                 type="button"
                 onClick={() => {
@@ -485,15 +473,15 @@ export default function AuditTrailPage() {
                   setCurrentPage(1);
                   refreshAuditLogs(selectedDealId, "buyer");
                 }}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`flex-1 sm:flex-initial justify-center px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   selectedSide === "buyer"
                     ? "bg-sky-600 text-white shadow-xs"
                     : "text-slate-600 hover:text-sky-700"
                 }`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
                 <span>Buyer Side</span>
-                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+                <span className={`px-1.5 py-0.2 rounded-full text-[11px] sm:text-xs font-mono ${
                   selectedSide === "buyer" ? "bg-sky-700 text-white" : "bg-slate-200 text-slate-700"
                 }`}>
                   {sideCounts.buyer}
@@ -506,15 +494,15 @@ export default function AuditTrailPage() {
                   setCurrentPage(1);
                   refreshAuditLogs(selectedDealId, "seller");
                 }}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`flex-1 sm:flex-initial justify-center px-3 py-1.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                   selectedSide === "seller"
                     ? "bg-sky-600 text-white shadow-xs"
                     : "text-slate-600 hover:text-sky-700"
                 }`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
                 <span>Seller Side</span>
-                <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-mono ${
+                <span className={`px-1.5 py-0.2 rounded-full text-[11px] sm:text-xs font-mono ${
                   selectedSide === "seller" ? "bg-sky-700 text-white" : "bg-slate-200 text-slate-700"
                 }`}>
                   {sideCounts.seller}
@@ -533,114 +521,108 @@ export default function AuditTrailPage() {
             </div>
           )}
 
-          {/* All Dates */}
-          <div className="relative">
-            <select
+          <div className="grid grid-cols-2 sm:contents gap-2 w-full sm:w-auto">
+            {/* All Dates */}
+            <CompactSelect
+              ariaLabel="Filter by date range"
               value={selectedDateRange}
-              onChange={(e) => {
-                setSelectedDateRange(e.target.value);
+              onChange={(val) => {
+                setSelectedDateRange(val);
                 setCurrentPage(1);
               }}
-              className="h-9 px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-[var(--brand)] cursor-pointer text-xs transition-colors"
-            >
-              <option value="all">All Dates</option>
-              <option value="today">Today Only</option>
-              <option value="last7">Past 7 Days</option>
-              <option value="last30">Past 30 Days</option>
-            </select>
-          </div>
+              options={[
+                { value: "all", label: "All Dates" },
+                { value: "today", label: "Today Only" },
+                { value: "last7", label: "Past 7 Days" },
+                { value: "last30", label: "Past 30 Days" },
+              ]}
+              className="min-w-0 sm:w-auto"
+              buttonClassName="h-9.5 sm:h-9 px-3 sm:px-3.5"
+            />
 
-          {/* All Modules (including Communications and AI Capabilities) */}
-          <div className="relative">
-            <select
+            {/* All Modules (including Communications and AI Capabilities) */}
+            <CompactSelect
+              ariaLabel="Filter by module"
               value={selectedModule}
-              onChange={(e) => {
-                const newModule = e.target.value;
-                setSelectedModule(newModule);
+              onChange={(val) => {
+                setSelectedModule(val);
                 setSelectedAction("all");
-                if (newModule !== "Tasks & Workflow") {
+                if (val !== "Tasks & Workflow") {
                   setSelectedStage("all");
                 }
                 setCurrentPage(1);
               }}
-              className="h-9 px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-[var(--brand)] cursor-pointer text-xs transition-colors"
-            >
-              <option value="all">All Modules</option>
-              {uniqueModules.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
-          </div>
+              options={[
+                { value: "all", label: "All Modules" },
+                ...uniqueModules.map((m) => ({ value: m, label: m })),
+              ]}
+              className="min-w-0 sm:w-auto"
+              buttonClassName="h-9.5 sm:h-9 px-3 sm:px-3.5"
+            />
 
-          {/* All Stages (Preparation, Due Diligence, Bidding) - Only visible when Tasks & Workflow module is selected */}
-          {selectedModule === "Tasks & Workflow" && (
-            <div className="relative">
-              <select
+            {/* All Stages (Preparation, Due Diligence, Bidding) - Only visible when Tasks & Workflow module is selected */}
+            {selectedModule === "Tasks & Workflow" && (
+              <CompactSelect
+                ariaLabel="Filter by stage"
                 value={selectedStage}
-                onChange={(e) => {
-                  setSelectedStage(e.target.value);
+                onChange={(val) => {
+                  setSelectedStage(val);
                   setCurrentPage(1);
                 }}
-                className={`h-9 px-3.5 py-1.5 border rounded-xl font-semibold cursor-pointer text-xs transition-colors ${
+                options={[
+                  { value: "all", label: "All Stages" },
+                  ...uniqueStages.map((stg) => ({ value: stg, label: `${stg} Stage` })),
+                ]}
+                className="min-w-0 col-span-2 sm:col-span-1 sm:w-auto"
+                buttonClassName={`h-9.5 sm:h-9 px-3 sm:px-3.5 ${
                   selectedStage !== "all"
-                    ? "bg-emerald-50 border-emerald-300 text-emerald-800 font-bold"
-                    : "bg-slate-50 hover:bg-slate-100/80 border-slate-200 text-slate-700 focus:outline-none focus:border-[var(--brand)]"
+                    ? "!bg-emerald-50 !border-emerald-300 !text-emerald-800 font-bold"
+                    : ""
                 }`}
-              >
-                <option value="all">All Stages</option>
-                {uniqueStages.map((stg) => (
-                  <option key={stg} value={stg}>
-                    {stg} Stage
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+              />
+            )}
 
-          {/* All Actions */}
-          <div className="relative">
-            <select
+            {/* All Actions */}
+            <CompactSelect
+              ariaLabel="Filter by action"
               value={selectedAction}
-              onChange={(e) => {
-                setSelectedAction(e.target.value);
+              onChange={(val) => {
+                setSelectedAction(val);
                 setCurrentPage(1);
               }}
-              className="h-9 px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-[var(--brand)] cursor-pointer text-xs transition-colors"
-            >
-              <option value="all">All Actions</option>
-              {uniqueActions.map((act) => (
-                <option key={act} value={act}>
-                  {act}
-                </option>
-              ))}
-            </select>
-          </div>
+              options={[
+                { value: "all", label: "All Actions" },
+                ...uniqueActions.map((act) => ({ value: act, label: act })),
+              ]}
+              className="min-w-0 sm:w-auto sm:max-w-[220px]"
+              buttonClassName="h-9.5 sm:h-9 px-3 sm:px-3.5"
+            />
 
-          {/* All Results / Status */}
-          <div className="relative">
-            <select
+            {/* All Results / Status */}
+            <CompactSelect
+              ariaLabel="Filter by result"
               value={selectedResult}
-              onChange={(e) => {
-                setSelectedResult(e.target.value);
+              onChange={(val) => {
+                setSelectedResult(val);
                 setCurrentPage(1);
               }}
-              className="h-9 px-3.5 py-1.5 bg-slate-50 hover:bg-slate-100/80 border border-slate-200 rounded-xl font-semibold text-slate-700 focus:outline-none focus:border-[var(--brand)] cursor-pointer text-xs transition-colors"
-            >
-              <option value="all">All Results</option>
-              <option value="Success">Success</option>
-              <option value="Failure">Failure</option>
-              <option value="Denied">Denied</option>
-              <option value="Flagged">Flagged</option>
-            </select>
+              options={[
+                { value: "all", label: "All Results" },
+                { value: "Success", label: "Success" },
+                { value: "Failure", label: "Failure" },
+                { value: "Denied", label: "Denied" },
+                { value: "Flagged", label: "Flagged" },
+              ]}
+              className="min-w-0 sm:w-auto"
+              buttonClassName="h-9.5 sm:h-9 px-3 sm:px-3.5"
+            />
           </div>
 
           {/* Reset Filters */}
           {hasActiveFilters && (
             <button
               onClick={handleResetFilters}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl border border-rose-200 transition-colors ml-auto cursor-pointer"
+              className="flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl border border-rose-200 transition-colors w-full sm:w-auto sm:ml-auto cursor-pointer"
             >
               <RotateCcw size={12} />
               <span>Reset Filters</span>
@@ -649,9 +631,9 @@ export default function AuditTrailPage() {
         </div>
       </div>
 
-      {/* ── FORENSIC AUDIT TABLE ── */}
+      {/* ── FORENSIC AUDIT TABLE / MOBILE CARDS ── */}
       <div className="bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+        <div className="p-3.5 sm:p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50">
           <div className="flex items-center gap-2">
             <ScrollText className="w-4 h-4 text-[var(--brand)]" />
             <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
@@ -677,124 +659,139 @@ export default function AuditTrailPage() {
             minHeight="min-h-[300px]"
           />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-slate-50/80 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/80 select-none">
-                <tr>
-                  {/* User / Parties Column */}
-                  <th
-                    onClick={() => handleSort("user")}
-                    className="px-4 py-3.5 cursor-pointer hover:text-slate-800"
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span>{selectedModule === "Communication" ? "Parties (Sender ➔ Recipient)" : "User"}</span>
-                      <ArrowUpDown size={12} className="text-slate-400" />
-                    </div>
-                  </th>
+          <>
+            {/* Mobile Card Feed View */}
+            <div className="md:hidden p-3 space-y-2.5 bg-slate-50/40">
+              {paginatedLogs.map((log) => (
+                <AuditEventRow
+                  key={log.id}
+                  event={log}
+                  layout="feed"
+                  moduleView={selectedModule}
+                />
+              ))}
+            </div>
 
-                  {/* Action Column */}
-                  <th
-                    onClick={() => handleSort("action")}
-                    className="px-4 py-3.5 cursor-pointer hover:text-slate-800"
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span>Action</span>
-                      <ArrowUpDown size={12} className="text-slate-400" />
-                    </div>
-                  </th>
-
-                  {/* Resource / Target / Document File / Auth Detail / Message Content Column */}
-                  <th
-                    onClick={() => handleSort("resource")}
-                    className="px-4 py-3.5 min-w-[200px] cursor-pointer hover:text-slate-800"
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span>
-                        {selectedModule === "Authentication"
-                          ? "Auth Detail / Reason"
-                          : selectedModule === "Documents"
-                          ? "Document File"
-                          : selectedModule === "Communication"
-                          ? "Message Content"
-                          : selectedModule === "Tasks & Workflow"
-                          ? "Task (ID & Title)"
-                          : "Resource / Content"}
-                      </span>
-                      <ArrowUpDown size={12} className="text-slate-400" />
-                    </div>
-                  </th>
-
-                  {/* Channel / View Duration / Assignee Column */}
-                  {selectedModule !== "Authentication" && (
+            {/* Desktop Full Table View */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead className="bg-slate-50/80 text-xs font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200/80 select-none">
+                  <tr>
+                    {/* User / Parties Column */}
                     <th
-                      onClick={() => handleSort(selectedModule === "Communication" ? "channelName" : "durationSeconds")}
+                      onClick={() => handleSort("user")}
                       className="px-4 py-3.5 cursor-pointer hover:text-slate-800"
                     >
                       <div className="flex items-center gap-1.5">
+                        <span>{selectedModule === "Communication" ? "Parties (Sender ➔ Recipient)" : "User"}</span>
+                        <ArrowUpDown size={12} className="text-slate-400" />
+                      </div>
+                    </th>
+
+                    {/* Action Column */}
+                    <th
+                      onClick={() => handleSort("action")}
+                      className="px-4 py-3.5 cursor-pointer hover:text-slate-800"
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <span>Action</span>
+                        <ArrowUpDown size={12} className="text-slate-400" />
+                      </div>
+                    </th>
+
+                    {/* Resource / Target / Document File / Auth Detail / Message Content Column */}
+                    <th
+                      onClick={() => handleSort("resource")}
+                      className="px-4 py-3.5 min-w-[200px] cursor-pointer hover:text-slate-800"
+                    >
+                      <div className="flex items-center gap-1.5">
                         <span>
-                          {selectedModule === "Communication"
-                            ? "Channel / Group"
+                          {selectedModule === "Authentication"
+                            ? "Auth Detail / Reason"
                             : selectedModule === "Documents"
-                            ? "View Time"
+                            ? "Document File"
+                            : selectedModule === "Communication"
+                            ? "Message Content"
                             : selectedModule === "Tasks & Workflow"
-                            ? "Assignee & Stage"
-                            : "Channel / Details"}
+                            ? "Task (ID & Title)"
+                            : "Resource / Content"}
                         </span>
                         <ArrowUpDown size={12} className="text-slate-400" />
                       </div>
                     </th>
-                  )}
 
-                  {/* Deal Column */}
-                  <th className="px-4 py-3.5">Deal Context</th>
+                    {/* Channel / View Duration / Assignee Column */}
+                    {selectedModule !== "Authentication" && (
+                      <th
+                        onClick={() => handleSort(selectedModule === "Communication" ? "channelName" : "durationSeconds")}
+                        className="px-4 py-3.5 cursor-pointer hover:text-slate-800"
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <span>
+                            {selectedModule === "Communication"
+                              ? "Channel / Group"
+                              : selectedModule === "Documents"
+                              ? "View Time"
+                              : selectedModule === "Tasks & Workflow"
+                              ? "Assignee & Stage"
+                              : "Channel / Details"}
+                          </span>
+                          <ArrowUpDown size={12} className="text-slate-400" />
+                        </div>
+                      </th>
+                    )}
 
-                  {/* Result Column */}
-                  <th
-                    onClick={() => handleSort("result")}
-                    className="px-4 py-3.5 cursor-pointer hover:text-slate-800"
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span>Result</span>
-                      <ArrowUpDown size={12} className="text-slate-400" />
-                    </div>
-                  </th>
+                    {/* Deal Column */}
+                    <th className="px-4 py-3.5">Deal Context</th>
 
-                  {/* Date & Time Column (Indian Standard Time - Asia/Kolkata) */}
-                  <th
-                    onClick={() => handleSort("timestamp")}
-                    className="px-4 py-3.5 cursor-pointer hover:text-slate-800"
-                  >
-                    <div className="flex items-center gap-1.5">
-                      <span>Date & Time (IST)</span>
-                      <ArrowUpDown size={12} className="text-slate-400" />
-                    </div>
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 font-sans">
-                {paginatedLogs.map((log) => (
-                  <AuditEventRow
-                    key={log.id}
-                    event={log}
-                    layout="table"
-                    moduleView={selectedModule}
-                  />
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    {/* Result Column */}
+                    <th
+                      onClick={() => handleSort("result")}
+                      className="px-4 py-3.5 cursor-pointer hover:text-slate-800"
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <span>Result</span>
+                        <ArrowUpDown size={12} className="text-slate-400" />
+                      </div>
+                    </th>
+
+                    {/* Date & Time Column (Indian Standard Time - Asia/Kolkata) */}
+                    <th
+                      onClick={() => handleSort("timestamp")}
+                      className="px-4 py-3.5 cursor-pointer hover:text-slate-800"
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <span>Date & Time (IST)</span>
+                        <ArrowUpDown size={12} className="text-slate-400" />
+                      </div>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 font-sans">
+                  {paginatedLogs.map((log) => (
+                    <AuditEventRow
+                      key={log.id}
+                      event={log}
+                      layout="table"
+                      moduleView={selectedModule}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
         {/* ── CLIENT-SIDE PAGINATION TOOLBAR ── */}
-        <div className="px-5 py-3.5 bg-slate-50/70 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-3 text-slate-500">
+        <div className="px-3.5 sm:px-5 py-3.5 bg-slate-50/70 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2 sm:gap-3 text-slate-500">
             <span>
-              Showing <span className="font-bold text-slate-800">{(currentPage - 1) * pageSize + 1}</span> to{" "}
+              Showing <span className="font-bold text-slate-800">{totalRecords === 0 ? 0 : (currentPage - 1) * pageSize + 1}</span> to{" "}
               <span className="font-bold text-slate-800">{Math.min(currentPage * pageSize, totalRecords)}</span> of{" "}
               <span className="font-bold text-slate-800">{totalRecords}</span> events
             </span>
 
-            <div className="flex items-center gap-1.5 ml-2">
+            <div className="flex items-center gap-1.5 sm:ml-2">
               <span className="text-slate-400">Rows:</span>
               {[10, 25, 50].map((sz) => (
                 <button
@@ -803,7 +800,7 @@ export default function AuditTrailPage() {
                     setPageSize(sz);
                     setCurrentPage(1);
                   }}
-                  className={`px-2 py-0.5 rounded text-xs font-semibold cursor-pointer ${
+                  className={`px-2.5 py-1 sm:py-0.5 rounded-md text-xs font-semibold cursor-pointer ${
                     pageSize === sz
                       ? "bg-[var(--brand)] text-white font-bold"
                       : "bg-slate-200 text-slate-600 hover:bg-slate-300"
@@ -816,11 +813,11 @@ export default function AuditTrailPage() {
           </div>
 
           {/* Navigation pagination buttons */}
-          <div className="flex items-center gap-1 self-end sm:self-center">
+          <div className="flex items-center flex-wrap justify-center sm:justify-end gap-1.5">
             <button
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="p-2 sm:p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
               title="Previous Page"
             >
               <ChevronLeft size={14} />
@@ -828,11 +825,26 @@ export default function AuditTrailPage() {
 
             {Array.from({ length: totalPages }).map((_, i) => {
               const pNum = i + 1;
+              if (
+                totalPages > 7 &&
+                pNum !== 1 &&
+                pNum !== totalPages &&
+                Math.abs(pNum - currentPage) > 1
+              ) {
+                if (pNum === 2 || pNum === totalPages - 1) {
+                  return (
+                    <span key={pNum} className="px-1 text-slate-400 text-xs">
+                      …
+                    </span>
+                  );
+                }
+                return null;
+              }
               return (
                 <button
                   key={pNum}
                   onClick={() => setCurrentPage(pNum)}
-                  className={`w-7 h-7 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                  className={`w-8 h-8 sm:w-7 sm:h-7 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                     currentPage === pNum
                       ? "bg-[var(--brand)] text-white shadow-2xs"
                       : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
@@ -846,7 +858,7 @@ export default function AuditTrailPage() {
             <button
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="p-2 sm:p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
               title="Next Page"
             >
               <ChevronRight size={14} />

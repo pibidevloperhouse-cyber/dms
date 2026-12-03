@@ -248,15 +248,15 @@ export default function BrandingPage() {
       <div className="relative p-4 md:p-6 max-w-5xl mx-auto w-full space-y-5 animate-in slide-in-from-bottom-4 fade-in duration-700">
         
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4">
           <div>
-            <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Branding &amp; Identity</h1>
-            <p className="text-gray-500 mt-2 text-[15px]">Design a workspace that feels native to your clients and partners.</p>
+            <h1 className="text-lg sm:text-3xl font-extrabold text-gray-900 tracking-tight">Branding &amp; Identity</h1>
+            <p className="text-gray-500 mt-0.5 sm:mt-2 text-xs sm:text-[15px]">Design a workspace that feels native to your clients and partners.</p>
           </div>
           <button 
             onClick={handlePublish}
             disabled={saving}
-            className="px-6 py-2.5 brand-button text-white text-sm font-medium rounded-xl hover:shadow-lg hover:-translate-y-0.5 focus:ring-4 focus:ring-gray-200 transition-all duration-500 flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full sm:w-auto justify-center px-4 py-2 sm:px-6 sm:py-2.5 brand-button text-white text-xs sm:text-sm font-medium rounded-xl hover:shadow-lg hover:-translate-y-0.5 focus:ring-4 focus:ring-gray-200 transition-all duration-500 flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {saving ? (
               <><div className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />Saving…</>
@@ -265,33 +265,33 @@ export default function BrandingPage() {
         </div>
 
         {/* User Profile Card */}
-        <div className="relative overflow-hidden bg-white/80 backdrop-blur-xl border border-gray-200/80 rounded-3xl p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4 group hover:border-gray-300 transition-all duration-500">
+        <div className="relative overflow-hidden bg-white/80 backdrop-blur-xl border border-gray-200/80 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col md:flex-row items-start md:items-center justify-between gap-3.5 sm:gap-4 group hover:border-gray-300 transition-all duration-500">
           <div className="absolute top-0 right-0 w-64 h-64 bg-brand-soft rounded-full blur-3xl -z-10 group-hover:scale-110 transition-transform duration-700"></div>
-          <div className="flex items-center gap-4">
-            <div className="relative">
-              <div className={`w-16 h-16 rounded-2xl bg-white border border-gray-200 flex items-center justify-center text-gray-800 text-xl font-bold shadow-sm ring-4 ring-white overflow-hidden transition-colors duration-500`}>
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            <div className="relative shrink-0">
+              <div className={`w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-white border border-gray-200 flex items-center justify-center text-gray-800 text-base sm:text-xl font-bold shadow-sm ring-4 ring-white overflow-hidden transition-colors duration-500`}>
                 {logoUrl ? <img src={getLogoDisplayUrl(logoUrl)} alt="Logo" className="w-full h-full object-contain p-1" /> : <span className="text-brand">{getInitials(adminName)}</span>}
               </div>
-              <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-white rounded-full flex items-center justify-center shadow-sm">
-                <div className="w-4 h-4 brand-bg rounded-full transition-colors duration-500"></div>
+              <div className="absolute -bottom-1 -right-1 w-5 h-5 sm:w-6 sm:h-6 bg-white rounded-full flex items-center justify-center shadow-sm">
+                <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 brand-bg rounded-full transition-colors duration-500"></div>
               </div>
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl font-bold text-gray-900 tracking-tight">{workspaceName || brandName || 'My Workspace'}</h2>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-base sm:text-xl font-bold text-gray-900 tracking-tight truncate">{workspaceName || brandName || 'My Workspace'}</h2>
                 <span className="text-[10px] font-bold px-2 py-0.5 bg-brand-soft text-brand rounded-md border border-gray-200/50 uppercase tracking-wider transition-colors duration-500">Workspace</span>
               </div>
-              <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-[14px] text-gray-500 mt-1.5 font-medium">
-                <span className="flex items-center gap-2 bg-gray-50 px-2.5 py-1 rounded-md border border-gray-100">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-brand"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                  {adminName || '—'}
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-4 text-xs sm:text-[14px] text-gray-500 mt-1.5 font-medium">
+                <span className="flex items-center gap-1.5 sm:gap-2 bg-gray-50 px-2 py-1 sm:px-2.5 rounded-md border border-gray-100">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-brand shrink-0"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <span className="truncate">{adminName || '—'}</span>
                 </span>
-                <span className="flex items-center gap-2 bg-gray-50 px-2.5 py-1 rounded-md border border-gray-100">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-brand"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                  {adminEmail || '—'}
+                <span className="flex items-center gap-1.5 sm:gap-2 bg-gray-50 px-2 py-1 sm:px-2.5 rounded-md border border-gray-100 max-w-full">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-brand shrink-0"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                  <span className="truncate">{adminEmail || '—'}</span>
                 </span>
-                <span className="flex items-center gap-2 bg-gray-50 px-2.5 py-1 rounded-md border border-gray-100">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-brand"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                <span className="flex items-center gap-1.5 sm:gap-2 bg-gray-50 px-2 py-1 sm:px-2.5 rounded-md border border-gray-100">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-brand shrink-0"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                   {adminPhone || '—'}
                 </span>
               </div>
@@ -299,23 +299,23 @@ export default function BrandingPage() {
           </div>
           <button 
             onClick={handleEditProfileClick}
-            className="px-5 py-2.5 bg-white border border-gray-200 text-brand text-sm font-semibold rounded-xl hover:bg-brand-50 hover:border-gray-300 focus:ring-brand focus:border-brand transition-all shadow-sm cursor-pointer"
+            className="w-full md:w-auto text-center px-4 py-2 sm:px-5 sm:py-2.5 bg-white border border-gray-200 text-brand text-xs sm:text-sm font-semibold rounded-xl hover:bg-brand-50 hover:border-gray-300 focus:ring-brand focus:border-brand transition-all shadow-sm cursor-pointer shrink-0"
           >
             Edit Profile
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
           
           {/* Brand Assets Card */}
-          <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-200 overflow-hidden flex flex-col">
-            <div className="px-6 py-4 border-b border-gray-100/60 bg-gradient-to-r from-gray-50/50 to-white">
-              <h3 className="text-lg font-bold text-gray-900">Brand Assets</h3>
-              <p className="text-[13px] text-gray-500 mt-1">Configure your main workspace identifiers.</p>
+          <div className="bg-white rounded-2xl sm:rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-200 overflow-hidden flex flex-col">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-gray-100/60 bg-gradient-to-r from-gray-50/50 to-white">
+              <h3 className="text-sm sm:text-lg font-bold text-gray-900">Brand Assets</h3>
+              <p className="text-[11.5px] sm:text-[13px] text-gray-500 mt-0.5 sm:mt-1">Configure your main workspace identifiers.</p>
             </div>
-            <div className="p-6 space-y-5 flex-1">
+            <div className="p-4 sm:p-6 space-y-4 sm:space-y-5 flex-1">
               <div>
-                <label className="block text-[14px] font-bold text-gray-800 mb-3">Workspace Logo</label>
+                <label className="block text-xs sm:text-[14px] font-bold text-gray-800 mb-2 sm:mb-3">Workspace Logo</label>
                 <div className="flex items-start gap-4">
                   <div className="relative group cursor-pointer">
                     <input type="file" accept="image/png, image/svg+xml, image/jpeg" onChange={handleLogoChange} className="hidden" id="logo-upload-input" />
@@ -348,10 +348,10 @@ export default function BrandingPage() {
                 </div>
               </div>
 
-              <div className="pt-2">
-                <label htmlFor="brandName" className="block text-[14px] font-bold text-gray-800 mb-2 flex items-center justify-between">
+              <div className="pt-1 sm:pt-2">
+                <label htmlFor="brandName" className="block text-xs sm:text-[14px] font-bold text-gray-800 mb-1.5 sm:mb-2 flex items-center justify-between">
                   Display Name
-                  <span className="text-[11px] font-normal text-gray-400 uppercase tracking-wider">Required</span>
+                  <span className="text-[10px] sm:text-[11px] font-normal text-gray-400 uppercase tracking-wider">Required</span>
                 </label>
                 <div className="relative">
                   <input 
@@ -359,7 +359,7 @@ export default function BrandingPage() {
                     type="text" 
                     value={brandName}
                     onChange={(e) => setBrandName(e.target.value)}
-                    className="w-full pl-4 pr-10 py-2.5 text-[15px] font-medium text-gray-900 bg-gray-50/50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:ring-brand focus:border-brand transition-all placeholder-gray-400 shadow-inner"
+                    className="bidding-compact-input w-full pl-4 pr-10 py-2.5 text-xs sm:text-[15px] font-medium text-gray-900 bg-gray-50/50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:ring-brand focus:border-brand transition-all placeholder-gray-400 shadow-inner"
                   />
                   <div className="absolute right-3 top-1/2 -translate-y-1/2 text-green-500 bg-green-50 p-1 rounded-md transition-opacity" style={{ opacity: brandName.length > 0 ? 1 : 0 }}>
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -370,23 +370,23 @@ export default function BrandingPage() {
           </div>
 
           {/* Theme Card */}
-          <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-200 overflow-hidden flex flex-col">
-            <div className="px-6 py-4 border-b border-gray-100/60 bg-gradient-to-r from-gray-50/50 to-white flex items-center justify-between">
-              <div>
-                <h3 className="text-lg font-bold text-gray-900">Workspace Theme</h3>
-                <p className="text-[13px] text-gray-500 mt-0.5">Choose a color that defines your brand.</p>
+          <div className="bg-white rounded-2xl sm:rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-200 overflow-hidden flex flex-col">
+            <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-gray-100/60 bg-gradient-to-r from-gray-50/50 to-white flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h3 className="text-sm sm:text-lg font-bold text-gray-900">Workspace Theme</h3>
+                <p className="text-[11.5px] sm:text-[13px] text-gray-500 mt-0.5">Choose a color that defines your brand.</p>
               </div>
               {/* Live Preview Chip */}
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-brand bg-brand-soft">
-                <div className="w-3 h-3 rounded-full shadow-sm bg-brand" />
-                <span className="text-[12px] font-mono font-semibold text-brand">{currentColor.toUpperCase()}</span>
+              <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full border border-brand bg-brand-soft shrink-0">
+                <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full shadow-sm bg-brand" />
+                <span className="text-[11px] sm:text-[12px] font-mono font-semibold text-brand">{currentColor.toUpperCase()}</span>
               </div>
             </div>
 
-            <div className="p-6 flex-1 flex flex-col gap-6">
+            <div className="p-4 sm:p-6 flex-1 flex flex-col gap-4 sm:gap-6">
               <div>
-                <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-3">Workspace Theme Color</p>
-                <div className="grid grid-cols-5 gap-3.5 max-w-xs">
+                <p className="text-[10.5px] sm:text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2.5 sm:mb-3">Workspace Theme Color</p>
+                <div className="grid grid-cols-5 gap-2.5 sm:gap-3.5 max-w-[260px] sm:max-w-xs">
                   {PRESET_COLORS.map((color) => {
                     const isSelected = currentColor.toUpperCase() === color.toUpperCase();
                     return (
@@ -394,7 +394,7 @@ export default function BrandingPage() {
                         key={color}
                         type="button"
                         onClick={() => setActiveTheme(color)}
-                        className="relative w-11 h-11 rounded-full cursor-pointer transition-all duration-300 hover:scale-110 flex items-center justify-center border border-black/5 shadow-sm"
+                        className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-full cursor-pointer transition-all duration-300 hover:scale-110 flex items-center justify-center border border-black/5 shadow-sm"
                         style={{ 
                           backgroundColor: color,
                           boxShadow: isSelected ? `0 0 0 3px white, 0 0 0 5px ${color}` : 'none'
@@ -411,7 +411,7 @@ export default function BrandingPage() {
                   
                   {/* Custom Color Picker */}
                   <div 
-                    className="relative w-11 h-11 rounded-full cursor-pointer transition-all duration-300 hover:scale-110 flex items-center justify-center overflow-hidden border border-gray-200 shadow-sm"
+                    className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-full cursor-pointer transition-all duration-300 hover:scale-110 flex items-center justify-center overflow-hidden border border-gray-200 shadow-sm"
                     style={{ 
                       background: !PRESET_COLORS.includes(currentColor.toUpperCase()) 
                         ? currentColor 
@@ -440,8 +440,8 @@ export default function BrandingPage() {
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-gray-200 bg-white/80 p-5">
-                <p className="text-sm text-gray-700">This workspace uses the selected theme color for primary buttons, sidebar links, highlights, and accent states. Click &quot;Publish Changes&quot; above to save the selected theme.</p>
+              <div className="rounded-2xl sm:rounded-3xl border border-gray-200 bg-white/80 p-3.5 sm:p-5">
+                <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">This workspace uses the selected theme color for primary buttons, sidebar links, highlights, and accent states. Click &quot;Publish Changes&quot; above to save the selected theme.</p>
               </div>
             </div>
           </div>
@@ -458,18 +458,18 @@ export default function BrandingPage() {
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
               </button>
             </div>
-            <div className="p-6 space-y-4">
+            <div className="p-4 sm:p-6 space-y-3.5 sm:space-y-4">
               <div>
-                <label className="block text-[13px] font-bold text-gray-700 mb-1.5">Full Name</label>
-                <input type="text" value={tempName} onChange={(e) => setTempName(e.target.value)} className="w-full px-4 py-2.5 text-[15px] font-medium text-gray-900 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:ring-brand focus:border-brand transition-all" />
+                <label className="block text-xs sm:text-[13px] font-bold text-gray-700 mb-1.5">Full Name</label>
+                <input type="text" value={tempName} onChange={(e) => setTempName(e.target.value)} className="bidding-compact-input w-full px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[15px] font-medium text-gray-900 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:ring-brand focus:border-brand transition-all" />
               </div>
               <div>
-                <label className="block text-[13px] font-bold text-gray-700 mb-1.5">Email Address</label>
-                <input type="email" value={tempEmail} onChange={(e) => setTempEmail(e.target.value)} className="w-full px-4 py-2.5 text-[15px] font-medium text-gray-900 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:ring-brand focus:border-brand transition-all" />
+                <label className="block text-xs sm:text-[13px] font-bold text-gray-700 mb-1.5">Email Address</label>
+                <input type="email" value={tempEmail} onChange={(e) => setTempEmail(e.target.value)} className="bidding-compact-input w-full px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[15px] font-medium text-gray-900 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:ring-brand focus:border-brand transition-all" />
               </div>
               <div>
-                <label className="block text-[13px] font-bold text-gray-700 mb-1.5">Phone Number</label>
-                <input type="text" value={tempPhone} onChange={(e) => setTempPhone(e.target.value)} className="w-full px-4 py-2.5 text-[15px] font-medium text-gray-900 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:ring-brand focus:border-brand transition-all" />
+                <label className="block text-xs sm:text-[13px] font-bold text-gray-700 mb-1.5">Phone Number</label>
+                <input type="text" value={tempPhone} onChange={(e) => setTempPhone(e.target.value)} className="bidding-compact-input w-full px-3.5 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-[15px] font-medium text-gray-900 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:ring-brand focus:border-brand transition-all" />
               </div>
             </div>
             <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-3">

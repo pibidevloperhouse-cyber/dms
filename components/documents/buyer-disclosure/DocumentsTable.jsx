@@ -41,6 +41,19 @@ export default function DocumentsTable({
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
     const [isExportIndexOpen, setIsExportIndexOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isMobileOverflowOpen, setIsMobileOverflowOpen] = useState(false);
+    const [isMobileTypeOpen, setIsMobileTypeOpen] = useState(false);
+    const [activeMobileItemMenuId, setActiveMobileItemMenuId] = useState(null);
+
+    React.useEffect(() => {
+        const closeMenus = () => {
+            setIsMobileOverflowOpen(false);
+            setIsMobileTypeOpen(false);
+            setActiveMobileItemMenuId(null);
+        };
+        window.addEventListener('click', closeMenus);
+        return () => window.removeEventListener('click', closeMenus);
+    }, []);
 
     // Drill-down State for Folders inside Stage
     const [currentFolder, setCurrentFolder] = useState(null);
@@ -467,9 +480,179 @@ export default function DocumentsTable({
     const otherStages = stages.filter(s => s.id !== activeStage?.id && s.stageNumber !== activeStage?.stageNumber);
 
     return (
-        <div className="space-y-3">
-            {/* ── 1. WHITE SEARCH BAR ── */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-2xs">
+        <div className="space-y-2.5 sm:space-y-3">
+            {/* ── MOBILE ACTION BAR (Upload, Add Folder, 3-dot Overflow) ── */}
+            <div className="md:hidden flex items-center gap-2">
+                <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isUploading}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs font-bold shadow-2xs transition-colors"
+                >
+                    {isUploading ? (
+                        <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                    )}
+                    <span>{isUploading ? 'Uploading...' : 'Upload'}</span>
+                </button>
+
+                <button
+                    type="button"
+                    onClick={() => { setFolderName(''); setIsAddFolderOpen(true); }}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold shadow-2xs"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                    </svg>
+                    <span>Add Folder</span>
+                </button>
+
+                <div className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
+                    <button
+                        type="button"
+                        onClick={() => setIsMobileOverflowOpen((prev) => !prev)}
+                        aria-label="More disclosure actions"
+                        className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center justify-center shadow-2xs"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <circle cx="12" cy="5" r="2" />
+                            <circle cx="12" cy="12" r="2" />
+                            <circle cx="12" cy="19" r="2" />
+                        </svg>
+                    </button>
+
+                    {isMobileOverflowOpen && (
+                        <div className="absolute right-0 top-full mt-1.5 w-56 bg-white border border-slate-200 rounded-2xl shadow-xl py-1.5 z-50">
+                            <button
+                                type="button"
+                                onClick={() => { setIsMobileOverflowOpen(false); handleExportExcel(); }}
+                                className="w-full text-left px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center gap-2.5"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
+                                <span>Export Index</span>
+                            </button>
+
+                            <Link
+                                href={`/documents/buyer-disclosure/access-control?stageId=${activeStage?.id || ''}&stage=${activeStage?.stageNumber || ''}`}
+                                onClick={() => setIsMobileOverflowOpen(false)}
+                                className="w-full text-left px-3.5 py-2.5 text-xs font-bold text-brand hover:bg-brand-soft flex items-center gap-2.5"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+                                <span>Buyer Access Control</span>
+                            </Link>
+
+                            <button
+                                type="button"
+                                disabled={selectedIds.size === 0}
+                                onClick={() => {
+                                    setIsMobileOverflowOpen(false);
+                                    setTargetStageId(otherStages[0]?.id || '');
+                                    setIsMoveOpen(true);
+                                }}
+                                className={`w-full text-left px-3.5 py-2.5 text-xs font-bold flex items-center gap-2.5 ${selectedIds.size === 0 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-50'}`}
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><polyline points="5 9 2 12 5 15" /><polyline points="9 5 12 2 15 5" /><line x1="2" y1="12" x2="22" y2="12" /><line x1="12" y1="2" x2="12" y2="22" /></svg>
+                                <span>Move to another stage</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                disabled={selectedIds.size === 0}
+                                onClick={() => {
+                                    setIsMobileOverflowOpen(false);
+                                    setTargetMoveFolderId(null);
+                                    setIsMoveItemModalOpen(true);
+                                }}
+                                className={`w-full text-left px-3.5 py-2.5 text-xs font-bold flex items-center gap-2.5 ${selectedIds.size === 0 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-700 hover:bg-slate-50'}`}
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
+                                <span>Move Items</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                disabled={selectedIds.size === 0}
+                                onClick={() => { setIsMobileOverflowOpen(false); setIsDeleteOpen(true); }}
+                                className={`w-full text-left px-3.5 py-2.5 text-xs font-bold flex items-center gap-2.5 border-t border-slate-100 mt-1 pt-2 ${selectedIds.size === 0 ? 'text-slate-300 cursor-not-allowed' : 'text-rose-600 hover:bg-rose-50'}`}
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14H6L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4h6v2" /></svg>
+                                <span>Delete</span>
+                            </button>
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* ── MOBILE SEARCH & FILTER BAR ── */}
+            <div className="md:hidden flex items-center gap-2">
+                <div className="relative flex-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input
+                        type="text"
+                        placeholder="Search documents..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="bidding-compact-input w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-brand"
+                    />
+                </div>
+                <div className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
+                    <button
+                        type="button"
+                        onClick={() => setIsMobileTypeOpen((prev) => !prev)}
+                        className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-slate-600 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 shadow-2xs"
+                    >
+                        <span>
+                            {typeFilter === 'all' ? 'All'
+                                : typeFilter === 'folder' ? 'Folders'
+                                : typeFilter === 'pdf' ? 'PDF'
+                                : typeFilter === 'doc' ? 'Word'
+                                : 'Excel'}
+                        </span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-slate-400">
+                            <polyline points="6 9 12 15 18 9" />
+                        </svg>
+                    </button>
+
+                    {isMobileTypeOpen && (
+                        <div className="absolute right-0 top-full mt-1 w-32 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-50">
+                            {[
+                                { value: 'all', label: 'All' },
+                                { value: 'folder', label: 'Folders' },
+                                { value: 'pdf', label: 'PDF' },
+                                { value: 'doc', label: 'Word' },
+                                { value: 'excel', label: 'Excel' },
+                            ].map((opt) => (
+                                <button
+                                    key={opt.value}
+                                    type="button"
+                                    onClick={() => {
+                                        setTypeFilter(opt.value);
+                                        setIsMobileTypeOpen(false);
+                                    }}
+                                    className={`w-full text-left px-3 py-1.5 text-[11.5px] font-semibold transition-colors ${
+                                        typeFilter === opt.value
+                                            ? 'bg-brand-soft text-brand'
+                                            : 'text-slate-700 hover:bg-slate-50'
+                                    }`}
+                                >
+                                    {opt.label}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* ── 1. WHITE SEARCH BAR (Desktop) ── */}
+            <div className="hidden md:flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-2xs">
                 <div className="relative flex-1">
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -519,8 +702,8 @@ export default function DocumentsTable({
                 </div>
             </div>
 
-            {/* ── 2. ACTION TOOLBAR ── */}
-            <div className="flex items-center justify-between bg-white px-5 py-2.5 rounded-xl border border-slate-200 shadow-2xs overflow-x-auto gap-4">
+            {/* ── 2. ACTION TOOLBAR (Desktop) ── */}
+            <div className="hidden md:flex items-center justify-between bg-white px-5 py-2.5 rounded-xl border border-slate-200 shadow-2xs overflow-x-auto gap-4">
                 <div className="flex items-center gap-3.5 sm:gap-5 flex-nowrap">
                     {/* Upload */}
                     <button
@@ -691,8 +874,171 @@ export default function DocumentsTable({
 
 
 
-            {/* ── 3. DOCUMENTS TABLE (Redacted Version column - matching img3 requirements) ── */}
-            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
+            {/* ── MOBILE CARD LIST ── */}
+            <div className="md:hidden space-y-2 pb-4">
+                <div className="flex items-center justify-between px-3 py-2 bg-white rounded-xl border border-slate-200 shadow-2xs">
+                    <div className="flex items-center gap-2.5">
+                        <input
+                            type="checkbox"
+                            checked={isAllSelected}
+                            onChange={toggleSelectAll}
+                            className="w-4 h-4 rounded border-slate-300 accent-[var(--brand)]"
+                        />
+                        <span className="text-xs font-bold text-slate-600">Name</span>
+                    </div>
+                    <span className="text-[11px] font-semibold text-slate-400">
+                        {selectedIds.size > 0 ? `${selectedIds.size} selected` : `${filteredItems.length} items`}
+                    </span>
+                </div>
+
+                {filteredItems.length === 0 ? (
+                    <div className="bg-white rounded-2xl border border-slate-200 py-10 px-4 text-center">
+                        <p className="text-xs font-bold text-slate-600">
+                            {searchQuery ? 'No documents match your search' : 'No documents in this stage'}
+                        </p>
+                        <p className="text-[11px] text-slate-400 mt-1">
+                            Move documents from Files or create folders to get started
+                        </p>
+                    </div>
+                ) : (
+                    filteredItems.map((item) => {
+                        const isSelected = selectedIds.has(item.id);
+                        const isRedacted = Boolean(item.isRedacted);
+                        const redactedVer = isRedacted ? 'V2' : (item.redactedVersion || 'V1');
+
+                        return (
+                            <div
+                                key={`m-${item.id}`}
+                                className={`rounded-xl border px-3 py-2.5 flex items-center gap-2.5 transition-colors shadow-2xs ${
+                                    isSelected ? 'bg-brand-soft border-brand' : 'bg-white border-slate-200'
+                                }`}
+                                onClick={() => {
+                                    if (item.isFolder) handleOpenFolder(item);
+                                    else handleOpenFile(item);
+                                }}
+                            >
+                                <input
+                                    type="checkbox"
+                                    checked={isSelected}
+                                    onClick={(e) => e.stopPropagation()}
+                                    onChange={() => toggleSelect(item.id)}
+                                    className="w-4 h-4 rounded border-slate-300 accent-[var(--brand)] shrink-0"
+                                />
+
+                                {item.isFolder ? (
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="#fcd34d" className="shrink-0">
+                                        <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" />
+                                    </svg>
+                                ) : (
+                                    <div className="w-7 h-7 bg-slate-100 border border-slate-200 rounded-lg text-[9px] font-black text-slate-600 flex items-center justify-center shrink-0">
+                                        {(item.type || 'FILE').toUpperCase().slice(0, 3)}
+                                    </div>
+                                )}
+
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-1.5 min-w-0">
+                                        <span className="text-[13px] font-bold text-slate-800 truncate">{item.name}</span>
+                                        {!item.isFolder && (
+                                            <button
+                                                type="button"
+                                                onClick={(e) => { e.stopPropagation(); handleToggleRedact(item); }}
+                                                className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-bold border shrink-0 ${
+                                                    isRedacted
+                                                        ? 'bg-purple-50 text-purple-700 border-purple-200'
+                                                        : 'bg-slate-100 text-slate-600 border-slate-200'
+                                                }`}
+                                            >
+                                                {redactedVer}
+                                            </button>
+                                        )}
+                                    </div>
+                                    <p className="text-[11px] text-slate-400 font-medium truncate mt-0.5">
+                                        {item.version || 'V1'} · {item.size || '--'} · {item.createdAt || 'Oct 29, 2026'}
+                                    </p>
+                                </div>
+
+                                <div className="relative shrink-0" onClick={(e) => e.stopPropagation()}>
+                                    <button
+                                        type="button"
+                                        onClick={() => setActiveMobileItemMenuId(activeMobileItemMenuId === item.id ? null : item.id)}
+                                        aria-label="Disclosure item actions"
+                                        className={`p-1.5 rounded-lg transition-colors ${activeMobileItemMenuId === item.id ? 'bg-brand-soft text-brand' : 'text-slate-500 hover:bg-slate-100'}`}
+                                    >
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                            <circle cx="12" cy="5" r="2" />
+                                            <circle cx="12" cy="12" r="2" />
+                                            <circle cx="12" cy="19" r="2" />
+                                        </svg>
+                                    </button>
+
+                                    {activeMobileItemMenuId === item.id && (
+                                        <div className="absolute right-0 top-full mt-1 w-48 bg-white border border-slate-200 rounded-2xl shadow-xl py-1.5 z-50">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setActiveMobileItemMenuId(null);
+                                                    if (item.isFolder) handleOpenFolder(item);
+                                                    else handleOpenFile(item);
+                                                }}
+                                                className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                            >
+                                                {item.isFolder ? 'Open Folder' : 'View'}
+                                            </button>
+                                            {!item.isFolder && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => { setActiveMobileItemMenuId(null); handleToggleRedact(item); }}
+                                                    className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                                >
+                                                    {isRedacted ? 'Mark as V1 (Original)' : 'Mark as V2 (Redacted)'}
+                                                </button>
+                                            )}
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setActiveMobileItemMenuId(null);
+                                                    setSelectedIds(new Set([item.id]));
+                                                    setTargetStageId(otherStages[0]?.id || '');
+                                                    setIsMoveOpen(true);
+                                                }}
+                                                className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                            >
+                                                Move to another stage
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setActiveMobileItemMenuId(null);
+                                                    setSelectedIds(new Set([item.id]));
+                                                    setTargetMoveFolderId(null);
+                                                    setIsMoveItemModalOpen(true);
+                                                }}
+                                                className="w-full text-left px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                            >
+                                                Move To Folder
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setActiveMobileItemMenuId(null);
+                                                    setSelectedIds(new Set([item.id]));
+                                                    setIsDeleteOpen(true);
+                                                }}
+                                                className="w-full text-left px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 border-t border-slate-100 mt-1 pt-2"
+                                            >
+                                                Remove
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        );
+                    })
+                )}
+            </div>
+
+            {/* ── 3. DOCUMENTS TABLE (Desktop) ── */}
+            <div className="hidden md:block bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                         <thead className="bg-slate-50/80 border-b border-slate-200">

@@ -236,29 +236,29 @@ export default function MessageBubble({ message, onEdit, onDelete }) {
         </div>
       )}
 
-      <div className={cn("flex gap-3 mb-4 group", isMe ? "flex-row-reverse" : "flex-row")}>
-        <Avatar className="h-8 w-8 shrink-0 mt-1">
+      <div className={cn("flex gap-2 sm:gap-3 mb-3 sm:mb-4 group", isMe ? "flex-row-reverse" : "flex-row")}>
+        <Avatar className="h-7 w-7 sm:h-8 sm:w-8 shrink-0 mt-1">
           <AvatarFallback
             className={
-              isMe ? "bg-blue-600 text-white font-bold" : "bg-slate-200 text-slate-700 font-bold"
+              isMe ? "bg-blue-600 text-white font-bold text-[10px] sm:text-xs" : "bg-slate-200 text-slate-700 font-bold text-[10px] sm:text-xs"
             }
           >
             {displayName.substring(0, 2).toUpperCase()}
           </AvatarFallback>
         </Avatar>
 
-        <div className={cn("flex flex-col max-w-[70%]", isMe ? "items-end" : "items-start")}>
-          <div className={cn("flex items-center gap-2 mb-1", isMe ? "flex-row-reverse" : "flex-row")}>
-            <span className="text-xs font-bold text-slate-800">{displayName}</span>
+        <div className={cn("flex flex-col max-w-[82%] sm:max-w-[70%]", isMe ? "items-end" : "items-start")}>
+          <div className={cn("flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1", isMe ? "flex-row-reverse" : "flex-row")}>
+            <span className="text-[11px] sm:text-xs font-bold text-slate-800">{displayName}</span>
             {!isMe && role && (
               <Badge
                 variant="secondary"
-                className="text-[10px] px-1.5 py-0 h-4 bg-slate-100 text-slate-500 font-medium"
+                className="text-[9.5px] sm:text-[10px] px-1.5 py-0 h-4 bg-slate-100 text-slate-500 font-medium"
               >
                 {role}
               </Badge>
             )}
-            <span className="text-[11px] text-slate-400 font-medium flex items-center gap-1">
+            <span className="text-[10px] sm:text-[11px] text-slate-400 font-medium flex items-center gap-1">
               {message.timestamp}
               {message.isEdited && (
                 <span className="text-[10px] text-slate-400 italic font-normal select-none">
@@ -269,7 +269,7 @@ export default function MessageBubble({ message, onEdit, onDelete }) {
           </div>
 
           {isEditing ? (
-            <div className="w-full min-w-[300px] max-w-[480px] bg-white border border-blue-200 shadow-lg shadow-slate-200/60 rounded-2xl p-3.5 animate-in fade-in zoom-in-95 duration-150">
+            <div className="w-full min-w-[220px] sm:min-w-[300px] max-w-[480px] bg-white border border-blue-200 shadow-lg shadow-slate-200/60 rounded-2xl p-3 sm:p-3.5 animate-in fade-in zoom-in-95 duration-150">
               <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-100">
                 <div className="flex items-center gap-1.5 text-blue-600 font-bold text-xs">
                   <Pencil size={13} />
@@ -320,7 +320,7 @@ export default function MessageBubble({ message, onEdit, onDelete }) {
           ) : (
             <div
               className={cn(
-                "relative px-4 py-2.5 rounded-2xl text-sm whitespace-pre-wrap break-words leading-relaxed shadow-xs transition-all",
+                "relative px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl text-xs sm:text-sm whitespace-pre-wrap break-words leading-relaxed shadow-xs transition-all",
                 isMe
                   ? "bg-blue-600 text-white rounded-tr-xs font-normal"
                   : "bg-slate-100 text-slate-800 rounded-tl-xs font-normal"

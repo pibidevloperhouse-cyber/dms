@@ -144,14 +144,14 @@ export default function DocumentVersionsPage() {
     }
 
     return (
-        <div className="p-8 h-full overflow-y-auto bg-slate-50">
-            <div className="mb-6 flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center">
-                    <FaHistory className="text-xl text-blue-600" />
+        <div className="p-3.5 sm:p-8 h-full overflow-y-auto bg-slate-50">
+            <div className="mb-4 sm:mb-6 flex items-center gap-3">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-brand-soft flex items-center justify-center shrink-0">
+                    <FaHistory className="text-lg sm:text-xl text-brand" />
                 </div>
-                <div>
-                    <h1 className="text-2xl font-black text-slate-900 tracking-tight">Document Versions</h1>
-                    <p className="text-sm font-medium text-slate-500">View and restore historical document versions.</p>
+                <div className="min-w-0">
+                    <h1 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight truncate">Document Versions</h1>
+                    <p className="text-xs sm:text-sm font-medium text-slate-500 truncate">View and restore historical document versions.</p>
                 </div>
             </div>
 
@@ -167,15 +167,58 @@ export default function DocumentVersionsPage() {
                 <div className="space-y-6">
                     {Object.values(groupedVersions).map(group => (
                         <div key={group.document_id} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                            <div className="bg-slate-50/80 px-5 py-3 border-b border-slate-200">
-                                <h3 className="font-bold text-slate-800 flex items-center gap-2 text-[15px]">
-                                    <svg className="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                            <div className="bg-slate-50/80 px-4 sm:px-5 py-3 border-b border-slate-200">
+                                <h3 className="font-bold text-slate-800 flex items-center gap-2 text-sm sm:text-[15px] truncate">
+                                    <svg className="w-4 h-4 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                         <path strokeLinecap="round" strokeLinejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                                     </svg>
-                                    {group.name}
+                                    <span className="truncate">{group.name}</span>
                                 </h3>
                             </div>
-                            <div className="overflow-x-auto">
+                            {/* Mobile Version Cards */}
+                            <div className="md:hidden divide-y divide-slate-100">
+                                {group.versions.map((v) => (
+                                    <div key={`m-${v.id}`} className="p-3.5 space-y-2">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <div className="flex items-center gap-2 min-w-0">
+                                                <span className="inline-flex items-center justify-center px-2 py-0.5 bg-brand-soft text-brand rounded text-[11px] font-bold shrink-0">
+                                                    V{v.version_number}
+                                                </span>
+                                                <span className="text-xs font-bold text-slate-700 truncate">{v.uploaded_by_name}</span>
+                                            </div>
+                                            <span className="text-[11px] font-semibold text-slate-400 shrink-0">{formatBytes(v.file_size_bytes)}</span>
+                                        </div>
+                                        {v.upload_comment && (
+                                            <p className="text-xs text-slate-600 font-medium">{v.upload_comment}</p>
+                                        )}
+                                        <div className="flex items-center justify-between gap-2 pt-1">
+                                            <span className="text-[11px] text-slate-400">{new Date(v.created_at).toLocaleString()}</span>
+                                            <div className="flex items-center gap-2 shrink-0">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleDownload(v, 'original')}
+                                                    disabled={downloading[v.id]}
+                                                    className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-brand disabled:opacity-50"
+                                                    title="Original Download"
+                                                >
+                                                    <FaDownload className="text-xs" />
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleRestore(v.id)}
+                                                    disabled={restoringId === v.id}
+                                                    className="flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-[11px] font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                                                >
+                                                    <FaRestore className="text-[10px]" />
+                                                    {restoringId === v.id ? 'Restoring...' : 'Restore'}
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                            {/* Desktop Table */}
+                            <div className="hidden md:block overflow-x-auto">
                                 <table className="w-full text-left border-collapse">
                                     <thead>
                                         <tr className="bg-white border-b border-slate-100">

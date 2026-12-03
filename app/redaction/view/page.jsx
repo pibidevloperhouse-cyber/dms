@@ -182,14 +182,14 @@ function ViewOnlyContent() {
   return (
     <div className="fixed inset-0 z-[100] bg-[#FAFBFD] flex flex-col overflow-hidden">
       {/* Header */}
-      <div className="w-full bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between shadow-sm flex-shrink-0">
-        <h1 className="text-lg font-bold text-slate-800 truncate" title={doc?.name}>
-          <FaFileAlt className="inline mr-2 text-slate-400" />
-          {doc?.name} <span className="ml-3 text-[11px] text-slate-500 font-bold uppercase px-2 py-1 bg-slate-100 rounded-md border border-slate-200">Read Only View</span>
+      <div className="w-full bg-white border-b border-slate-200 px-3.5 py-3 sm:px-6 sm:py-4 flex items-center justify-between gap-2 shadow-sm flex-shrink-0">
+        <h1 className="text-sm sm:text-lg font-bold text-slate-800 truncate min-w-0" title={doc?.name}>
+          <FaFileAlt className="inline mr-1.5 sm:mr-2 text-slate-400" />
+          {doc?.name} <span className="ml-2 sm:ml-3 text-[10px] sm:text-[11px] text-slate-500 font-bold uppercase px-1.5 py-0.5 sm:px-2 sm:py-1 bg-slate-100 rounded-md border border-slate-200">Read Only</span>
         </h1>
         <button 
           onClick={() => window.close()} 
-          className="text-sm font-semibold text-slate-500 hover:text-slate-800 transition-colors"
+          className="text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition-colors shrink-0"
         >
           Close Tab
         </button>
@@ -197,7 +197,7 @@ function ViewOnlyContent() {
 
       {/* Toolbar (Pagination) */}
       {isMultiPage && (fileType === "xls" || fileType === "xlsx" || fileType === "csv" || fileType === "ppt" || fileType === "pptx") && (
-        <div className="w-full bg-white border-b border-slate-200 px-6 py-2 flex items-center justify-center gap-4 shadow-sm flex-shrink-0">
+        <div className="w-full bg-white border-b border-slate-200 px-3 sm:px-6 py-2 flex items-center justify-center gap-4 shadow-sm flex-shrink-0">
           <button
             onClick={() => goToPage(currentPage - 1)}
             disabled={currentPage <= 1}
@@ -219,8 +219,8 @@ function ViewOnlyContent() {
       )}
 
       {/* Content */}
-      <div className="flex-1 w-full overflow-auto flex items-start justify-center p-6 bg-slate-50">
-        <div className="w-full max-w-5xl bg-white border border-slate-200 rounded-xl shadow-sm min-h-[500px] flex overflow-hidden">
+      <div className="flex-1 w-full overflow-auto flex items-start justify-center p-3 sm:p-6 bg-slate-50">
+        <div className="w-full max-w-5xl bg-white border border-slate-200 rounded-xl shadow-sm min-h-[320px] sm:min-h-[500px] flex overflow-hidden">
           
           {fileType === "word" && fileUrl && (
             <div className="w-full relative">

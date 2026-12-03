@@ -90,6 +90,7 @@ export default function SettingsLayout({ children }) {
       <MainSidebar />
 
       {/* VERTICAL SETTINGS SIDEBAR */}
+      <div className="hidden md:contents">
       <MobileNavigation label="Settings menu">
         <div className="w-64 bg-white/90 backdrop-blur-xl border-r border-gray-200/80 flex flex-col shrink-0 z-10 shadow-[4px_0_24px_rgba(28,127,159,0.06)]">
         {/* Sidebar Header with PiBi accent */}
@@ -147,11 +148,52 @@ export default function SettingsLayout({ children }) {
         </div>
         </div>
       </MobileNavigation>
+      </div>
 
       {/* ACTUAL PAGE CONTENT */}
-      <div className="flex-1 overflow-y-auto relative z-10">
+      <div className="flex-1 overflow-y-auto relative z-10 pb-[62px] md:pb-0">
         {children}
       </div>
+
+      {/* Mobile Bottom Navigation Bar for Settings */}
+      <nav
+        aria-label="Settings mobile navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-2px_12px_rgba(15,23,42,0.06)] px-2 py-1.5 flex items-center justify-around"
+      >
+        {perms.branding && (
+          <Link
+            href="/settings/branding"
+            className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-bold transition-colors ${
+              pathname.includes('/branding') ? 'text-brand bg-brand-soft' : 'text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z" /><path d="M2 17l10 5 10-5" /><path d="M2 12l10 5 10-5" /></svg>
+            <span>Branding</span>
+          </Link>
+        )}
+        {perms.watermark && (
+          <Link
+            href="/settings/watermark"
+            className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-bold transition-colors ${
+              pathname.includes('/watermark') ? 'text-brand bg-brand-soft' : 'text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><path d="M3 9h18" /><path d="M9 21V9" /></svg>
+            <span>Watermarks</span>
+          </Link>
+        )}
+        {perms.nda && (
+          <Link
+            href="/settings/nda"
+            className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-bold transition-colors ${
+              pathname.includes('/nda') ? 'text-brand bg-brand-soft' : 'text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            <span>NDA</span>
+          </Link>
+        )}
+      </nav>
     </div>
   );
 }

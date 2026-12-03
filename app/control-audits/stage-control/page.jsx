@@ -103,7 +103,7 @@ export default function StageControlPage() {
   };
 
   return (
-    <div className="p-6 lg:p-8 max-w-7xl mx-auto w-full font-sans space-y-7">
+    <div className="p-3.5 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full font-sans space-y-4 sm:space-y-7">
       {/* ── HEADER ── */}
       <PageHeader
         title="Stage & Gate Control"
@@ -116,54 +116,46 @@ export default function StageControlPage() {
           />
         }
         actions={
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full md:w-auto">
             {/* Resolution Helper for Demo/Product Testing */}
             {!isReadyToAdvance && (
               <button
                 onClick={() => {
                   resolveStageGateCondition("all");
                 }}
-                className="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-semibold rounded-xl transition-all inline-flex items-center gap-1.5 shadow-2xs cursor-pointer"
+                className="flex-1 sm:flex-initial justify-center px-3 py-2.5 sm:py-2 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-semibold rounded-xl transition-all inline-flex items-center gap-1.5 shadow-2xs cursor-pointer"
                 title="Sign off outstanding gate conditions in mock state"
               >
-                <CheckCircle2 size={13} className="text-emerald-600" />
+                <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
                 <span>Resolve Pending Gates</span>
               </button>
             )}
 
             <button
               onClick={handleAdvanceClick}
-              className={`px-4 py-2 text-xs font-bold rounded-xl shadow-xs transition-all inline-flex items-center gap-2 cursor-pointer ${
+              className={`flex-1 sm:flex-initial justify-center px-4 py-2.5 sm:py-2 text-xs font-bold rounded-xl shadow-xs transition-all inline-flex items-center gap-2 cursor-pointer ${
                 isReadyToAdvance
                   ? "bg-[var(--brand)] hover:bg-[var(--brand-dark)] text-white ring-2 ring-[var(--brand)]/30"
                   : "bg-slate-200 hover:bg-slate-300 text-slate-700"
               }`}
             >
               <span>{nextStage ? "Request to Advance Stage" : "Deal Fully Executed & Closed"}</span>
-              <ArrowRight size={14} />
+              <ArrowRight size={14} className="shrink-0" />
             </button>
           </div>
         }
       />
 
       {/* ── A. 5 STAGE STEPPER ── */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs">
-        <div className="flex items-center justify-between mb-4">
-          {/* <div>
-            <h3 className="text-sm font-bold text-slate-900">
-              Transaction Lifecycle Stepper
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Current Deal: <span className="font-semibold text-slate-700">{activeDeal.name}</span> • Target Close: {activeDeal.targetCloseDate}
-            </p>
-          </div> */}
+      <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs">
+        <div className="flex items-center justify-between mb-3 sm:mb-4">
           <span className="text-xs font-mono font-semibold px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg">
             Stage {stages.findIndex((s) => s.isCurrent) + 1} of {stages.length}
           </span>
         </div>
 
         {/* Stepper track */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-2">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 pt-1">
           {stages.map((stage, idx) => {
             const isSelected = stage.id === selectedStageTab;
             const isCompleted = stage.status === "completed";
@@ -183,9 +175,9 @@ export default function StageControlPage() {
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center justify-between gap-1.5 mb-2">
                     <span
-                      className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-[11px] ${
+                      className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-[11px] shrink-0 ${
                         isCompleted
                           ? "bg-emerald-500 text-white"
                           : isCurrent
@@ -202,15 +194,15 @@ export default function StageControlPage() {
                       showIcon={false}
                     />
                   </div>
-                  <h4 className="text-xs font-bold text-slate-900 truncate">
+                  <h4 className="text-[13px] sm:text-xs font-bold text-slate-900 truncate">
                     {stage.name}
                   </h4>
-                  <p className="text-[11px] text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+                  <p className="text-[11.5px] sm:text-[11px] text-slate-400 mt-1 line-clamp-2 leading-relaxed">
                     {stage.description}
                   </p>
                 </div>
 
-                <div className="mt-3 pt-2 border-t border-slate-200/60 text-[10px] text-slate-400 font-mono flex items-center justify-between">
+                <div className="mt-3 pt-2 border-t border-slate-200/60 text-[10.5px] sm:text-[10px] text-slate-400 font-mono flex flex-wrap items-center justify-between gap-1">
                   <span>{isCompleted ? `Passed ${stage.completedAt}` : isCurrent ? "Active Stage" : "Locked"}</span>
                   {isSelected && <span className="text-[var(--brand)] font-bold">Selected</span>}
                 </div>
@@ -221,14 +213,14 @@ export default function StageControlPage() {
       </div>
 
       {/* ── B & C. GATE CHECKLIST & BLOCKERS SECTION ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
         {/* Gate Checklist (8 cols) */}
-        <div className="lg:col-span-8 bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs flex flex-col justify-between space-y-5">
+        <div className="lg:col-span-8 bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-xs flex flex-col justify-between space-y-4 sm:space-y-5">
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <Milestone className="w-4 h-4 text-[var(--brand)]" />
-                <h3 className="text-sm font-bold text-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <Milestone className="w-4 h-4 text-[var(--brand)] shrink-0" />
+                <h3 className="text-[15px] sm:text-sm font-bold text-slate-900">
                   {displayedStage.name} — Mandatory Gate Conditions
                 </h3>
               </div>
@@ -237,9 +229,6 @@ export default function StageControlPage() {
                 size="sm"
               />
             </div>
-            {/* <p className="text-xs text-slate-500 mb-5 leading-relaxed">
-              Stage gates enforce non-negotiable governance policies. Milestones must be 100% satisfied before counterparty advancement is authorized.
-            </p> */}
 
             {/* Checklist Table / Rows */}
             <div className="space-y-3.5">
@@ -264,7 +253,7 @@ export default function StageControlPage() {
                     }`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-start sm:items-center gap-3 min-w-0">
                         <div
                           className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
                             isComplete
@@ -276,23 +265,23 @@ export default function StageControlPage() {
                         >
                           {getSourceIcon(gate.source)}
                         </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <h4 className="text-xs font-bold text-slate-900">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            <h4 className="text-[13px] sm:text-xs font-bold text-slate-900">
                               {gate.title}
                             </h4>
-                            <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600">
+                            <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 shrink-0">
                               Source: {gate.source.toUpperCase()}
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-500 mt-0.5">
+                          <p className="text-xs sm:text-[11px] text-slate-500 mt-1 leading-relaxed">
                             {gate.requirement}
                           </p>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3 shrink-0 self-end sm:self-center">
-                        <div className="text-right">
+                      <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/60">
+                        <div className="text-left sm:text-right">
                           <span className="text-xs font-bold text-slate-800">
                             {gate.satisfied} / {gate.total}
                           </span>
@@ -304,13 +293,13 @@ export default function StageControlPage() {
                       </div>
                     </div>
 
-                    <div className="mt-3 pt-2.5 border-t border-slate-200/60 flex items-center justify-between text-xs">
-                      <p className="text-[11px] text-slate-600 font-medium">
+                    <div className="mt-3 pt-2.5 border-t border-slate-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                      <p className="text-xs sm:text-[11px] text-slate-600 font-medium leading-relaxed">
                         <span className="font-bold">Audit Status:</span> {gate.details}
                       </p>
                       <Link
                         href={moduleLink.href}
-                        className="text-[11px] font-semibold text-[var(--brand)] hover:underline inline-flex items-center gap-1 shrink-0 ml-2"
+                        className="text-xs sm:text-[11px] font-semibold text-[var(--brand)] hover:underline inline-flex items-center gap-1 shrink-0 self-start sm:self-center"
                       >
                         <span>{moduleLink.label}</span>
                         <ExternalLink size={11} />
@@ -322,17 +311,17 @@ export default function StageControlPage() {
             </div>
           </div>
 
-          <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400 font-mono">
+          <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-400 font-mono">
             <span>Evaluation Engine: Verified Clean</span>
             <span>Policy: Pol-004 Enforced</span>
           </div>
         </div>
 
         {/* Blocker & Readiness Panel (4 cols) */}
-        <div className="lg:col-span-4 space-y-6">
+        <div className="lg:col-span-4 space-y-4 sm:space-y-6">
           {/* Readiness Card */}
           <div
-            className={`border rounded-2xl p-6 shadow-xs flex flex-col justify-between ${
+            className={`border rounded-2xl p-4 sm:p-6 shadow-xs flex flex-col justify-between ${
               isReadyToAdvance
                 ? "bg-emerald-50/60 border-emerald-200"
                 : "bg-rose-50/60 border-rose-200"
@@ -452,7 +441,7 @@ export default function StageControlPage() {
                   <AlertTriangle size={22} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900">
                     Stage Advancement Blocked
                   </h3>
                   <p className="text-xs text-rose-600 font-semibold">
@@ -510,7 +499,7 @@ export default function StageControlPage() {
                   <Sparkles size={22} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900">
                     Advance Transaction Stage
                   </h3>
                   <p className="text-xs text-emerald-700 font-semibold">

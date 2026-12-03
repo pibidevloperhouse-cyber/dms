@@ -313,22 +313,22 @@ export default function NdaSettingsPage() {
   };
 
   return (
-    <div className="p-8 max-w-7xl mx-auto w-full">
+    <div className="p-4 sm:p-8 max-w-7xl mx-auto w-full">
       {toastMessage && (
-        <div className="fixed top-8 right-8 z-50 flex items-center gap-2 px-4 py-3 bg-green-50 text-green-700 border border-green-200 rounded-xl shadow-lg animate-in slide-in-from-top-4 fade-in duration-300">
-          <Check size={18} className="text-green-500" />
-          <span className="font-semibold text-sm">{toastMessage}</span>
+        <div className="fixed top-4 right-4 sm:top-8 sm:right-8 z-50 flex items-center gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 bg-green-50 text-green-700 border border-green-200 rounded-xl shadow-lg animate-in slide-in-from-top-4 fade-in duration-300 max-w-[calc(100vw-32px)]">
+          <Check size={16} className="text-green-500 shrink-0" />
+          <span className="font-semibold text-xs sm:text-sm truncate">{toastMessage}</span>
         </div>
       )}
 
-      <div className="mb-8 border-b border-gray-200">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Non-Disclosure Agreement (NDA)</h1>
-        <div className="flex gap-8">
-          <button onClick={() => setActiveTab('settings')} className={`pb-4 text-[15px] font-semibold transition-all relative ${activeTab === 'settings' ? 'text-[var(--brand)]' : 'text-gray-500 hover:text-gray-700'}`}>
+      <div className="mb-5 sm:mb-8 border-b border-gray-200">
+        <h1 className="text-lg sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-6">Non-Disclosure Agreement (NDA)</h1>
+        <div className="flex gap-5 sm:gap-8">
+          <button onClick={() => setActiveTab('settings')} className={`pb-3 sm:pb-4 text-[13px] sm:text-[15px] font-semibold transition-all relative ${activeTab === 'settings' ? 'text-[var(--brand)]' : 'text-gray-500 hover:text-gray-700'}`}>
             NDA Settings
             {activeTab === 'settings' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[var(--brand)] rounded-t-full"></span>}
           </button>
-          <button onClick={() => setActiveTab('users')} className={`pb-4 text-[15px] font-semibold transition-all relative ${activeTab === 'users' ? 'text-[var(--brand)]' : 'text-gray-500 hover:text-gray-700'}`}>
+          <button onClick={() => setActiveTab('users')} className={`pb-3 sm:pb-4 text-[13px] sm:text-[15px] font-semibold transition-all relative ${activeTab === 'users' ? 'text-[var(--brand)]' : 'text-gray-500 hover:text-gray-700'}`}>
             NDA Users
             {activeTab === 'users' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-[var(--brand)] rounded-t-full"></span>}
           </button>
@@ -337,18 +337,18 @@ export default function NdaSettingsPage() {
 
       {activeTab === 'settings' && (
         <div className="animate-in fade-in duration-300">
-          <div className="mb-10">
-            <h3 className="text-[15px] font-bold text-gray-900 mb-3">NDA Document Content</h3>
-            <p className="text-[13px] text-gray-500 mb-4">Upload a new text file (.txt) OR edit the currently active NDA.</p>
-            <div className="flex items-center gap-4">
-              <label className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--brand)] text-white text-sm font-semibold rounded-lg shadow-md shadow-[var(--brand)]/20 hover:bg-[var(--brand)]/90 transition-all cursor-pointer">
-                <UploadCloud size={18} />
+          <div className="mb-6 sm:mb-10">
+            <h3 className="text-sm sm:text-[15px] font-bold text-gray-900 mb-1.5 sm:mb-3">NDA Document Content</h3>
+            <p className="text-xs sm:text-[13px] text-gray-500 mb-3.5 sm:mb-4">Upload a new text file (.txt) OR edit the currently active NDA.</p>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4">
+              <label className="inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:px-5 bg-[var(--brand)] text-white text-xs sm:text-sm font-semibold rounded-xl sm:rounded-lg shadow-md shadow-[var(--brand)]/20 hover:bg-[var(--brand)]/90 transition-all cursor-pointer">
+                <UploadCloud size={16} />
                 <span>Upload New File</span>
                 <input type="file" className="hidden" accept=".txt,text/plain" onChange={handleFileUpload} />
               </label>
-              <button onClick={() => setShowEditor(true)} className="inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-300 text-gray-700 text-sm font-semibold rounded-lg hover:bg-gray-50 transition-all shadow-sm">
-                <Pencil size={16} className="text-blue-500" />
-                <span>Preview & Edit Current NDA</span>
+              <button onClick={() => setShowEditor(true)} className="inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:px-5 bg-white border border-gray-300 text-gray-700 text-xs sm:text-sm font-semibold rounded-xl sm:rounded-lg hover:bg-gray-50 transition-all shadow-sm">
+                <Pencil size={15} className="text-blue-500" />
+                <span>Preview &amp; Edit Current NDA</span>
               </button>
             </div>
           </div>
@@ -378,9 +378,9 @@ export default function NdaSettingsPage() {
                 </div>
                 <div ref={editorRef} className="editor-content w-full min-h-[250px] p-4 text-[14px] text-gray-800 focus:outline-none overflow-y-auto" contentEditable={true} onBlur={(e) => setNdaText(e.currentTarget.innerHTML)} style={{ minHeight: '250px' }}></div>
               </div>
-              <div className="mt-4 flex justify-end gap-3">
-                <button onClick={() => setShowEditor(false)} className="px-6 py-2.5 bg-gray-100 text-gray-700 text-sm font-semibold rounded-lg hover:bg-gray-200 transition-colors">Cancel</button>
-                <button onClick={handleSaveTerms} className="flex items-center gap-2 px-6 py-2.5 bg-[var(--brand)] text-white text-sm font-semibold rounded-lg shadow-md shadow-[var(--brand)]/20 hover:bg-[var(--brand)]/90 transition-all"><Check size={16} /> Save Terms</button>
+              <div className="mt-4 flex justify-end gap-2.5 sm:gap-3">
+                <button onClick={() => setShowEditor(false)} className="px-4 py-2 sm:px-6 sm:py-2.5 bg-gray-100 text-gray-700 text-xs sm:text-sm font-semibold rounded-xl sm:rounded-lg hover:bg-gray-200 transition-colors">Cancel</button>
+                <button onClick={handleSaveTerms} className="flex items-center gap-2 px-4 py-2 sm:px-6 sm:py-2.5 bg-[var(--brand)] text-white text-xs sm:text-sm font-semibold rounded-xl sm:rounded-lg shadow-md shadow-[var(--brand)]/20 hover:bg-[var(--brand)]/90 transition-all"><Check size={15} /> Save Terms</button>
               </div>
             </div>
           )}

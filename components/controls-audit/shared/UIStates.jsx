@@ -73,7 +73,7 @@ export function NoAccessState({
       <div className="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-500 mb-4">
         <Lock size={26} />
       </div>
-      <h3 className="text-base font-bold text-slate-800 mb-1.5">{title}</h3>
+      <h3 className="text-sm sm:text-base font-bold text-slate-800 mb-1.5">{title}</h3>
       <p className="text-xs text-slate-500 max-w-md mb-6 leading-relaxed">{message}</p>
       {onBack && (
         <button

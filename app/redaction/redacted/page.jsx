@@ -88,44 +88,44 @@ export default function RedactedFilesPage() {
   };
 
   return (
-    <div className="flex w-full h-full bg-[#FAFBFD] p-6 flex-col overflow-y-auto">
-      <h1 className="text-2xl font-bold text-slate-800 mb-6">Redacted Files</h1>
+    <div className="flex w-full h-full bg-[#FAFBFD] p-3.5 sm:p-6 flex-col overflow-y-auto">
+      <h1 className="text-lg sm:text-2xl font-bold text-slate-800 mb-3.5 sm:mb-6">Redacted Files</h1>
       
       {loading ? (
         <div className="flex items-center justify-center h-48">
           <div className="w-8 h-8 border-4 border-slate-200 border-t-[var(--brand)] rounded-full animate-spin" />
         </div>
       ) : files.length === 0 ? (
-        <div className="text-center text-slate-500 py-10 bg-white rounded-xl border border-slate-200 shadow-sm">
+        <div className="text-center text-slate-500 py-10 px-4 text-xs sm:text-sm bg-white rounded-xl border border-slate-200 shadow-sm">
           No redacted files found in the bucket.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
           {files.map((file, idx) => (
-            <div key={idx} className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col hover:border-[var(--brand)] hover:shadow-md transition-all group">
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex items-center gap-3 overflow-hidden">
-                  <div className="w-10 h-10 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center flex-shrink-0">
-                    <FaFilePdf className="w-5 h-5" />
+            <div key={idx} className="bg-white p-3 sm:p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col hover:border-[var(--brand)] hover:shadow-md transition-all group">
+              <div className="flex items-start justify-between mb-2.5 sm:mb-3">
+                <div className="flex items-center gap-2.5 sm:gap-3 overflow-hidden">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center flex-shrink-0">
+                    <FaFilePdf className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                   <div className="overflow-hidden flex-1">
-                    <h3 className="font-semibold text-slate-800 truncate" title={file.name}>{file.name}</h3>
-                    <p className="text-xs text-slate-500 truncate">
+                    <h3 className="text-[13px] sm:text-sm font-semibold text-slate-800 truncate" title={file.name}>{file.name}</h3>
+                    <p className="text-[11px] sm:text-xs text-slate-500 truncate">
                       {formatBytes(file.metadata?.size || 0)} • {new Date(file.created_at).toLocaleDateString()}
                     </p>
                   </div>
                 </div>
               </div>
-              <div className="mt-auto pt-3 border-t border-slate-100 flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="mt-auto pt-2.5 sm:pt-3 border-t border-slate-100 flex justify-end gap-2 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
                 <button 
                   onClick={() => handleView(file)}
-                  className="px-3 py-1.5 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-[var(--brand-soft)] hover:text-[var(--brand)] rounded-lg transition-colors flex items-center gap-1.5"
+                  className="px-2.5 py-1.5 sm:px-3 text-[11px] sm:text-xs font-bold text-slate-600 bg-slate-100 hover:bg-[var(--brand-soft)] hover:text-[var(--brand)] rounded-lg transition-colors flex items-center gap-1.5"
                 >
                   <FaEye /> View Document
                 </button>
                 <button 
                   onClick={() => handleDelete(file)}
-                  className="px-3 py-1.5 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors flex items-center gap-1.5"
+                  className="px-2.5 py-1.5 sm:px-3 text-[11px] sm:text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors flex items-center gap-1.5"
                 >
                   <FaTrash /> Delete
                 </button>
