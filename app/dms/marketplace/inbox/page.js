@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FaTrash, FaArrowLeft, FaSearch, FaCheck, FaShieldAlt, FaLink, FaArrowRight, FaLock, FaBriefcase, FaPowerOff, FaEllipsisV, FaMapMarkerAlt, FaRegBookmark, FaFilter, FaChevronDown, FaRedoAlt, FaThLarge, FaUser, FaUserCircle, FaSignOutAlt, FaRegBell, FaBell, FaHandshake, FaEnvelope, FaBuilding, FaPhone, FaGlobe, FaEdit, FaCheckCircle, FaTimes, FaChartLine, FaFolderOpen, FaRegClock, FaPlus, FaDatabase, FaCog, FaPaperPlane } from "react-icons/fa";
+import { FaTrash, FaArrowLeft, FaSearch, FaCheck, FaShieldAlt, FaLink, FaArrowRight, FaLock, FaBriefcase, FaPowerOff, FaEllipsisV, FaMapMarkerAlt, FaRegBookmark, FaFilter, FaChevronDown, FaRedoAlt, FaThLarge, FaUser, FaUserCircle, FaSignOutAlt, FaRegBell, FaBell, FaHandshake, FaEnvelope, FaBuilding, FaPhone, FaGlobe, FaEdit, FaCheckCircle, FaTimes, FaChartLine, FaFolderOpen, FaRegClock, FaPlus, FaDatabase, FaCog, FaPaperPlane, FaTag } from "react-icons/fa";
 
 export default function InboxPage() {
   const [userRole, setUserRole] = useState(null);
@@ -25,18 +25,55 @@ export default function InboxPage() {
   const [vdrRole, setVdrRole] = useState('external_user');
   const [isMounted, setIsMounted] = useState(false);
   const [inboxMessages, setInboxMessages] = useState([]);
+  const [isLoadingMessages, setIsLoadingMessages] = useState(true);
   const [selectedConversation, setSelectedConversation] = useState(null);
+  const [inboxFilter, setInboxFilter] = useState('all'); // 'all' | 'unread' | 'teasers'
   const [replyText, setReplyText] = useState('');
   const [teaserModalData, setTeaserModalData] = useState(null);
   const router = useRouter();
   const messagesEndRef = useRef(null);
+  const messagesContainerRef = useRef(null);
+  const prevPartnerIdRef = useRef(null);
+  const prevMsgCountRef = useRef(0);
+  const isNearBottomRef = useRef(true);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  const scrollToBottom = (behavior = 'smooth') => {
+    const el = messagesContainerRef.current;
+    if (el) {
+      el.scrollTo({ top: el.scrollHeight, behavior });
+    } else {
+      messagesEndRef.current?.scrollIntoView({ behavior });
+    }
   };
 
   useEffect(() => {
-    scrollToBottom();
+    const partnerId = selectedConversation?.partnerId || null;
+    if (!partnerId) {
+      prevPartnerIdRef.current = null;
+      prevMsgCountRef.current = 0;
+      return;
+    }
+
+    const convCount = inboxMessages.filter(
+      (m) =>
+        m.senderId === selectedConversation.partnerId ||
+        m.recipientId === selectedConversation.partnerId ||
+        m.senderName === selectedConversation.partnerName ||
+        m.recipientName === selectedConversation.partnerName
+    ).length;
+
+    const switchedConversation = prevPartnerIdRef.current !== partnerId;
+    const hasNewMessages = convCount > prevMsgCountRef.current;
+
+    if (switchedConversation) {
+      isNearBottomRef.current = true;
+      requestAnimationFrame(() => scrollToBottom('auto'));
+    } else if (hasNewMessages && isNearBottomRef.current) {
+      requestAnimationFrame(() => scrollToBottom('smooth'));
+    }
+
+    prevPartnerIdRef.current = partnerId;
+    prevMsgCountRef.current = convCount;
   }, [inboxMessages, selectedConversation]);
 
   // Helper to parse JSON messages
@@ -137,7 +174,10 @@ export default function InboxPage() {
 
     const fetchMessages = async () => {
       const userId = localStorage.getItem('userId');
-      if (!userId) return;
+      if (!userId) {
+        setIsLoadingMessages(false);
+        return;
+      }
       try {
         const res = await fetch(`/api/dms/messages?userId=${userId}`);
         if (res.ok) {
@@ -147,6 +187,8 @@ export default function InboxPage() {
         }
       } catch (err) {
         console.error("Failed to fetch messages:", err);
+      } finally {
+        setIsLoadingMessages(false);
       }
     };
 
@@ -1069,129 +1111,297 @@ export default function InboxPage() {
         )}
 
         {/* Logged-in Inbox View */}
-        {userRole && activeTab === 'inbox' && (
-          <div className="pt-8 px-4 md:px-8 lg:px-12 max-w-[1500px] w-full mx-auto pb-8 flex-1 flex flex-col h-[calc(100dvh-116px)] md:h-[calc(100vh-80px)]">
+        {userRole && activeTab === 'inbox' && (() => {
+          const currentUserId = typeof window !== 'undefined' ? localStorage.getItem('userId') : null;
+          const currentUserName = typeof window !== 'undefined' ? localStorage.getItem('userName') : null;
+          const grouped = {};
+
+          inboxMessages.forEach(msg => {
+            const isMeSender = (msg.senderRole === userRole) || (msg.senderId === currentUserId) || (msg.senderName === currentUserName);
+            const otherId = isMeSender ? msg.recipientId : msg.senderId;
+            const otherName = isMeSender ? msg.recipientName : msg.senderName;
+            const otherRole = isMeSender ? (userRole === 'seller' ? 'buyer' : 'seller') : msg.senderRole;
+
+            if (!grouped[otherId]) {
+              grouped[otherId] = {
+                partnerId: otherId,
+                partnerName: otherName,
+                partnerRole: otherRole,
+                messages: []
+              };
+            }
+            grouped[otherId].messages.push(msg);
+          });
+
+          Object.values(grouped).forEach(conv => {
+            conv.messages.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+          });
+
+          const allConversations = Object.values(grouped)
+            .filter(conv => conv.partnerRole !== userRole && conv.partnerName !== currentUserName)
+            .sort((a, b) => {
+              const lastA = a.messages[a.messages.length - 1];
+              const lastB = b.messages[b.messages.length - 1];
+              return new Date(lastB.timestamp) - new Date(lastA.timestamp);
+            });
+
+          const isConvUnread = (conv) =>
+            conv.messages.some(m => {
+              const isFromMe = (m.senderRole === userRole) || (m.senderId === currentUserId) || (m.senderName === currentUserName);
+              return !m.isRead && !isFromMe;
+            });
+
+          const isConvTeaser = (conv) =>
+            conv.messages.some(m => parseMessage(m.text).type === 'teaser_shared');
+
+          const unreadCount = allConversations.filter(isConvUnread).length;
+          const filteredConversations = allConversations.filter(conv => {
+            if (inboxFilter === 'unread') return isConvUnread(conv);
+            if (inboxFilter === 'teasers') return isConvTeaser(conv);
+            return true;
+          });
+
+          return (
+          <div className="pt-5 md:pt-8 px-4 md:px-8 lg:px-12 max-w-[1500px] w-full mx-auto pb-6 md:pb-8 flex-1 flex flex-col h-[calc(100dvh-56px)] md:h-[calc(100vh-80px)]">
             {/* Header Row */}
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-4 shrink-0">
-              <div className="flex items-center gap-3">
-                <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">
+            <div className={`${selectedConversation ? 'hidden md:flex' : 'flex'} flex-col md:flex-row md:items-center justify-between gap-2 md:gap-4 mb-4 shrink-0`}>
+              <div>
+                <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-gray-900">
                   Inbox
                 </h1>
+                <p className="md:hidden text-xs text-gray-500 mt-1">Manage your conversations.</p>
               </div>
             </div>
 
-            <div className="bg-white border border-gray-200 rounded-xl shadow-sm flex-1 flex flex-col md:flex-row overflow-hidden min-h-0">
-              {/* Left Panel - Messages */}
+            {/* Mobile Filter Pill Bar (All / Unread) */}
+            {!selectedConversation && (
+              <div className="md:hidden bg-white rounded-2xl border border-gray-200/80 p-1.5 shadow-2xs grid grid-cols-2 gap-1 mb-4 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setInboxFilter('all')}
+                  className={`py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    inboxFilter === 'all'
+                      ? 'bg-gradient-to-r from-[#008f70] to-[#00a884] text-white shadow-xs'
+                      : 'text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  All ({allConversations.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setInboxFilter('unread')}
+                  className={`py-2 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    inboxFilter === 'unread'
+                      ? 'bg-gradient-to-r from-[#008f70] to-[#00a884] text-white shadow-xs'
+                      : 'text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  Unread ({unreadCount})
+                </button>
+              </div>
+            )}
+
+            <div className={`${selectedConversation ? 'bg-white border border-gray-200 rounded-xl shadow-sm' : 'bg-transparent md:bg-white border-0 md:border md:border-gray-200 md:rounded-xl md:shadow-sm'} flex-1 flex flex-col md:flex-row overflow-hidden min-h-0`}>
               {/* Left Panel - Conversations */}
-              <div className={`w-full md:w-1/3 min-h-0 border-r border-gray-200 bg-gray-50 flex-col ${selectedConversation ? "hidden md:flex" : "flex"}`}>
-                <div className="p-4 border-b border-gray-200 flex gap-4">
+              <div className={`w-full md:w-1/3 min-h-0 md:border-r md:border-gray-200 md:bg-gray-50 flex-col ${selectedConversation ? "hidden md:flex" : "flex"}`}>
+                <div className="hidden md:flex p-4 border-b border-gray-200 gap-4">
                   <button className="text-sm font-bold text-gray-900 border-b-2 border-teal-600 pb-2">Messages</button>
                 </div>
-                <div className="flex-1 overflow-y-auto">
-                  {(() => {
-                    const currentUserId = typeof window !== 'undefined' ? localStorage.getItem('userId') : null;
-                    const currentUserName = typeof window !== 'undefined' ? localStorage.getItem('userName') : null;
-                    const grouped = {};
-
-                    inboxMessages.forEach(msg => {
-                      // Robust check: match by Role, or fallback to exact ID/Name match
-                      const isMeSender = (msg.senderRole === userRole) || (msg.senderId === currentUserId) || (msg.senderName === currentUserName);
-
-                      const otherId = isMeSender ? msg.recipientId : msg.senderId;
-                      const otherName = isMeSender ? msg.recipientName : msg.senderName;
-                      const otherRole = isMeSender ? (userRole === 'seller' ? 'buyer' : 'seller') : msg.senderRole;
-
-                      if (!grouped[otherId]) {
-                        grouped[otherId] = {
-                          partnerId: otherId,
-                          partnerName: otherName,
-                          partnerRole: otherRole,
-                          messages: []
-                        };
-                      }
-                      grouped[otherId].messages.push(msg);
-                    });
-
-                    Object.values(grouped).forEach(conv => {
-                      conv.messages.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
-                    });
-
-                    const conversations = Object.values(grouped)
-                      .filter(conv => conv.partnerRole !== userRole && conv.partnerName !== currentUserName) // Filter out bugged self-conversations
-                      .sort((a, b) => {
-                        const lastA = a.messages[a.messages.length - 1];
-                        const lastB = b.messages[b.messages.length - 1];
-                        return new Date(lastB.timestamp) - new Date(lastA.timestamp);
-                      });
-
-                    if (conversations.length === 0) {
-                      return (
-                        <div className="flex items-center justify-center p-6 text-center text-sm text-gray-500 h-full">
-                          Your conversations will appear here
-                        </div>
-                      );
-                    }
-
-                    return conversations.map(conv => {
-                      const lastMsg = conv.messages[conv.messages.length - 1];
-                      const isSelected = selectedConversation?.partnerId === conv.partnerId;
-                      return (
-                        <div
-                          key={conv.partnerId}
-                          onClick={() => setSelectedConversation(conv)}
-                          className={`p-4 border-b border-gray-100 cursor-pointer transition-colors group ${isSelected ? 'bg-teal-50' : 'hover:bg-white bg-gray-50'}`}
-                        >
-                          <div className="flex justify-between items-start mb-1">
-                            <span className="font-bold text-gray-900 text-sm">{conv.partnerName}</span>
-                            <div className="flex items-center gap-2">
-                              <span className="text-xs text-gray-400">{new Date(lastMsg.timestamp).toLocaleDateString()}</span>
-                              <button
-                                onClick={async (e) => {
-                                  e.stopPropagation();
-                                  setInboxMessages(prev => prev.filter(m =>
-                                    !(m.senderId === conv.partnerId || m.recipientId === conv.partnerId)
-                                  ));
-                                  if (selectedConversation?.partnerId === conv.partnerId) {
-                                    setSelectedConversation(null);
-                                  }
-                                  const userId = localStorage.getItem('userId');
-                                  if (userId && conv.partnerId) {
-                                    try {
-                                      await fetch(`/api/dms/messages?userId=${userId}&partnerId=${conv.partnerId}`, {
-                                        method: 'DELETE'
-                                      });
-                                    } catch (err) {
-                                      console.error("Failed to delete conversation", err);
-                                    }
-                                  }
-                                }}
-                                className="text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all p-1.5 rounded hover:bg-red-50"
-                                title="Delete Conversation"
-                              >
-                                <FaTrash className="w-4 h-4" />
-                              </button>
+                <div className="flex-1 overflow-y-auto space-y-2.5 md:space-y-0 pb-4 md:pb-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                  {isLoadingMessages ? (
+                    <div className="space-y-2.5 md:space-y-0 animate-pulse">
+                      {Array.from({ length: 5 }).map((_, idx) => (
+                        <div key={`inbox-skel-${idx}`}>
+                          {/* Mobile Skeleton Card */}
+                          <div className="md:hidden bg-white rounded-2xl border border-gray-200/80 p-4 flex items-center gap-3.5 shadow-2xs">
+                            <div className="w-11 h-11 rounded-xl bg-teal-50 border border-teal-100/60 flex items-center justify-center shrink-0">
+                              <div className="w-5 h-5 rounded-md bg-teal-200/80" />
+                            </div>
+                            <div className="min-w-0 flex-1 space-y-2">
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="h-3.5 w-32 bg-slate-300 rounded" />
+                                <div className="h-3 w-16 bg-slate-200 rounded" />
+                              </div>
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="h-3 w-28 bg-slate-200 rounded" />
+                                {idx < 2 && <div className="w-2.5 h-2.5 rounded-full bg-teal-200" />}
+                              </div>
                             </div>
                           </div>
-                          <p className="text-xs text-gray-600 truncate pr-6">
-                            {parseMessage(lastMsg.text).type === 'teaser_shared' ? (
-                              <span className="flex items-center gap-1 italic"><FaBriefcase className="text-teal-600" /> Shared a Teaser</span>
-                            ) : (
-                              parseMessage(lastMsg.text).text || lastMsg.text
-                            )}
-                          </p>
+
+                          {/* Desktop Skeleton Row */}
+                          <div className="hidden md:block p-4 border-b border-gray-100 space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="h-3.5 w-36 bg-slate-300 rounded" />
+                              <div className="h-3 w-16 bg-slate-200 rounded" />
+                            </div>
+                            <div className="h-3 w-28 bg-slate-200 rounded" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : filteredConversations.length === 0 ? (
+                    <div className="flex items-center justify-center p-6 text-center text-sm text-gray-500 h-full">
+                      Your conversations will appear here
+                    </div>
+                  ) : (
+                    filteredConversations.map(conv => {
+                      const lastMsg = conv.messages[conv.messages.length - 1];
+                      const isSelected = selectedConversation?.partnerId === conv.partnerId;
+                      const unread = isConvUnread(conv);
+                      const parsedLast = parseMessage(lastMsg.text);
+                      const dateStr = new Date(lastMsg.timestamp).toLocaleDateString('en-GB');
+
+                      return (
+                        <div key={conv.partnerId}>
+                          {/* Mobile Conversation Card */}
+                          <div
+                            onClick={() => setSelectedConversation(conv)}
+                            className={`md:hidden rounded-2xl border p-4 shadow-2xs flex items-center gap-3.5 cursor-pointer transition-all ${
+                              isSelected
+                                ? 'bg-[#e6fbf2]/60 border-[#008f70]/40'
+                                : 'bg-white border-gray-200/80 hover:border-gray-300'
+                            }`}
+                          >
+                            <div className="w-11 h-11 rounded-xl bg-[#e6fbf2] text-[#008f70] flex items-center justify-center shrink-0">
+                              <FaBriefcase className="text-base" />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-bold text-gray-900 text-sm truncate">{conv.partnerName}</span>
+                                <span className="text-xs text-gray-500 shrink-0">{dateStr}</span>
+                              </div>
+                              <div className="flex items-center justify-between gap-2 mt-1">
+                                <p className="text-xs text-gray-600 italic truncate flex items-center gap-1.5">
+                                  {parsedLast.type === 'teaser_shared' ? (
+                                    <>
+                                      <FaBriefcase className="text-[#008f70] text-[10px] shrink-0 not-italic" />
+                                      <span>Shared a Teaser</span>
+                                    </>
+                                  ) : (
+                                    <span>{parsedLast.text || lastMsg.text}</span>
+                                  )}
+                                </p>
+                                {unread && (
+                                  <span className="w-2.5 h-2.5 rounded-full bg-[#008f70] shrink-0" />
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Desktop Conversation Row */}
+                          <div
+                            onClick={() => setSelectedConversation(conv)}
+                            className={`hidden md:block p-4 border-b border-gray-100 cursor-pointer transition-colors group ${isSelected ? 'bg-teal-50' : 'hover:bg-white bg-gray-50'}`}
+                          >
+                            <div className="flex justify-between items-start mb-1">
+                              <span className="font-bold text-gray-900 text-sm">{conv.partnerName}</span>
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs text-gray-400">{new Date(lastMsg.timestamp).toLocaleDateString()}</span>
+                                <button
+                                  onClick={async (e) => {
+                                    e.stopPropagation();
+                                    setInboxMessages(prev => prev.filter(m =>
+                                      !(m.senderId === conv.partnerId || m.recipientId === conv.partnerId)
+                                    ));
+                                    if (selectedConversation?.partnerId === conv.partnerId) {
+                                      setSelectedConversation(null);
+                                    }
+                                    const userId = localStorage.getItem('userId');
+                                    if (userId && conv.partnerId) {
+                                      try {
+                                        await fetch(`/api/dms/messages?userId=${userId}&partnerId=${conv.partnerId}`, {
+                                          method: 'DELETE'
+                                        });
+                                      } catch (err) {
+                                        console.error("Failed to delete conversation", err);
+                                      }
+                                    }
+                                  }}
+                                  className="text-gray-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all p-1.5 rounded hover:bg-red-50"
+                                  title="Delete Conversation"
+                                >
+                                  <FaTrash className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+                            <p className="text-xs text-gray-600 truncate pr-6">
+                              {parsedLast.type === 'teaser_shared' ? (
+                                <span className="flex items-center gap-1 italic"><FaBriefcase className="text-teal-600" /> Shared a Teaser</span>
+                              ) : (
+                                parsedLast.text || lastMsg.text
+                              )}
+                            </p>
+                          </div>
                         </div>
                       );
-                    });
-                  })()}
+                    })
+                  )}
                 </div>
               </div>
 
               {/* Right/Middle Panel */}
               {selectedConversation ? (
-                <div className="w-full md:w-2/3 min-h-0 flex flex-col bg-white">
-                  <button type="button" onClick={() => setSelectedConversation(null)} className="md:hidden self-start px-4 py-3 text-sm font-semibold text-teal-700">Back to conversations</button>
-                  {/* Message Header */}
-                  <div className="p-6 border-b border-gray-100 flex items-center justify-between">
+                <div className="w-full md:w-2/3 min-h-0 flex-1 flex flex-col bg-white">
+                  {/* Mobile Teal Gradient Header Banner */}
+                  {(() => {
+                    const convMsgs = inboxMessages
+                      .filter(m => m.senderId === selectedConversation.partnerId || m.recipientId === selectedConversation.partnerId || m.senderName === selectedConversation.partnerName || m.recipientName === selectedConversation.partnerName)
+                      .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+                    const latestMsg = convMsgs[convMsgs.length - 1];
+                    const latestParsed = latestMsg ? parseMessage(latestMsg.text) : null;
+                    return (
+                      <div className="md:hidden mx-2 mt-2 rounded-2xl bg-gradient-to-r from-[#007058] via-[#008f70] to-[#0b6a7e] text-white px-3.5 py-3 flex items-center justify-between gap-3 shadow-md shrink-0 relative overflow-hidden">
+                        {/* Subtle right architectural silhouette */}
+                        <svg aria-hidden="true" viewBox="0 0 120 70" fill="none" className="pointer-events-none absolute right-6 bottom-0 w-28 opacity-15">
+                          <polygon points="10,70 10,20 48,8 48,70" fill="#ffffff" />
+                          <polygon points="48,70 48,8 88,22 88,70" fill="#bae6fd" />
+                        </svg>
+
+                        <div className="flex items-center gap-2.5 min-w-0 relative z-10">
+                          <button
+                            type="button"
+                            aria-label="Back to conversations"
+                            onClick={() => setSelectedConversation(null)}
+                            className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white cursor-pointer shrink-0 transition-colors"
+                          >
+                            <FaArrowLeft className="text-sm" />
+                          </button>
+
+                          <div className="w-10 h-10 rounded-xl overflow-hidden shrink-0 border border-white/25 bg-[#0284c7] shadow-xs">
+                            <svg viewBox="0 0 48 48" fill="none" className="w-full h-full">
+                              <rect width="48" height="48" fill="#bae6fd" />
+                              <polygon points="6,48 6,14 26,6 26,48" fill="#0f4c81" />
+                              <polygon points="26,48 26,6 42,16 42,48" fill="#0369a1" />
+                              <line x1="12" y1="14" x2="12" y2="48" stroke="#e0f2fe" strokeWidth="1" strokeOpacity="0.6" />
+                              <line x1="18" y1="11" x2="18" y2="48" stroke="#e0f2fe" strokeWidth="1" strokeOpacity="0.6" />
+                            </svg>
+                          </div>
+
+                          <div className="min-w-0">
+                            <h3 className="font-bold text-white text-sm truncate leading-tight">
+                              {selectedConversation.partnerName}
+                            </h3>
+                            <p className="text-[11px] text-white/85 flex items-center gap-1.5 truncate mt-0.5">
+                              <FaBriefcase className="text-[10px] shrink-0" />
+                              <span>{latestParsed?.type === 'teaser_shared' ? 'Shared a Teaser' : (selectedConversation.partnerRole || 'User')}</span>
+                            </p>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          aria-label="Conversation options"
+                          className="relative z-10 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white cursor-pointer shrink-0 transition-colors"
+                        >
+                          <FaEllipsisV className="text-xs" />
+                        </button>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Desktop Message Header */}
+                  <div className="hidden md:flex p-6 border-b border-gray-100 items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center text-teal-700 font-bold">
                         {selectedConversation.partnerName ? selectedConversation.partnerName.substring(0, 2).toUpperCase() : 'U'}
@@ -1204,7 +1414,14 @@ export default function InboxPage() {
                   </div>
 
                   {/* Messages Thread */}
-                  <div className="flex-1 p-6 overflow-y-auto bg-gray-50/50 flex flex-col gap-4">
+                  <div
+                    ref={messagesContainerRef}
+                    onScroll={(e) => {
+                      const el = e.currentTarget;
+                      isNearBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+                    }}
+                    className="flex-1 p-4 md:p-6 overflow-y-auto bg-[#f4f7f9] md:bg-gray-50/50 flex flex-col gap-3.5 md:gap-4"
+                  >
                     {(() => {
                       const currentUserId = typeof window !== 'undefined' ? localStorage.getItem('userId') : null;
                       const currentUserName = typeof window !== 'undefined' ? localStorage.getItem('userName') : null;
@@ -1216,17 +1433,44 @@ export default function InboxPage() {
 
                       // Use a Set to remove duplicates in case the filter above double-matches
                       const uniqueMessages = Array.from(new Map(currentConvMessages.map(item => [item.id, item])).values());
+                      const todayStr = new Date().toDateString();
 
-                      return uniqueMessages.map(msg => {
+                      return uniqueMessages.map((msg, msgIdx) => {
                         const isMe = (msg.senderRole === userRole) || (msg.senderId === currentUserId) || (msg.senderName === currentUserName);
+                        const msgDate = new Date(msg.timestamp);
+                        const prevDate = msgIdx > 0 ? new Date(uniqueMessages[msgIdx - 1].timestamp) : null;
+                        const showDatePill = !prevDate || msgDate.toDateString() !== prevDate.toDateString();
+                        const datePillLabel = msgDate.toDateString() === todayStr
+                          ? 'Today'
+                          : msgDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
                         return (
-                          <div key={msg.id} className={`flex gap-3 w-full ${isMe ? 'justify-end' : 'justify-start'}`}>
-                            {!isMe && (
-                              <div className="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center text-teal-700 font-bold shrink-0 mt-1">
-                                {msg.senderName ? msg.senderName.substring(0, 2).toUpperCase() : 'U'}
+                          <div key={msg.id} className="space-y-3">
+                            {showDatePill && (
+                              <div className="flex items-center gap-3 my-1">
+                                <div className="flex-1 h-px bg-gray-200/80" />
+                                <span className="px-3 py-1 rounded-full bg-white border border-gray-200/70 text-[11px] font-medium text-gray-500 shadow-2xs">
+                                  {datePillLabel}
+                                </span>
+                                <div className="flex-1 h-px bg-gray-200/80" />
                               </div>
                             )}
-                            <div className={`p-4 rounded-2xl shadow-sm border max-w-[80%] ${isMe ? 'bg-teal-600 text-white rounded-tr-none border-teal-700' : 'bg-white text-gray-800 rounded-tl-none border-gray-100'}`}>
+                            <div className={`flex gap-2.5 md:gap-3 w-full ${isMe ? 'justify-end' : 'justify-start'}`}>
+                              {!isMe && (
+                                <>
+                                  <div className="md:hidden w-8 h-8 rounded-lg bg-[#e6fbf2] text-[#008f70] flex items-center justify-center shrink-0 mt-1">
+                                    <FaBriefcase className="text-xs" />
+                                  </div>
+                                  <div className="hidden md:flex w-8 h-8 rounded-full bg-teal-100 items-center justify-center text-teal-700 font-bold shrink-0 mt-1">
+                                    {msg.senderName ? msg.senderName.substring(0, 2).toUpperCase() : 'U'}
+                                  </div>
+                                </>
+                              )}
+                              <div className={`p-3.5 md:p-4 rounded-2xl shadow-2xs md:shadow-sm border max-w-[82%] md:max-w-[80%] ${
+                                isMe
+                                  ? 'bg-[#e6f7ef] md:bg-teal-600 text-gray-900 md:text-white rounded-tr-sm md:rounded-tr-none border-[#ccebd9] md:border-teal-700'
+                                  : 'bg-white text-gray-800 rounded-tl-sm md:rounded-tl-none border-gray-200/70 md:border-gray-100'
+                              }`}>
                               {(() => {
                                 const msgData = parseMessage(msg.text);
                                 if (msgData.type === 'sell_product' && msgData.products && msgData.products.length > 0) {
@@ -1306,9 +1550,20 @@ export default function InboxPage() {
                                 }
                                 return <p className="text-sm leading-relaxed">{msgData.text || msg.text}</p>;
                               })()}
-                              <span className={`text-[10px] mt-2 block ${isMe ? 'text-teal-200' : 'text-gray-400'}`}>
-                                {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              <span className={`text-[10px] mt-2 flex items-center justify-end gap-1 ${isMe ? 'text-teal-700 md:text-teal-200' : 'text-gray-400'}`}>
+                                <span>{new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                {isMe && <span className="md:hidden text-[#008f70] font-bold">✓✓</span>}
                               </span>
+                            </div>
+                            {isMe && (
+                              <div className="md:hidden w-7 h-7 rounded-full bg-[#e6fbf2] text-[#007058] text-[10px] font-bold flex items-center justify-center shrink-0 mt-1">
+                                {(() => {
+                                  const rawName = (selectedConversation?.partnerName || msg.recipientName || msg.senderName || 'U').trim();
+                                  const parts = rawName.split(/\s+/);
+                                  return (parts.length > 1 ? `${parts[0][0]}${parts[1][0]}` : rawName.substring(0, 2)).toUpperCase();
+                                })()}
+                              </div>
+                            )}
                             </div>
                           </div>
                         );
@@ -1468,7 +1723,8 @@ export default function InboxPage() {
               )}
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {!userRole && (
           <>

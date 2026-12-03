@@ -1,5 +1,6 @@
 "use client";
 
+import './vault-files.css';
 import React, { useState, useMemo, useRef, useEffect, Suspense, useCallback } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { FaEye, FaEdit, FaUpload, FaShieldAlt, FaDownload, FaTrash, FaGripVertical } from 'react-icons/fa';
@@ -121,6 +122,7 @@ function UnifiedWorkspace() {
 
     // Modals & Dropdowns
     const [isDownloadMenuOpen, setIsDownloadMenuOpen] = useState(false);
+    const [showFileTools, setShowFileTools] = useState(false);
     const [isExportIndexMenuOpen, setIsExportIndexMenuOpen] = useState(false);
     const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
     const [isNewFolderOpen, setIsNewFolderOpen] = useState(false);
@@ -971,18 +973,25 @@ function UnifiedWorkspace() {
             <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
                 {/* ── TOP ACTION BAR (Exact Firmata Match) ── */}
                 <div className="flex items-center px-3 py-2 md:px-6 md:py-4 bg-white border-b border-slate-200">
-                    <div className="flex flex-wrap items-center gap-1 md:gap-3">
+                    <div className={`flex flex-wrap items-center gap-1 md:gap-3 ${currentView === 'files' ? 'vault-tools' : ''}`} data-expanded={showFileTools}>
                         {!['trash', 'bookmarks', 'downloads', 'buyers_side'].includes(currentView) && canUploadHere && (
-                            <button onClick={() => { setInitialUploadFiles([]); setIsUploadModalOpen(true); }} className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-bold text-slate-600 hover:bg-brand-soft hover:text-brand rounded-lg transition-colors">
+                            <button data-primary="upload" onClick={() => { setInitialUploadFiles([]); setIsUploadModalOpen(true); }} className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-bold text-slate-600 hover:bg-brand-soft hover:text-brand rounded-lg transition-colors">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
                                 Upload
                             </button>
                         )}
 
                         {!['trash', 'bookmarks', 'downloads', 'buyers_side'].includes(currentView) && canCreateFolder && (
-                            <button onClick={() => setIsNewFolderOpen(true)} className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-bold text-slate-600 hover:bg-brand-soft hover:text-brand rounded-lg transition-colors">
+                            <button data-primary="folder" onClick={() => setIsNewFolderOpen(true)} className="flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-bold text-slate-600 hover:bg-brand-soft hover:text-brand rounded-lg transition-colors">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
                                 Add Folder
+                            </button>
+                        )}
+
+                        {currentView === 'files' && (
+                            <button type="button" data-primary="tools" className="md:hidden text-xs font-bold rounded-lg px-3"
+                                aria-expanded={showFileTools} onClick={() => setShowFileTools(open => !open)}>
+                                {showFileTools ? 'Fewer actions' : 'More actions'}
                             </button>
                         )}
 
@@ -1088,7 +1097,7 @@ function UnifiedWorkspace() {
 
                 {/* ── BREADCRUMBS & LIST ── */}
                 <div className="flex-1 min-h-0 flex flex-col p-3 md:p-6 overflow-hidden">
-                    <div className="flex items-center gap-2 mb-4 px-2">
+                    <div className="flex shrink-0 items-center gap-2 mb-4 px-2 overflow-x-auto whitespace-nowrap">
                         <button 
                             onDragOver={handleDragOver}
                             onDrop={(e) => handleDropToFolder(e, null)}
@@ -1108,14 +1117,15 @@ function UnifiedWorkspace() {
 
 
 
-                    <div className="flex-1 overflow-auto bg-white rounded-2xl border border-slate-200 shadow-sm">
+                    <div className={`flex-1 overflow-auto bg-white rounded-2xl border border-slate-200 shadow-sm ${currentView === 'files' ? 'vault-list' : ''}`}>
                         <table className="w-full text-left border-collapse">
                             <thead className="bg-white border-b border-slate-100">
                                 <tr>
                                     {selectionEnabled ? (
-                                        <th className="py-4 px-5 w-10">
-                                            <input type="checkbox" checked={selectedIds.size === filteredItems.length && filteredItems.length > 0} onChange={handleSelectAll} className="w-4 h-4 rounded border-slate-300 accent-slate-900" />
-                                        </th>
+                                        <th className="vault-select-all py-4 px-5 w-10"><label className="flex items-center gap-2">
+                                            <input type="checkbox" aria-label="Select all items" checked={selectedIds.size === filteredItems.length && filteredItems.length > 0} onChange={handleSelectAll} className="w-4 h-4 rounded border-slate-300 accent-slate-900" />
+                                            <span className="hidden vault-selection-label">Select all</span>
+                                        </label></th>
                                     ) : null}
                                     <th className="py-4 px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-center w-16">Index</th>
                                     <th className="py-4 px-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Name</th>
@@ -1155,16 +1165,16 @@ function UnifiedWorkspace() {
                                             onDrop={(e) => handleDrop(e, item)}
                                         >
                                             {selectionEnabled ? (
-                                                <td className="py-4 px-5" onClick={e => e.stopPropagation()}>
-                                                    <input type="checkbox" checked={isChecked} onChange={e => { e.stopPropagation(); setSelectedIds(prev => { const next = new Set(prev); next.has(item.id) ? next.delete(item.id) : next.add(item.id); return next; }); }} className="w-4 h-4 rounded border-slate-300 accent-slate-900" />
+                                                <td data-field="select" className="py-4 px-5" onClick={e => e.stopPropagation()}>
+                                                    <input type="checkbox" aria-label={`Select ${item.name}`} checked={isChecked} onChange={e => { e.stopPropagation(); setSelectedIds(prev => { const next = new Set(prev); next.has(item.id) ? next.delete(item.id) : next.add(item.id); return next; }); }} className="w-4 h-4 rounded border-slate-300 accent-slate-900" />
                                                 </td>
                                             ) : null}
-                                            <td className="py-4 px-3 text-center text-[12px] font-mono font-semibold text-slate-500">
+                                            <td data-field="index" className="py-4 px-3 text-center text-[12px] font-mono font-semibold text-slate-500">
                                                 {item.displayIndex || '—'}
                                             </td>
                                             
                                             {/* 🔥 THE NAME COLUMN - Fully Restored */}
-                                            <td className="py-4 px-3" onClick={isFolder ? (e) => { e.stopPropagation(); setCurrentFolderId(item.id); } : undefined}>
+                                            <td data-field="name" className="py-4 px-3" onClick={isFolder ? (e) => { e.stopPropagation(); setCurrentFolderId(item.id); } : undefined}>
                                                 <div className="flex items-center gap-3">
                                                     {currentView === 'files' && (
                                                         <div 
@@ -1223,20 +1233,20 @@ function UnifiedWorkspace() {
                                             </td>
 
                                             {currentView !== 'trash' && (
-                                                <td className="py-4 px-2 text-center" onClick={e => handleToggleBookmark(item, e)}>
+                                                <td data-field="star" className="py-4 px-2 text-center" onClick={e => handleToggleBookmark(item, e)}>
                                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill={bookmarkedIds.has(item.id) ? "#fbbf24" : "none"} stroke={bookmarkedIds.has(item.id) ? "#fbbf24" : "#cbd5e1"} strokeWidth="2.5" className="cursor-pointer transition-colors hover:stroke-amber-400 mx-auto">
                                                         <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                                                     </svg>
                                                 </td>
                                             )}
                                             {currentView !== 'trash' && (
-                                                <td className="py-4 px-3 text-center" onClick={(e) => { e.stopPropagation(); router.push(isFolder ? `/qa?folderId=${item.id}` : `/qa?fileId=${item.id}`); }}>
+                                                <td data-field="qa" className="py-4 px-3 text-center" onClick={(e) => { e.stopPropagation(); router.push(isFolder ? `/qa?folderId=${item.id}` : `/qa?fileId=${item.id}`); }}>
                                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto cursor-pointer hover:stroke-[var(--brand)] transition-colors">
                                                         <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
                                                     </svg>
                                                 </td>
                                             )}
-                                            <td className="py-4 px-3 text-[12px] font-medium text-slate-500 text-center">V{item.version || 1}</td>
+                                            <td data-field="version" className="py-4 px-3 text-[12px] font-medium text-slate-500 text-center">V{item.version || 1}</td>
                                             {currentView === 'trash' ? (
                                                 <>
                                                     <td className="py-4 px-3 text-[12px] font-medium text-slate-500">
@@ -1258,9 +1268,9 @@ function UnifiedWorkspace() {
                                                     </td>
                                                 </>
                                             ) : (
-                                                <td className="py-4 px-3 text-[12px] font-medium text-slate-500">{item.dateCreated}</td>
+                                                <td data-field="date" className="py-4 px-3 text-[12px] font-medium text-slate-500">{item.dateCreated}</td>
                                             )}
-                                            <td className="py-4 px-3 text-[12px] font-medium text-slate-500">{item.size}</td>
+                                            <td data-field="size" className="py-4 px-3 text-[12px] font-medium text-slate-500">{item.size}</td>
                                             
                                             {/* 🔥 THE ACTIONS COLUMN - Fully Restored */}
                                             {/* {currentView !== 'trash' && (
@@ -1305,7 +1315,7 @@ function UnifiedWorkspace() {
 
                                             {/* 🔥 THE ACTION COLUMN (Moved to left of Permission Details) */}
                                             {currentView !== 'trash' && (
-                                                <td className="py-4 px-3 text-center" onClick={(e) => e.stopPropagation()}>
+                                                <td data-field="action" className="py-4 px-3 text-center" onClick={(e) => e.stopPropagation()}>
                                                     <div className="relative inline-block text-left">
                                                         <button
                                                             type="button"
@@ -1364,7 +1374,7 @@ function UnifiedWorkspace() {
 
                                             {/* 🔥 THE PERMISSION DETAILS COLUMN */}
                                             {currentView !== 'trash' && (
-                                                <td className="py-4 px-3">
+                                                <td data-field="permissions" className="py-4 px-3">
                                                     <div className="flex items-center gap-5 text-[15.5px]">
                                                         {/* VIEW */}
                                                         {canUser('can_view', item) ? (

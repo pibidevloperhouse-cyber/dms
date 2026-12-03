@@ -378,22 +378,11 @@ export default function DMSLogin() {
             </h3>
 
             {/* Subtitle / Description */}
-            <p className="text-sm text-slate-500 font-normal leading-relaxed max-w-[320px] mb-6">
+            <p className={`text-sm text-slate-500 font-normal leading-relaxed max-w-[320px] ${modal.type === 'success' ? 'mb-1' : 'mb-6'}`}>
               {modal.type === 'success'
                 ? modal.message
                 : (modal.message || "Please check your email and password and try again.")}
             </p>
-
-            {/* Continue Button on Success */}
-            {modal.type === 'success' && (
-              <button
-                type="button"
-                onClick={modal.onContinue}
-                className="w-full bg-gradient-to-r from-[#0b63e5] to-[#0077ff] hover:from-[#0953c2] hover:to-[#0066db] active:scale-[0.99] text-white font-semibold py-3.5 px-4 rounded-xl shadow-md shadow-blue-600/20 text-base transition-all cursor-pointer"
-              >
-                Continue
-              </button>
-            )}
 
             {/* Action Button: 'Try again' for error, 'OK' for info */}
             {modal.type !== 'success' && (

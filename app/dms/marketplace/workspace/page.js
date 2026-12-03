@@ -1158,7 +1158,7 @@ export default function WorkspacePage() {
             </div>
 
             {/* Project Filter Tabs */}
-            <div className="grid grid-cols-4 md:flex items-center overflow-x-auto gap-0 sm:gap-2 mb-6 md:mb-8 border-b border-gray-200 pb-px shrink-0">
+            <div className="grid grid-cols-4 md:flex items-center overflow-x-auto gap-0 sm:gap-2 mb-4 md:mb-6 border-b border-gray-200 pb-px shrink-0">
               {['All', 'Approved', 'Pending', 'Rejected'].map((tab) => (
                 <button
                   key={tab}
@@ -1174,7 +1174,7 @@ export default function WorkspacePage() {
             </div>
 
             {/* Scrollable Cards Area Only */}
-            <div className="flex-1 min-h-0 overflow-y-auto pb-10 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+            <div className="flex-1 min-h-0 overflow-y-auto pt-2 px-1 pb-10 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
               {/* Content Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
 
