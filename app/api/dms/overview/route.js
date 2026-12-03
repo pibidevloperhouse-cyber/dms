@@ -12,27 +12,37 @@ export async function GET(req) {
     const userId = searchParams.get('userId');
     const role = searchParams.get('role');
 
-    // 1. Matching Opportunities (Active marketplace teasers)
-    const teasers = await db.select().from(dmsTeasers).where(eq(dmsTeasers.status, 'active'));
-    const opportunitiesCount = teasers.length;
+    // Run independent queries in parallel and select only needed columns
+    const teasersPromise = db
+      .select({ id: dmsTeasers.id })
+      .from(dmsTeasers)
+      .where(eq(dmsTeasers.status, 'active'));
 
-    // 2. Active Projects / Pipelines
-    let projects = [];
-    if (companyId) {
-      projects = await db.select().from(dmsProjects).where(eq(dmsProjects.companyId, companyId));
-    } else {
-      projects = await db.select().from(dmsProjects);
-    }
+    const projectsPromise = companyId
+      ? db.select().from(dmsProjects).where(eq(dmsProjects.companyId, companyId))
+      : db.select().from(dmsProjects);
+
+    const buyerDealsPromise = (role === 'buyer' && userId)
+      ? db.select().from(dmsDeals).where(eq(dmsDeals.buyerId, userId))
+      : null;
+
+    const [teasers, projects, buyerDeals] = await Promise.all([
+      teasersPromise,
+      projectsPromise,
+      buyerDealsPromise ?? Promise.resolve(null),
+    ]);
+
+    const opportunitiesCount = teasers.length;
     const projectIds = projects.map(p => p.id);
 
     // 3. Deals in scope
-    let deals = [];
-    if (role === 'buyer' && userId) {
-      deals = await db.select().from(dmsDeals).where(eq(dmsDeals.buyerId, userId));
-    } else if (projectIds.length > 0) {
-      deals = await db.select().from(dmsDeals).where(inArray(dmsDeals.projectId, projectIds));
-    } else {
-      deals = await db.select().from(dmsDeals);
+    let deals = buyerDeals;
+    if (deals === null) {
+      if (projectIds.length > 0) {
+        deals = await db.select().from(dmsDeals).where(inArray(dmsDeals.projectId, projectIds));
+      } else {
+        deals = await db.select().from(dmsDeals);
+      }
     }
 
     // Filter out trashed deals

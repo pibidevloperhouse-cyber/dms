@@ -19,6 +19,21 @@ import {
   FaClock,
   FaCheck
 } from 'react-icons/fa';
+import {
+  Calendar,
+  Users,
+  Flag,
+  Download,
+  ArrowUpDown,
+  Coins,
+  BarChart3,
+  Layers,
+  Eye,
+  FileText,
+  MessageSquare,
+  MoreVertical,
+  ExternalLink
+} from 'lucide-react';
 
 export default function DealBiddingDetails({ dealId, dealName = "Project Alpha" }) {
   const router = useRouter();
@@ -268,14 +283,60 @@ export default function DealBiddingDetails({ dealId, dealName = "Project Alpha" 
   return (
     <div className="w-full space-y-6">
       {/* Sub-Header Navigation: Switch between Bidding Overview (img1/img4) and Messages (img5) */}
-      <div className="bg-white rounded-2xl border border-gray-200/80 p-2 shadow-xs flex items-center justify-between flex-wrap gap-3">
-        <div className="flex items-center gap-1.5 p-1 bg-slate-100/80 rounded-xl">
+      <div className="md:bg-white md:rounded-2xl md:border md:border-gray-200/80 md:p-2 md:shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 md:gap-3">
+        {/* Mobile 3-card tab bar */}
+        <div className="grid grid-cols-3 gap-2 md:hidden">
+          <button
+            type="button"
+            onClick={() => setActiveSubTab('bidding')}
+            className={`flex items-center justify-between gap-1.5 px-2.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+              activeSubTab === 'bidding'
+                ? 'bg-white border-slate-200 shadow-xs text-slate-900'
+                : 'bg-[#f4f7f9] border-transparent text-slate-600'
+            }`}
+          >
+            <span className="flex items-center gap-1.5 min-w-0">
+              <FileText className={`w-4 h-4 shrink-0 ${activeSubTab === 'bidding' ? 'text-[#008f70]' : 'text-slate-400'}`} />
+              <span className="text-[11px] font-bold leading-tight line-clamp-2">Bidding Ledger &amp; Round</span>
+            </span>
+            <span className="w-5 h-5 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold flex items-center justify-center shrink-0">
+              {allBidsList.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveSubTab('messages')}
+            className={`relative flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+              activeSubTab === 'messages'
+                ? 'bg-white border-slate-200 shadow-xs text-slate-900'
+                : 'bg-[#f4f7f9] border-transparent text-slate-600'
+            }`}
+          >
+            <MessageSquare className={`w-4 h-4 shrink-0 ${activeSubTab === 'messages' ? 'text-[#008f70]' : 'text-slate-400'}`} />
+            <span className="text-[11px] font-bold leading-tight line-clamp-2">Buyer Messages</span>
+            {convList.some(c => c.unreadCount > 0) && (
+              <span className="w-2 h-2 rounded-full bg-blue-600 shrink-0" />
+            )}
+          </button>
+
+          <Link
+            href="/bidding/seller-side/term-sheet"
+            className="flex items-center justify-center gap-1.5 px-2.5 py-2.5 rounded-xl border border-transparent bg-[#f4f7f9] text-slate-700 hover:bg-slate-100 transition-colors"
+          >
+            <ExternalLink className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+            <span className="text-[11px] font-bold leading-tight line-clamp-2">Term Sheet Draft</span>
+          </Link>
+        </div>
+
+        {/* Desktop Sub-Header Navigation */}
+        <div className="hidden md:flex items-center gap-1.5 p-1 bg-slate-100/80 rounded-xl">
           <button
             type="button"
             onClick={() => {
               setActiveSubTab('bidding');
             }}
-            className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg transition-all ${
+            className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
               activeSubTab === 'bidding'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -293,7 +354,7 @@ export default function DealBiddingDetails({ dealId, dealName = "Project Alpha" 
             onClick={() => {
               setActiveSubTab('messages');
             }}
-            className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg transition-all ${
+            className={`flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${
               activeSubTab === 'messages'
                 ? 'bg-white text-slate-900 shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -307,7 +368,7 @@ export default function DealBiddingDetails({ dealId, dealName = "Project Alpha" 
           </button>
         </div>
 
-        <div className="flex items-center gap-2 pr-2">
+        <div className="hidden md:flex items-center gap-2 pr-2">
           <Link
             href="/bidding/seller-side/term-sheet"
             className="text-xs font-bold text-slate-700 hover:text-blue-600 hover:bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200 transition-colors flex items-center gap-1.5"
@@ -325,14 +386,29 @@ export default function DealBiddingDetails({ dealId, dealName = "Project Alpha" 
         <>
           {/* IF NO SPECIFIC BID IS SELECTED -> SHOW FULL BIDDING ROUND & LEDGER (IMG 1) */}
           {!selectedBidId && (
-            <div className="space-y-6">
+            <div className="space-y-4 md:space-y-6">
               {/* Header: Deal Name, Ask, Round status, Export & Close actions */}
-              <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
-                <div className="flex justify-between items-start gap-4 flex-wrap">
-                  <div>
-                    <div className="text-[24px] text-slate-900 flex items-baseline gap-3 flex-wrap font-bold tracking-tight">
-                      {dealName || round?.dealName || 'Project Alpha'}
-                      <span className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full tracking-wide border ${
+              <div className="bg-white p-4 sm:p-5 md:p-6 rounded-2xl border border-slate-200/80 shadow-xs">
+                <div className="flex flex-col md:flex-row md:justify-between md:items-start gap-3 md:gap-4">
+                  <div className="min-w-0">
+                    <div className="flex items-center justify-between md:justify-start gap-3">
+                      <div className="text-xl md:text-[24px] text-slate-900 flex items-baseline gap-3 flex-wrap font-bold tracking-tight">
+                        <span>{dealName || round?.dealName || 'Project Alpha'}</span>
+                        <span className={`hidden md:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full tracking-wide border ${
+                          round?.status === 'closed'
+                            ? 'bg-slate-100 text-slate-700 border-slate-300'
+                            : 'bg-amber-50 text-amber-700 border-amber-200'
+                        }`}>
+                          <span className={`w-1.5 h-1.5 rounded-full ${round?.status === 'closed' ? 'bg-slate-500' : 'bg-amber-500'}`} />
+                          {round?.status === 'closed' ? 'Round Closed' : (round?.statusLabel || 'Bid Evaluation')}
+                        </span>
+                      </div>
+                      <MoreVertical className="md:hidden w-4 h-4 text-slate-500 shrink-0" />
+                    </div>
+
+                    {/* Mobile status badge */}
+                    <div className="mt-1.5 md:hidden">
+                      <span className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full tracking-wide border ${
                         round?.status === 'closed'
                           ? 'bg-slate-100 text-slate-700 border-slate-300'
                           : 'bg-amber-50 text-amber-700 border-amber-200'
@@ -341,12 +417,27 @@ export default function DealBiddingDetails({ dealId, dealName = "Project Alpha" 
                         {round?.status === 'closed' ? 'Round Closed' : (round?.statusLabel || 'Bid Evaluation')}
                       </span>
                     </div>
-                    <div className="text-slate-500 text-[13px] font-medium mt-1">
+
+                    {/* Mobile metadata lines */}
+                    <div className="md:hidden space-y-1.5 mt-3 text-xs text-slate-600 font-medium">
+                      <div className="flex items-center gap-2">
+                        <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span>Round opened {round?.openedDate || '12 Aug 2026'} &nbsp;·&nbsp; Ask {round?.askingPriceFormatted || '$100M'}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        <span>{kpis?.receivedCount || allBidsList.length} of {round?.invitedCount || 4} invited buyers have bid</span>
+                      </div>
+                    </div>
+
+                    {/* Desktop metadata line */}
+                    <div className="hidden md:block text-slate-500 text-[13px] font-medium mt-1">
                       Round opened {round?.openedDate || '12 Aug 2026'} &nbsp;·&nbsp; Ask {round?.askingPriceFormatted || '$100M'} &nbsp;·&nbsp; {kpis?.receivedCount || allBidsList.length} of {round?.invitedCount || 4} invited buyers have bid
                     </div>
                   </div>
 
-                  <div className="flex gap-2.5 items-center">
+                  {/* Desktop Action Buttons */}
+                  <div className="hidden md:flex gap-2.5 items-center shrink-0">
                     <button
                       type="button"
                       onClick={handleExportLedger}
@@ -366,15 +457,111 @@ export default function DealBiddingDetails({ dealId, dealName = "Project Alpha" 
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 text-[12px] text-rose-600 font-medium mt-3.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-rose-600" />
-                  Bid deadline in <b className="font-bold">2 days 6 hrs</b> — {round?.deadlineDisplay || '18:00 IST, 6 Sep 2026'} · reminder sent to 1 outstanding buyer
+                {/* Deadline Banner */}
+                <div className="mt-3.5 rounded-xl bg-rose-50/90 border border-rose-100 px-3.5 py-2.5 md:bg-transparent md:border-0 md:p-0">
+                  <div className="flex items-center gap-2 text-xs text-rose-600 font-medium">
+                    <span className="w-2 h-2 md:w-1.5 md:h-1.5 rounded-full bg-rose-600 shrink-0" />
+                    <span>
+                      Bid deadline in <b className="font-bold">2 days 6 hrs</b>
+                      <span className="hidden md:inline"> — {round?.deadlineDisplay || '18:00 IST, 6 Sep 2026'} · reminder sent to 1 outstanding buyer</span>
+                    </span>
+                  </div>
+                  <p className="md:hidden text-xs text-slate-600 mt-1 pl-4">
+                    {round?.deadlineDisplay || '18:00 IST, 6 Sep 2026'} · Reminder sent to 1 outstanding buyer
+                  </p>
+                </div>
+
+                {/* Mobile Action Buttons */}
+                <div className="grid grid-cols-2 gap-2.5 mt-3.5 md:hidden">
+                  <button
+                    type="button"
+                    onClick={handleExportLedger}
+                    className="flex items-center justify-center gap-2 text-xs font-bold px-3 py-2.5 rounded-xl cursor-pointer border border-slate-200 text-slate-800 bg-white hover:bg-slate-50 transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5 text-slate-600" />
+                    <span>Export ledger</span>
+                  </button>
+                  {round?.status !== 'closed' && (
+                    <button
+                      type="button"
+                      onClick={handleCloseRound}
+                      className="flex items-center justify-center gap-2 text-xs font-bold px-3 py-2.5 rounded-xl cursor-pointer bg-[#0f223d] text-white hover:bg-[#162d4f] transition-colors"
+                    >
+                      <Flag className="w-3.5 h-3.5" />
+                      <span>Close bidding round</span>
+                    </button>
+                  )}
                 </div>
               </div>
 
-              {/* 5-Column KPI Cards (img1) */}
-              <div className="grid grid-cols-2 md:grid-cols-5 border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-xs">
-                <div className="p-4 md:p-5 border-b md:border-b-0 md:border-r border-slate-100">
+              {/* Mobile Key Metrics Card */}
+              <div className="md:hidden bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+                <h3 className="text-sm font-bold text-slate-900 mb-3">Key Metrics</h3>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="border border-slate-100 rounded-xl p-3 bg-[#fcfdfe] flex items-start gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                      <Users className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-slate-500 font-medium">Bids Received</p>
+                      <p className="text-base font-extrabold text-slate-900 leading-tight mt-0.5">
+                        {kpis?.receivedCount || allBidsList.length}
+                        <span className="text-xs font-normal text-slate-400"> / {round?.invitedCount || 4} invited</span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="border border-slate-100 rounded-xl p-3 bg-[#fcfdfe] flex items-start gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                      <Coins className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-slate-500 font-medium">Highest Offer</p>
+                      <p className="text-base font-extrabold text-slate-900 leading-tight mt-0.5 truncate">{kpis?.highestOfferFormatted || '$100.0M'}</p>
+                      <p className="text-[10px] text-emerald-600 font-semibold mt-0.5">At asking price</p>
+                    </div>
+                  </div>
+
+                  <div className="border border-slate-100 rounded-xl p-3 bg-[#fcfdfe] flex items-start gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                      <BarChart3 className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-slate-500 font-medium">Average Offer</p>
+                      <p className="text-base font-extrabold text-slate-900 leading-tight mt-0.5 truncate">{kpis?.averageOfferFormatted || '$95.0M'}</p>
+                      <p className="text-[10px] text-slate-400 mt-0.5">Spread $10M</p>
+                    </div>
+                  </div>
+
+                  <div className="border border-slate-100 rounded-xl p-3 bg-[#fcfdfe] flex items-start gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                      <Layers className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-slate-500 font-medium">Median Cash Component</p>
+                      <p className="text-base font-extrabold text-slate-900 leading-tight mt-0.5">{kpis?.medianCashFormatted || '78%'}</p>
+                      <p className="text-[10px] text-slate-400 mt-0.5">Across {allBidsList.length || 3} bids</p>
+                    </div>
+                  </div>
+
+                  <div className="col-span-2 border border-slate-100 rounded-xl p-3 bg-[#fcfdfe] flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                      <Eye className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] text-slate-500 font-medium">VDR Engagement</p>
+                      <p className="text-base font-extrabold text-slate-900 leading-tight">
+                        {kpis?.totalViews || 41} <span className="text-xs font-normal text-slate-500">views</span>
+                      </p>
+                      <p className="text-[11px] text-emerald-600 font-semibold truncate">Highest: {kpis?.highestEngagedBuyer || 'Halcyon Growth'}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Desktop 5-Column KPI Cards (img1) */}
+              <div className="hidden md:grid grid-cols-5 border border-slate-200 rounded-2xl bg-white overflow-hidden shadow-xs">
+                <div className="p-5 border-r border-slate-100">
                   <div className="text-[11px] text-slate-500 font-semibold tracking-wide mb-1.5 uppercase">Bids received</div>
                   <div className="text-[22px] font-bold text-slate-900 tracking-tight">
                     {kpis?.receivedCount || allBidsList.length}
@@ -383,25 +570,25 @@ export default function DealBiddingDetails({ dealId, dealName = "Project Alpha" 
                   <div className="text-[11px] text-slate-400 mt-1 truncate">1 outstanding — Meridian Partners</div>
                 </div>
 
-                <div className="p-4 md:p-5 border-b md:border-b-0 md:border-r border-slate-100">
+                <div className="p-5 border-r border-slate-100">
                   <div className="text-[11px] text-slate-500 font-semibold tracking-wide mb-1.5 uppercase">Highest offer</div>
                   <div className="text-[22px] font-bold text-blue-600 tracking-tight">{kpis?.highestOfferFormatted || '$100.0M'}</div>
                   <div className="text-[11px] text-emerald-600 font-medium mt-1">At asking price</div>
                 </div>
 
-                <div className="p-4 md:p-5 border-b md:border-b-0 md:border-r border-slate-100">
+                <div className="p-5 border-r border-slate-100">
                   <div className="text-[11px] text-slate-500 font-semibold tracking-wide mb-1.5 uppercase">Average offer</div>
                   <div className="text-[22px] font-bold text-slate-900 tracking-tight">{kpis?.averageOfferFormatted || '$95.0M'}</div>
                   <div className="text-[11px] text-slate-400 mt-1">Spread $10M</div>
                 </div>
 
-                <div className="p-4 md:p-5 border-b md:border-b-0 md:border-r border-slate-100">
+                <div className="p-5 border-r border-slate-100">
                   <div className="text-[11px] text-slate-500 font-semibold tracking-wide mb-1.5 uppercase">Median cash component</div>
                   <div className="text-[22px] font-bold text-slate-900 tracking-tight">{kpis?.medianCashFormatted || '78%'}</div>
                   <div className="text-[11px] text-slate-400 mt-1">Across 3 bids</div>
                 </div>
 
-                <div className="p-4 md:p-5">
+                <div className="p-5">
                   <div className="text-[11px] text-slate-500 font-semibold tracking-wide mb-1.5 uppercase">VDR engagement</div>
                   <div className="text-[22px] font-bold text-slate-900 tracking-tight">{kpis?.totalViews || 41} <span className="text-slate-400 font-normal text-[13px]">views</span></div>
                   <div className="text-[11px] text-emerald-600 font-medium mt-1 truncate">Highest: {kpis?.highestEngagedBuyer || 'Halcyon Growth'}</div>
@@ -410,23 +597,40 @@ export default function DealBiddingDetails({ dealId, dealName = "Project Alpha" 
 
               {/* Bid Ledger Table (img1) */}
               <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
-                <div className="p-5 border-b border-slate-100 flex justify-between items-center flex-wrap gap-4">
-                  <div>
-                    <h3 className="text-[16px] font-bold text-slate-900 m-0">Bid ledger <span className="text-slate-400 font-normal text-sm">{allBidsList.length} offers</span></h3>
-                    <p className="text-xs text-slate-400 mt-0.5">Updated live as buyers submit binding proposals</p>
+                <div className="p-4 md:p-5 border-b border-slate-100 flex flex-col md:flex-row md:justify-between md:items-center gap-3 md:gap-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="text-base md:text-[16px] font-bold text-slate-900 m-0">
+                        Bid Ledger <span className="text-slate-400 font-normal text-xs sm:text-sm ml-1">{allBidsList.length} offers</span>
+                      </h3>
+                      <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">Updated live as buyers submit binding proposals</p>
+                    </div>
+
+                    {/* Mobile Sort Dropdown */}
+                    <div className="md:hidden relative shrink-0">
+                      <ArrowUpDown className="w-3 h-3 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <select
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value)}
+                        className="text-[11px] font-semibold border border-slate-200 rounded-xl pl-7 pr-2.5 py-1.5 bg-white text-slate-700 outline-none"
+                      >
+                        <option value="amount_high">Sort: Offer amount</option>
+                        <option value="engagement">Sort: Engagement</option>
+                      </select>
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-3 flex-wrap">
-                    <div className="flex gap-1 bg-slate-100 p-1 rounded-lg">
+                    <div className="flex gap-1.5 md:gap-1 md:bg-slate-100 md:p-1 rounded-lg overflow-x-auto w-full md:w-auto pb-0.5 md:pb-0">
                       {['ALL', 'Shortlisted', 'Under review', 'Declined'].map(tab => (
                         <button
                           key={tab}
                           type="button"
                           onClick={() => setFilterTab(tab)}
-                          className={`text-xs px-2.5 py-1 rounded-md font-semibold transition-colors ${
+                          className={`text-xs px-3 py-1.5 md:px-2.5 md:py-1 rounded-full md:rounded-md font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                             filterTab === tab
-                              ? 'bg-white text-slate-900 shadow-2xs'
-                              : 'text-slate-500 hover:text-slate-900'
+                              ? 'bg-[#0f223d] text-white md:bg-white md:text-slate-900 md:shadow-2xs'
+                              : 'bg-slate-100 text-slate-600 md:bg-transparent md:text-slate-500 hover:text-slate-900'
                           }`}
                         >
                           {tab === 'ALL' ? `All (${allBidsList.length})` : tab}
@@ -437,7 +641,7 @@ export default function DealBiddingDetails({ dealId, dealName = "Project Alpha" 
                     <select
                       value={sortBy}
                       onChange={(e) => setSortBy(e.target.value)}
-                      className="text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 outline-none"
+                      className="hidden md:block text-xs border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 outline-none"
                     >
                       <option value="amount_high">Sort by: Offer amount — high to low</option>
                       <option value="engagement">Sort by: VDR Engagement</option>
@@ -445,117 +649,91 @@ export default function DealBiddingDetails({ dealId, dealName = "Project Alpha" 
                   </div>
                 </div>
 
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="bg-[#F8F9FB] border-b border-slate-200 text-[11px] text-slate-500 font-semibold uppercase tracking-wider">
-                        <th className="py-3 px-4">Buyer</th>
-                        <th className="py-3 px-4">Offer</th>
-                        <th className="py-3 px-4">Structure</th>
-                        <th className="py-3 px-4">Engagement</th>
-                        <th className="py-3 px-4">Status</th>
-                        <th className="py-3 px-4">Submitted</th>
-                        <th className="py-3 px-4 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 text-sm">
-                      {sortedBids.map((b) => {
-                        const cashVal = parseInt(String(b.cash).replace('%', ''), 10) || 60;
-                        const stockVal = 100 - cashVal;
-                        return (
-                          <tr
-                            key={b.id}
-                            onClick={() => setSelectedBidId(b.id)}
-                            className="hover:bg-blue-50/40 cursor-pointer transition-colors group"
+                {/* Bid Ledger Cards */}
+                <div className="p-3.5 md:p-5 grid grid-cols-1 md:grid-cols-2 gap-3.5 md:gap-4 bg-[#fcfdfe]">
+                  {sortedBids.map((b) => {
+                    const cashVal = parseInt(String(b.cash).replace('%', ''), 10) || 60;
+                    const stockVal = 100 - cashVal;
+                    return (
+                      <div
+                        key={b.id}
+                        onClick={() => setSelectedBidId(b.id)}
+                        className="bg-white rounded-2xl border border-slate-200/80 p-3.5 md:p-4 shadow-2xs hover:shadow-sm hover:border-slate-300/80 transition-all cursor-pointer"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-10 h-10 rounded-full bg-[#0f223d] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                              {b.mark || b.name?.substring(0, 2).toUpperCase()}
+                            </div>
+                            <div className="min-w-0">
+                              <div className="font-bold text-slate-900 text-sm truncate">{b.name}</div>
+                              <div className="text-[11px] text-slate-400 truncate">{b.type}</div>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span className={`inline-flex items-center text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
+                              b.status === 'Shortlisted' || b.status === 'Accepted' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                              b.status === 'Declined' ? 'bg-rose-50 text-rose-700 border-rose-200' :
+                              'bg-amber-50 text-amber-700 border-amber-200'
+                            }`}>
+                              {b.status}
+                            </span>
+                            <MoreVertical className="w-4 h-4 text-slate-400" />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-3 divide-x divide-slate-100 gap-2 my-3 py-1 items-center">
+                          <div className="pr-2 min-w-0">
+                            <div className="font-extrabold text-slate-900 text-sm">{b.offer}</div>
+                            <div className="text-[10px] text-slate-400 truncate">Close: {b.close}</div>
+                          </div>
+
+                          <div className="px-2 min-w-0">
+                            <div className="flex h-1.5 rounded-full overflow-hidden mb-1">
+                              <div className="bg-[#0f223d]" style={{ width: `${cashVal}%` }} />
+                              <div className="bg-slate-200" style={{ width: `${stockVal}%` }} />
+                            </div>
+                            <div className="text-[10px] text-slate-500 truncate">
+                              {cashVal}% cash / {stockVal}% stock
+                            </div>
+                          </div>
+
+                          <div className="pl-2 flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-700">
+                            <FileText className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <span>{b.views || 14} docs</span>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2.5" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedBuyerMsgId(b.id);
+                              setActiveSubTab('messages');
+                            }}
+                            className="flex items-center justify-center gap-1.5 text-xs font-bold py-2.5 rounded-xl border border-slate-200 text-slate-800 bg-white hover:bg-slate-50 transition-colors cursor-pointer"
                           >
-                            <td className="py-3.5 px-4">
-                              <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center text-xs font-bold shrink-0">
-                                  {b.mark || b.name?.substring(0, 2).toUpperCase()}
-                                </div>
-                                <div>
-                                  <div className="font-bold text-slate-900 group-hover:text-blue-600 transition-colors flex items-center gap-1.5">
-                                    <span>{b.name}</span>
-                                  </div>
-                                  <div className="text-xs text-slate-400">{b.type}</div>
-                                </div>
-                              </div>
-                            </td>
+                            <MessageSquare className="w-3.5 h-3.5 text-slate-600" />
+                            <span>Message</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedBidId(b.id)}
+                            className="text-xs font-bold py-2.5 rounded-xl bg-[#008f70] text-white hover:bg-[#007058] transition-colors cursor-pointer"
+                          >
+                            View bid
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
 
-                            <td className="py-3.5 px-4">
-                              <div className="font-bold text-slate-900">{b.offer}</div>
-                              <div className="text-xs text-slate-400">Close: {b.close}</div>
-                            </td>
-
-                            <td className="py-3.5 px-4 w-44">
-                              <div className="flex h-2 rounded-full overflow-hidden mb-1">
-                                <div className="bg-slate-900" style={{ width: `${cashVal}%` }} />
-                                <div className="bg-blue-200" style={{ width: `${stockVal}%` }} />
-                              </div>
-                              <div className="text-[11px] text-slate-500">
-                                {cashVal}% cash / {stockVal}% stock
-                              </div>
-                            </td>
-
-                            <td className="py-3.5 px-4">
-                              <div className="flex items-center gap-2">
-                                <div className="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                                  <div
-                                    className="bg-blue-600 h-full rounded-full"
-                                    style={{ width: `${Math.min(100, (b.views || 10) * 5)}%` }}
-                                  />
-                                </div>
-                                <span className="text-xs font-medium text-slate-600">{b.views || 14} docs</span>
-                              </div>
-                            </td>
-
-                            <td className="py-3.5 px-4">
-                              <span className={`inline-flex items-center text-[11px] font-semibold px-2.5 py-1 rounded-full border ${
-                                b.status === 'Shortlisted' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                                b.status === 'Declined' ? 'bg-rose-50 text-rose-700 border-rose-200' :
-                                'bg-amber-50 text-amber-700 border-amber-200'
-                              }`}>
-                                {b.status}
-                              </span>
-                            </td>
-
-                            <td className="py-3.5 px-4 text-xs text-slate-500">
-                              {b.submittedAt || '2 Sep'}
-                            </td>
-
-                            <td className="py-3.5 px-4 text-right">
-                              <div className="flex items-center justify-end gap-2" onClick={(e) => e.stopPropagation()}>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setSelectedBuyerMsgId(b.id);
-                                    setActiveSubTab('messages');
-                                  }}
-                                  className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-blue-600 transition-colors"
-                                >
-                                  Message
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setSelectedBidId(b.id)}
-                                  className="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
-                                >
-                                  View bid
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                      {sortedBids.length === 0 && (
-                        <tr>
-                          <td colSpan="7" className="p-8 text-center text-slate-400 text-xs">
-                            No bids match the selected status filter.
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
+                  {sortedBids.length === 0 && (
+                    <div className="col-span-full py-8 text-center text-slate-400 text-xs">
+                      No bids match the selected status filter.
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

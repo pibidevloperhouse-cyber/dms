@@ -307,6 +307,17 @@ export async function getAllWorkspaceRequests() {
   return mergedList.map(mapCompanyToRequest);
 }
 
+export function getDealStorageRequestMap() {
+  const store = readFallbackStore();
+  const map = new Map();
+  for (const item of store) {
+    if (item && item.deal_id) {
+      map.set(item.deal_id, mapCompanyToRequest(item));
+    }
+  }
+  return map;
+}
+
 export async function getUserRequestStatusByEmail(email) {
   if (!email) return { status: 'approved', rejection_reason: null };
   

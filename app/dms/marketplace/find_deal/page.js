@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getBestBuyerMatch } from "@/lib/signalScore";
-import { Calendar, History, TrendingUp, TrendingDown, ArrowDownAZ, ArrowUpAZ } from "lucide-react";
+import { Calendar, History, TrendingUp, TrendingDown, ArrowDownAZ, ArrowUpAZ, Coins, BarChart3, Percent, Users } from "lucide-react";
 import { FaArrowLeft, FaSearch, FaCheck, FaShieldAlt, FaLink, FaArrowRight, FaLock, FaBriefcase, FaPowerOff, FaEllipsisV, FaMapMarkerAlt, FaRegBookmark, FaBookmark, FaFilter, FaChevronDown, FaChevronLeft, FaChevronRight, FaRedoAlt, FaThLarge, FaUser, FaUserCircle, FaSignOutAlt, FaRegBell, FaBell, FaHandshake, FaEnvelope, FaBuilding, FaPhone, FaGlobe, FaEdit, FaCheckCircle, FaTimes, FaChartLine, FaFolderOpen, FaRegClock, FaPlus, FaDatabase, FaCog, FaCalendarAlt, FaDollarSign, FaUsers } from "react-icons/fa";
 
 export default function MarketplacePage() {
@@ -25,6 +25,8 @@ export default function MarketplacePage() {
   const [sentInterests, setSentInterests] = useState([]);
   const [savedBuyers, setSavedBuyers] = useState([]);
   const [savePopupBuyer, setSavePopupBuyer] = useState(null);
+  const [savedDeals, setSavedDeals] = useState([]);
+  const [savePopupDeal, setSavePopupDeal] = useState(null);
   const [workspaces, setWorkspaces] = useState([]);
   const [vdrRole, setVdrRole] = useState('external_user');
   const [verificationStatus, setVerificationStatus] = useState('unverified');
@@ -114,6 +116,8 @@ export default function MarketplacePage() {
         const uid = localStorage.getItem('userId') || 'default';
         const rawSaved = localStorage.getItem(`saved_buyers_${uid}`);
         if (rawSaved) setSavedBuyers(JSON.parse(rawSaved));
+        const rawSavedDeals = localStorage.getItem(`saved_deals_${uid}`);
+        if (rawSavedDeals) setSavedDeals(JSON.parse(rawSavedDeals));
         const rawSent = localStorage.getItem(`sent_interests_${uid}`);
         setSentInterests(rawSent ? (JSON.parse(rawSent) || []) : []);
       } catch (e) {}
@@ -121,6 +125,7 @@ export default function MarketplacePage() {
     syncFromStorage();
     window.addEventListener('storage', syncFromStorage);
     window.addEventListener('sent-interests-updated', syncFromStorage);
+    window.addEventListener('saved-deals-updated', syncFromStorage);
 
     // Ignore sessionStorage for find_deal to force it to render the marketplace view
     // const savedTab = sessionStorage.getItem('marketplaceTab');
@@ -939,6 +944,52 @@ export default function MarketplacePage() {
               </div>
             )}
 
+            {/* Save Deal Confirmation Popup */}
+            {savePopupDeal && (
+              <div
+                className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-[2px] px-4"
+                onClick={() => setSavePopupDeal(null)}
+              >
+                <div
+                  className="bg-white rounded-[24px] w-full max-w-[400px] p-7 shadow-2xl border border-slate-100 flex flex-col items-center text-center animate-in fade-in zoom-in-95 duration-200"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="relative w-16 h-16 mb-5 flex items-center justify-center">
+                    <div className="absolute inset-0 rounded-full bg-[#e6fbf2] animate-pulse"></div>
+                    <div className="relative w-12 h-12 rounded-full bg-gradient-to-br from-[#00b894] to-[#008f70] text-white flex items-center justify-center shadow-lg shadow-emerald-500/25">
+                      <FaBookmark className="text-lg" />
+                    </div>
+                  </div>
+                  <h3 className="tracking-tight text-2xl font-bold text-[#0f172a] mb-1.5">
+                    Saved to My Teasers
+                  </h3>
+                  <p className="text-sm text-slate-500 font-normal leading-relaxed max-w-[330px] mb-6">
+                    <span className="font-semibold text-slate-700">{savePopupDeal.projectName || 'This company'}</span> has been saved. You can view it anytime in the Company tab under My Teasers.
+                  </p>
+                  <div className="w-full flex flex-col sm:flex-row gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setSavePopupDeal(null)}
+                      className="w-full sm:w-1/3 py-3.5 px-4 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold text-sm transition-colors cursor-pointer"
+                    >
+                      OK
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSavePopupDeal(null);
+                        router.push('/dms/marketplace/my_teaser?tab=company');
+                      }}
+                      className="w-full sm:w-2/3 py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#0b63e5] via-[#0e8aa3] to-[#00a884] hover:opacity-95 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-teal-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <span>View in My Teasers</span>
+                      <FaArrowRight className="text-xs" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Mobile Filter Bottom Sheet */}
             {showMobileFilters && (
               <div
@@ -1635,9 +1686,35 @@ export default function MarketplacePage() {
                                   </h3>
                                 </div>
                               </div>
-                              <button className="text-gray-400 hover:text-gray-600 transition-colors">
-                                <FaRegBookmark className="text-lg" />
-                              </button>
+                              {(() => {
+                                const dealKey = opp.id || opp.projectId || opp.projectName;
+                                const isDealSaved = savedDeals.some((d) => (d.id || d.projectId || d.projectName) === dealKey);
+                                return (
+                                  <button
+                                    type="button"
+                                    aria-label={isDealSaved ? "Remove from saved" : "Save company"}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      const next = isDealSaved
+                                        ? savedDeals.filter((d) => (d.id || d.projectId || d.projectName) !== dealKey)
+                                        : [...savedDeals, opp];
+                                      setSavedDeals(next);
+                                      try {
+                                        const uid = localStorage.getItem('userId') || 'default';
+                                        localStorage.setItem(`saved_deals_${uid}`, JSON.stringify(next));
+                                        window.dispatchEvent(new Event('saved-deals-updated'));
+                                      } catch (err) {}
+                                      if (!isDealSaved) {
+                                        setSavePopupDeal(opp);
+                                      }
+                                    }}
+                                    className={`transition-colors cursor-pointer p-1 rounded-lg ${isDealSaved ? 'text-[#008f70]' : 'text-gray-400 hover:text-gray-600'}`}
+                                    title={isDealSaved ? "Saved" : "Save"}
+                                  >
+                                    {isDealSaved ? <FaBookmark className="text-lg" /> : <FaRegBookmark className="text-lg" />}
+                                  </button>
+                                );
+                              })()}
                             </div>
 
                             {/* Tags */}
@@ -2686,31 +2763,31 @@ export default function MarketplacePage() {
 
         {/* Deal Details Modal Card */}
         {isDealModalOpen && selectedDeal && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#0b1120]/60 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[92vh] border border-gray-100 animate-in zoom-in-95 duration-200">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-2.5 sm:p-4 bg-[#0b1120]/60 backdrop-blur-sm animate-in fade-in duration-200">
+            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[94vh] sm:max-h-[92vh] border border-gray-100 animate-in zoom-in-95 duration-200">
               {/* Modal Header */}
-              <div className="p-6 md:p-8 bg-gradient-to-r from-gray-50 via-white to-gray-50 border-b border-gray-100 flex items-start justify-between gap-4">
-                <div className="flex items-start gap-4">
-                  <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-[#00527c] to-[#008f70] flex items-center justify-center text-white font-bold text-xl shadow-md shrink-0">
+              <div className="p-4 sm:p-6 md:p-8 bg-gradient-to-r from-gray-50 via-white to-gray-50 border-b border-gray-100 flex items-start justify-between gap-3 sm:gap-4">
+                <div className="flex items-start gap-3 sm:gap-4 min-w-0">
+                  <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br from-[#00527c] to-[#008f70] flex items-center justify-center text-white font-bold text-base sm:text-xl shadow-md shrink-0">
                     {selectedDeal.projectName ? selectedDeal.projectName.substring(0, 2).toUpperCase() : 'DE'}
                   </div>
-                  <div>
-                    <div className="flex items-center gap-2.5 mb-1.5 flex-wrap">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
                       <span className="px-2.5 py-0.5 bg-[#008f70]/10 text-[#008f70] text-[10px] font-bold tracking-wider rounded-md uppercase border border-[#008f70]/20">
                         Confidential Opportunity
                       </span>
                     </div>
-                    <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">
+                    <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight truncate">
                       {selectedDeal.projectName || 'Confidential Deal'}
                     </h2>
-                    <div className="flex flex-wrap items-center gap-2 mt-2">
-                      <span className="inline-flex items-center text-xs font-semibold text-gray-600 bg-white px-3 py-1 rounded-full border border-gray-200 shadow-xs">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-2">
+                      <span className="inline-flex items-center text-[11px] sm:text-xs font-semibold text-gray-600 bg-white px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full border border-gray-200 shadow-xs">
                         {selectedDeal.sector || selectedDeal.industry || 'Technology / SaaS'}
                       </span>
-                      <span className="inline-flex items-center text-xs font-semibold text-gray-600 bg-white px-3 py-1 rounded-full border border-gray-200 shadow-xs">
+                      <span className="inline-flex items-center text-[11px] sm:text-xs font-semibold text-gray-600 bg-white px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full border border-gray-200 shadow-xs">
                         {selectedDeal.geography || selectedDeal.headquarters || 'Tamil Nadu, India'}
                       </span>
-                      <span className="inline-flex items-center text-xs font-semibold text-teal-700 bg-teal-50 px-3 py-1 rounded-full border border-teal-200/60 shadow-xs">
+                      <span className="inline-flex items-center text-[11px] sm:text-xs font-semibold text-teal-700 bg-teal-50 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full border border-teal-200/60 shadow-xs">
                         {selectedDeal.businessModel || selectedDeal.projectType || 'Majority Acquisition'}
                       </span>
                     </div>
@@ -2722,15 +2799,15 @@ export default function MarketplacePage() {
                     setIsDealModalOpen(false);
                     setIsRequestFormOpen(false);
                   }}
-                  className="text-gray-400 hover:text-gray-700 transition-colors p-2 rounded-full hover:bg-gray-100 shrink-0"
+                  className="text-gray-400 hover:text-gray-700 transition-colors p-1.5 sm:p-2 rounded-full hover:bg-gray-100 shrink-0 cursor-pointer"
                   title="Close"
                 >
-                  <FaTimes className="text-xl" />
+                  <FaTimes className="text-lg sm:text-xl" />
                 </button>
               </div>
 
               {/* Modal Body */}
-              <div className="p-6 md:p-8 overflow-y-auto space-y-8 flex-1">
+              <div className="p-4 sm:p-6 md:p-8 overflow-y-auto space-y-5 sm:space-y-8 flex-1">
                 {/* If in Request Form View */}
                 {isRequestFormOpen ? (
                   <div className="bg-gray-50/70 border border-gray-200 rounded-2xl p-6 md:p-8 animate-in fade-in duration-200">
@@ -2920,43 +2997,68 @@ export default function MarketplacePage() {
 
                     {/* Financial Snapshot */}
                     <div>
-                      <h3 className="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
+                      <h3 className="text-sm sm:text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
                         <FaChartLine className="text-[#008f70]" /> Financial Snapshot
                       </h3>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                        <div className="bg-gray-50/80 border border-gray-200/80 rounded-xl p-4">
-                          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Revenue</p>
-                          <p className="text-lg font-bold text-gray-900">{selectedDeal.revenue || '₹5 Cr'}</p>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
+                        <div className="bg-[#fcfdfe] sm:bg-gray-50/80 border border-gray-200/80 rounded-xl p-3 sm:p-4 flex items-center gap-2.5 sm:block min-w-0">
+                          <div className="sm:hidden w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                            <Coins className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-0.5 sm:mb-1">Revenue</p>
+                            <p className="text-sm sm:text-lg font-bold text-gray-900 truncate">{selectedDeal.revenue || '₹5 Cr'}</p>
+                          </div>
                         </div>
-                        <div className="bg-gray-50/80 border border-gray-200/80 rounded-xl p-4">
-                          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">EBITDA</p>
-                          <p className="text-lg font-bold text-gray-900">{selectedDeal.ebitda || selectedDeal.ebitdaBand || '₹1.2 Cr'}</p>
+                        <div className="bg-[#fcfdfe] sm:bg-gray-50/80 border border-gray-200/80 rounded-xl p-3 sm:p-4 flex items-center gap-2.5 sm:block min-w-0">
+                          <div className="sm:hidden w-8 h-8 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                            <BarChart3 className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-0.5 sm:mb-1">EBITDA</p>
+                            <p className="text-sm sm:text-lg font-bold text-gray-900 leading-tight">{selectedDeal.ebitda || selectedDeal.ebitdaBand || '₹1.2 Cr'}</p>
+                          </div>
                         </div>
-                        <div className="bg-gray-50/80 border border-gray-200/80 rounded-xl p-4">
-                          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">EBITDA Margin</p>
-                          <p className="text-lg font-bold text-gray-900">{selectedDeal.profitabilityEbitdaPercent ? `${selectedDeal.profitabilityEbitdaPercent}%` : '24%'}</p>
+                        <div className="bg-[#fcfdfe] sm:bg-gray-50/80 border border-gray-200/80 rounded-xl p-3 sm:p-4 flex items-center gap-2.5 sm:block min-w-0">
+                          <div className="sm:hidden w-8 h-8 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                            <Percent className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-0.5 sm:mb-1">EBITDA Margin</p>
+                            <p className="text-sm sm:text-lg font-bold text-gray-900">{selectedDeal.profitabilityEbitdaPercent ? `${selectedDeal.profitabilityEbitdaPercent}%` : '24%'}</p>
+                          </div>
                         </div>
-                        <div className="bg-gray-50/80 border border-gray-200/80 rounded-xl p-4">
-                          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">YoY Growth</p>
-                          <p className="text-lg font-bold text-emerald-600">
-                            {selectedDeal.growth ? `+${selectedDeal.growth}% YoY` : (selectedDeal.growthRatePercent ? `+${selectedDeal.growthRatePercent}% YoY` : '+28% YoY')}
-                          </p>
+                        <div className="bg-[#fcfdfe] sm:bg-gray-50/80 border border-gray-200/80 rounded-xl p-3 sm:p-4 flex items-center gap-2.5 sm:block min-w-0">
+                          <div className="sm:hidden w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                            <TrendingUp className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-0.5 sm:mb-1">YoY Growth</p>
+                            <p className="text-sm sm:text-lg font-bold text-emerald-600">
+                              {selectedDeal.growth ? `+${selectedDeal.growth}% YoY` : (selectedDeal.growthRatePercent ? `+${selectedDeal.growthRatePercent}% YoY` : '+28% YoY')}
+                            </p>
+                          </div>
                         </div>
-                        <div className="bg-gray-50/80 border border-gray-200/80 rounded-xl p-4 col-span-2 sm:col-span-1">
-                          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Employees</p>
-                          <p className="text-lg font-bold text-gray-900">{selectedDeal.employees || '50-100'}</p>
+                        <div className="bg-[#fcfdfe] sm:bg-gray-50/80 border border-gray-200/80 rounded-xl p-3 sm:p-4 flex items-center gap-2.5 sm:block col-span-2 sm:col-span-1 min-w-0">
+                          <div className="sm:hidden w-8 h-8 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                            <Users className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-0.5 sm:mb-1">Employees</p>
+                            <p className="text-sm sm:text-lg font-bold text-gray-900">{selectedDeal.employees || '50-100'}</p>
+                          </div>
                         </div>
                       </div>
                     </div>
 
                     {/* Key Highlights */}
                     <div>
-                      <h3 className="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
+                      <h3 className="text-sm sm:text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
                         <FaCheckCircle className="text-[#008f70]" /> Key Highlights
                       </h3>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
                         {getHighlightsList(selectedDeal).map((item, i) => (
-                          <div key={i} className="flex items-center gap-3 p-3 rounded-lg border border-gray-100 bg-white hover:border-gray-200 transition-colors">
+                          <div key={i} className="flex items-center gap-3 p-3 rounded-xl sm:rounded-lg border border-gray-200/80 sm:border-gray-100 bg-white hover:border-gray-200 transition-colors">
                             <div className="w-6 h-6 rounded-md bg-teal-50 text-[#008f70] flex items-center justify-center shrink-0">
                               <FaCheck className="text-xs" />
                             </div>
@@ -2968,44 +3070,44 @@ export default function MarketplacePage() {
 
                     {/* Transaction Overview & Core Details */}
                     <div>
-                      <h3 className="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
+                      <h3 className="text-sm sm:text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
                         <FaBriefcase className="text-[#008f70]" /> Transaction & Business Details
                       </h3>
-                      <div className="bg-gray-50/60 rounded-xl p-5 border border-gray-200 grid grid-cols-2 md:grid-cols-3 gap-y-4 gap-x-6 text-xs">
-                        <div>
-                          <p className="font-bold text-gray-400 uppercase tracking-wider mb-1">Deal Type</p>
-                          <p className="font-semibold text-gray-900">{selectedDeal.businessModel || selectedDeal.projectType || 'Majority Acquisition'}</p>
+                      <div className="md:bg-gray-50/60 md:rounded-xl md:p-5 md:border md:border-gray-200 grid grid-cols-2 md:grid-cols-3 gap-2.5 md:gap-y-4 md:gap-x-6 text-xs">
+                        <div className="bg-[#fcfdfe] md:bg-transparent border border-gray-200/80 md:border-0 rounded-xl p-3 md:p-0 min-w-0">
+                          <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Deal Type</p>
+                          <p className="font-semibold text-gray-900 break-words">{selectedDeal.businessModel || selectedDeal.projectType || 'Majority Acquisition'}</p>
                         </div>
-                        <div>
-                          <p className="font-bold text-gray-400 uppercase tracking-wider mb-1">Headquarters</p>
-                          <p className="font-semibold text-gray-900">{selectedDeal.geography || selectedDeal.headquarters || 'Tamil Nadu, India'}</p>
+                        <div className="bg-[#fcfdfe] md:bg-transparent border border-gray-200/80 md:border-0 rounded-xl p-3 md:p-0 min-w-0">
+                          <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Headquarters</p>
+                          <p className="font-semibold text-gray-900 break-words">{selectedDeal.geography || selectedDeal.headquarters || 'Tamil Nadu, India'}</p>
                         </div>
-                        <div>
-                          <p className="font-bold text-gray-400 uppercase tracking-wider mb-1">Industry / Sector</p>
-                          <p className="font-semibold text-gray-900">{selectedDeal.sector || selectedDeal.industry || 'Technology / SaaS'}</p>
-                        </div>
-                        <div>
-                          <p className="font-bold text-gray-400 uppercase tracking-wider mb-1">Stage</p>
+                        <div className="bg-[#fcfdfe] md:bg-transparent border border-gray-200/80 md:border-0 rounded-xl p-3 md:p-0 min-w-0">
+                          <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Stage</p>
                           <p className="font-semibold text-gray-900">{selectedDeal.stage || 'Due diligence'}</p>
                         </div>
-                        <div>
-                          <p className="font-bold text-gray-400 uppercase tracking-wider mb-1">Indicative Value</p>
+                        <div className="bg-[#fcfdfe] md:bg-transparent border border-gray-200/80 md:border-0 rounded-xl p-3 md:p-0 min-w-0">
+                          <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Indicative Value</p>
                           <p className="font-semibold text-gray-900">{selectedDeal.revenue || selectedDeal.askingPrice || '₹5 Crore annually'}</p>
                         </div>
-                        <div>
-                          <p className="font-bold text-gray-400 uppercase tracking-wider mb-1">Year Founded</p>
+                        <div className="bg-[#fcfdfe] md:bg-transparent border border-gray-200/80 md:border-0 rounded-xl p-3 md:p-0 min-w-0">
+                          <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Industry / Sector</p>
+                          <p className="font-semibold text-gray-900 break-words">{selectedDeal.sector || selectedDeal.industry || 'Technology / SaaS'}</p>
+                        </div>
+                        <div className="bg-[#fcfdfe] md:bg-transparent border border-gray-200/80 md:border-0 rounded-xl p-3 md:p-0 min-w-0">
+                          <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Year Founded</p>
                           <p className="font-semibold text-gray-900">{selectedDeal.yearFounded || '2021'}</p>
                         </div>
                         {selectedDeal.legalStructure && (
-                          <div>
-                            <p className="font-bold text-gray-400 uppercase tracking-wider mb-1">Legal Structure</p>
-                            <p className="font-semibold text-gray-900">{selectedDeal.legalStructure}</p>
+                          <div className="col-span-2 md:col-span-1 bg-[#fcfdfe] md:bg-transparent border border-gray-200/80 md:border-0 rounded-xl p-3 md:p-0 min-w-0">
+                            <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Legal Structure</p>
+                            <p className="font-semibold text-gray-900 break-words">{selectedDeal.legalStructure}</p>
                           </div>
                         )}
                         {selectedDeal.reasonForSale && (
-                          <div className="col-span-2">
-                            <p className="font-bold text-gray-400 uppercase tracking-wider mb-1">Reason for Sale</p>
-                            <p className="font-semibold text-gray-900">{selectedDeal.reasonForSale}</p>
+                          <div className="col-span-2 bg-[#fcfdfe] md:bg-transparent border border-gray-200/80 md:border-0 rounded-xl p-3 md:p-0 min-w-0">
+                            <p className="text-[10px] md:text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Reason for Sale</p>
+                            <p className="font-semibold text-gray-900 leading-relaxed">{selectedDeal.reasonForSale}</p>
                           </div>
                         )}
                       </div>
@@ -3052,14 +3154,14 @@ export default function MarketplacePage() {
                   );
                 } else {
                   return (
-                    <div className="w-full bg-[#0b1120] text-white p-5 md:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t border-gray-800 shrink-0">
-                      <div className="flex items-center gap-3.5">
-                        <div className="w-10 h-10 rounded-xl bg-gray-800 text-teal-400 flex items-center justify-center shrink-0 border border-gray-700">
-                          <FaLock className="text-lg" />
+                    <div className="w-full bg-[#0b1120] text-white px-4 py-3.5 sm:p-5 md:px-8 flex items-center justify-between gap-3 sm:gap-4 border-t border-gray-800 shrink-0">
+                      <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gray-800 text-teal-400 flex items-center justify-center shrink-0 border border-gray-700">
+                          <FaLock className="text-base sm:text-lg" />
                         </div>
-                        <div>
-                          <h4 className="text-xs font-bold text-gray-200 uppercase tracking-wider">Identity Protected Deal</h4>
-                          <p className="text-xs text-gray-400 mt-0.5">Confidential data room access is reserved for verified and approved buyers.</p>
+                        <div className="min-w-0">
+                          <h4 className="text-xs font-bold text-gray-100 uppercase tracking-wider leading-tight">Identity Protected Deal</h4>
+                          <p className="hidden md:block text-xs text-gray-400 mt-0.5 leading-snug">Confidential data room access is reserved for verified and approved buyers.</p>
                         </div>
                       </div>
                       {!isRequestFormOpen && (
@@ -3073,10 +3175,10 @@ export default function MarketplacePage() {
                             }
                             setIsRequestFormOpen(true);
                           }}
-                          className={`px-6 py-3 text-xs font-bold rounded-lg transition-colors shrink-0 shadow-sm cursor-pointer ${
+                          className={`px-4 sm:px-6 py-2.5 sm:py-3 text-xs font-bold rounded-xl sm:rounded-lg transition-colors shrink-0 shadow-sm whitespace-nowrap cursor-pointer ${
                             verificationStatus !== 'verified'
                               ? 'bg-gray-700 text-gray-400 cursor-not-allowed opacity-60'
-                              : 'bg-[#008f70] hover:bg-[#007058] text-white'
+                              : 'bg-[#00a870] hover:bg-[#008f70] text-white'
                           }`}
                         >
                           {verificationStatus !== 'verified' ? 'Verification Required' : 'Request Access'}
