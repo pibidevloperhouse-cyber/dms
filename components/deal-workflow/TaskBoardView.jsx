@@ -17,7 +17,10 @@ import {
   ChevronDown,
   MessageSquare,
   Bell,
-  Gavel
+  Gavel,
+  ClipboardList,
+  RefreshCw,
+  CheckCircle2
 } from 'lucide-react';
 import { PRIORITIES, DEAL_STAGES, normalizeRole, normalizeStage } from './DealWorkflowContext';
 import StageTracker from './StageTracker';
@@ -225,19 +228,34 @@ export default function TaskBoardView() {
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const notificationRef = useRef(null);
 
+  // Mobile search categories dropdown state & outside click handler
+  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+  const mobileSearchRef = useRef(null);
+
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (notificationRef.current && !notificationRef.current.contains(event.target)) {
         setIsNotificationOpen(false);
       }
+      if (mobileSearchRef.current && !mobileSearchRef.current.contains(event.target)) {
+        setIsMobileFilterOpen(false);
+      }
     };
-    if (isNotificationOpen) {
+    if (isNotificationOpen || isMobileFilterOpen) {
       document.addEventListener('mousedown', handleClickOutside);
     }
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [isNotificationOpen]);
+  }, [isNotificationOpen, isMobileFilterOpen]);
+
+  const activeFilterCount = [
+    selectedDepartment !== 'ALL',
+    selectedGroup !== 'ALL',
+    memberFilter !== 'ALL',
+    selectedPriority !== 'ALL',
+    selectedVisibility !== 'ALL',
+  ].filter(Boolean).length;
 
   // Active notification metrics
   const activeStageObj = stageTrackerInfo?.stages?.find(
@@ -271,12 +289,12 @@ export default function TaskBoardView() {
   if (isStageAllDone || hasActiveQuery || hasSellerCertificateNotification || hasNegotiationNotification) notificationCount += 1;
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 bg-[#F8FAFC] pb-12 pt-2">
+    <div className="flex-1 flex flex-col min-w-0 w-full overflow-x-hidden md:overflow-x-visible bg-[#F8FAFC] pb-12 pt-2">
 
       {/* ========================================================================= */}
       {/* PAGE HEADER: TASK & WORKFLOW */}
       {/* ========================================================================= */}
-      <div className="px-4 sm:px-6 lg:px-8 pt-3 pb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="px-4 sm:px-6 lg:px-8 pt-2 pb-3 sm:pt-3 sm:pb-6 flex flex-row items-start sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2.5">
             <span>Task & Workflow</span>
@@ -373,7 +391,7 @@ export default function TaskBoardView() {
       {/* ========================================================================= */}
       {/* DEAL STAGE TRACKER */}
       {/* ========================================================================= */}
-      <div className="px-4 sm:px-6 lg:px-8 pt-1 pb-4 mb-1 sm:mb-1.5">
+      <div className="px-4 sm:px-6 lg:px-8 pt-1 pb-2 md:pb-4 mb-1 md:mb-1.5">
         <StageTracker />
       </div>
 
@@ -386,20 +404,18 @@ export default function TaskBoardView() {
             {isNegotiationStage && (
               <button
                 onClick={() => setNegotiationTab('PIPELINE')}
-                className={`pb-2 text-xs sm:text-[13px] font-semibold transition-all relative cursor-pointer flex items-center gap-1.5 shrink-0 ${
-                  negotiationTab === 'PIPELINE'
-                    ? 'text-[#006666]'
-                    : 'text-gray-500 hover:text-gray-700'
-                }`}
+                className={`pb-2 text-xs sm:text-[13px] font-semibold transition-all relative cursor-pointer flex items-center gap-1.5 shrink-0 ${negotiationTab === 'PIPELINE'
+                  ? 'text-[#006666]'
+                  : 'text-gray-500 hover:text-gray-700'
+                  }`}
               >
                 <Gavel className="w-3.5 h-3.5" />
                 <span>Bidding &amp; Negotiation Pipeline</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                    negotiationTab === 'PIPELINE'
-                      ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                      : 'bg-slate-100 text-slate-500'
-                  }`}
+                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${negotiationTab === 'PIPELINE'
+                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                    : 'bg-slate-100 text-slate-500'
+                    }`}
                 >
                   Live
                 </span>
@@ -411,18 +427,16 @@ export default function TaskBoardView() {
             {!isSuperAdmin && !isNegotiationStage && (
               <button
                 onClick={() => setTrackingSection('ASSIGNED_TO_ME')}
-                className={`pb-2 text-xs sm:text-[13px] font-semibold transition-all relative cursor-pointer flex items-center gap-1.5 shrink-0 ${
-                  trackingSection === 'ASSIGNED_TO_ME'
-                    ? 'text-[#006666]'
-                    : 'text-gray-500 hover:text-gray-700'
-                }`}
+                className={`pb-2 text-xs sm:text-[13px] font-semibold transition-all relative cursor-pointer flex items-center gap-1.5 shrink-0 ${trackingSection === 'ASSIGNED_TO_ME'
+                  ? 'text-[#006666]'
+                  : 'text-gray-500 hover:text-gray-700'
+                  }`}
               >
                 <span>Assigned to You</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-medium ${
-                  trackingSection === 'ASSIGNED_TO_ME'
-                    ? 'bg-teal-50 text-[#006666] border border-teal-200/80 font-bold'
-                    : 'bg-slate-100 text-slate-500'
-                }`}>
+                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-medium ${trackingSection === 'ASSIGNED_TO_ME'
+                  ? 'bg-teal-50 text-[#006666] border border-teal-200/80 font-bold'
+                  : 'bg-slate-100 text-slate-500'
+                  }`}>
                   {trackingCounts?.totalAssignedByOthers ?? trackingCounts?.assignedByOthers ?? 0}
                 </span>
                 {trackingSection === 'ASSIGNED_TO_ME' && (
@@ -437,18 +451,16 @@ export default function TaskBoardView() {
                   setTrackingSection('CREATED_BY_ME');
                   if (memberFilter === 'MY_TASKS') setMemberFilter('ALL');
                 }}
-                className={`pb-2 text-xs sm:text-[13px] font-semibold transition-all relative cursor-pointer flex items-center gap-1.5 shrink-0 ${
-                  trackingSection === 'CREATED_BY_ME'
-                    ? 'text-[#006666]'
-                    : 'text-gray-500 hover:text-gray-700'
-                }`}
+                className={`pb-2 text-xs sm:text-[13px] font-semibold transition-all relative cursor-pointer flex items-center gap-1.5 shrink-0 ${trackingSection === 'CREATED_BY_ME'
+                  ? 'text-[#006666]'
+                  : 'text-gray-500 hover:text-gray-700'
+                  }`}
               >
                 <span>Created by You</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-medium ${
-                  trackingSection === 'CREATED_BY_ME'
-                    ? 'bg-teal-50 text-[#006666] border border-teal-200/80 font-bold'
-                    : 'bg-slate-100 text-slate-500'
-                }`}>
+                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-medium ${trackingSection === 'CREATED_BY_ME'
+                  ? 'bg-teal-50 text-[#006666] border border-teal-200/80 font-bold'
+                  : 'bg-slate-100 text-slate-500'
+                  }`}>
                   {trackingCounts?.totalCreatedByMe ?? trackingCounts?.createdByMe ?? 0}
                 </span>
                 {trackingSection === 'CREATED_BY_ME' && (
@@ -462,18 +474,16 @@ export default function TaskBoardView() {
                 onClick={() => {
                   setTrackingSection('TASK_CREATION');
                 }}
-                className={`pb-2 text-xs sm:text-[13px] font-semibold transition-all relative cursor-pointer flex items-center gap-1.5 shrink-0 ${
-                  trackingSection === 'TASK_CREATION'
-                    ? 'text-[#006666]'
-                    : 'text-gray-500 hover:text-gray-700'
-                }`}
+                className={`pb-2 text-xs sm:text-[13px] font-semibold transition-all relative cursor-pointer flex items-center gap-1.5 shrink-0 ${trackingSection === 'TASK_CREATION'
+                  ? 'text-[#006666]'
+                  : 'text-gray-500 hover:text-gray-700'
+                  }`}
               >
                 <span>Task Creation</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-medium ${
-                  trackingSection === 'TASK_CREATION'
-                    ? 'bg-teal-50 text-[#006666] border border-teal-200/80 font-bold'
-                    : 'bg-slate-100 text-slate-500'
-                }`}>
+                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-medium ${trackingSection === 'TASK_CREATION'
+                  ? 'bg-teal-50 text-[#006666] border border-teal-200/80 font-bold'
+                  : 'bg-slate-100 text-slate-500'
+                  }`}>
                   {trackingCounts?.totalTaskCreation ?? 0}
                 </span>
                 {trackingSection === 'TASK_CREATION' && (
@@ -502,35 +512,234 @@ export default function TaskBoardView() {
           {/* ========================================================================= */}
           <div className="px-4 sm:px-6 lg:px-8 py-3">
             <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-2.5">
-              {/* Search Input */}
-              <div className="relative flex-1 min-w-[200px]">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search tasks by title, ID, document, assignee, or group..."
-                  className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:border-[#006666] focus:outline-none transition-all placeholder:text-slate-400 shadow-2xs"
-                />
-                {searchQuery && (
+              {/* Search Input + Filter Button (+ Mobile Quick Filter Pills & Dropdown) */}
+              <div ref={mobileSearchRef} className="relative flex-1 min-w-[200px] space-y-2 md:space-y-0">
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search tasks by title, ID, document..."
+                      className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-slate-200 bg-white hover:border-slate-300 focus:border-[#006666] focus:outline-none transition-all placeholder:text-slate-400 shadow-2xs"
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery('')}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 cursor-pointer"
+                        aria-label="Clear search"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+
                   <button
                     type="button"
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    onClick={() => setIsMobileFilterOpen((prev) => !prev)}
+                    className={`md:hidden relative inline-flex items-center justify-center w-9 h-9 rounded-xl border transition-colors cursor-pointer shrink-0 shadow-2xs ${isMobileFilterOpen || activeFilterCount > 0
+                        ? 'bg-[#006666] text-white border-[#006666]'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                      }`}
+                    aria-label="Toggle filter categories"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <Filter className="w-4 h-4" />
+                    {activeFilterCount > 0 && (
+                      <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">
+                        {activeFilterCount}
+                      </span>
+                    )}
                   </button>
+                </div>
+
+                {/* Mobile Horizontal Quick Filter Pills (Images 1, 3, 4) */}
+                <div className="md:hidden flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                  <div className="relative shrink-0">
+                    <select
+                      value={selectedDepartment}
+                      onChange={(e) => handleDepartmentChange(e.target.value)}
+                      className="appearance-none bg-white border border-slate-200 text-slate-700 text-xs font-medium rounded-full pl-3 pr-7 py-1.5 focus:outline-none focus:border-[#006666] shadow-2xs"
+                    >
+                      <option value="ALL">All Departments</option>
+                      {Array.from(new Set((departments || []).filter(Boolean))).map((d) => (
+                        <option key={d} value={d}>{d}</option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  </div>
+
+                  <div className="relative shrink-0">
+                    <select
+                      value={selectedGroup}
+                      onChange={(e) => handleGroupChange(e.target.value)}
+                      className="appearance-none bg-white border border-slate-200 text-slate-700 text-xs font-medium rounded-full pl-3 pr-7 py-1.5 focus:outline-none focus:border-[#006666] shadow-2xs"
+                    >
+                      <option value="ALL">All Groups</option>
+                      {availableGroups.map((g) => (
+                        <option key={g} value={g}>{g}</option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  </div>
+
+                  <div className="relative shrink-0">
+                    <select
+                      value={memberFilter}
+                      onChange={(e) => setMemberFilter(e.target.value)}
+                      className="appearance-none bg-white border border-slate-200 text-slate-700 text-xs font-medium rounded-full pl-3 pr-7 py-1.5 focus:outline-none focus:border-[#006666] shadow-2xs"
+                    >
+                      <option value="ALL">All Assignees</option>
+                      {trackingSection !== 'CREATED_BY_ME' && (
+                        <option value="MY_TASKS">Assigned to Me</option>
+                      )}
+                      {availableAssignees.map((name) => (
+                        <option key={name} value={name}>{name}</option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  </div>
+
+                  <div className="relative shrink-0">
+                    <select
+                      value={selectedPriority}
+                      onChange={(e) => setSelectedPriority(e.target.value)}
+                      className="appearance-none bg-white border border-slate-200 text-slate-700 text-xs font-medium rounded-full pl-3 pr-7 py-1.5 focus:outline-none focus:border-[#006666] shadow-2xs"
+                    >
+                      <option value="ALL">All Priorities</option>
+                      {PRIORITIES.map((p) => (
+                        <option key={p} value={p}>{p}</option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  </div>
+                </div>
+
+                {/* Mobile Categories Dropdown inside Search */}
+                {isMobileFilterOpen && (
+                  <div className="md:hidden absolute left-0 right-0 top-full mt-1.5 z-30 bg-white rounded-2xl border border-slate-200 shadow-xl p-3 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        Filter Categories
+                      </span>
+                      <div className="flex items-center gap-2">
+                        {hasActiveFilters && (
+                          <button
+                            type="button"
+                            onClick={clearFilters}
+                            className="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer"
+                          >
+                            Clear all
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setIsMobileFilterOpen(false)}
+                          className="text-[11px] font-bold text-[#006666] bg-teal-50 px-2 py-0.5 rounded-md cursor-pointer"
+                        >
+                          Done
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      {/* 1. Departments */}
+                      <div className="relative">
+                        <select
+                          value={selectedDepartment}
+                          onChange={(e) => handleDepartmentChange(e.target.value)}
+                          className="w-full appearance-none bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium rounded-xl pl-2.5 pr-6 py-2 focus:outline-none focus:border-[#006666]"
+                        >
+                          <option value="ALL">All Departments</option>
+                          {Array.from(new Set((departments || []).filter(Boolean))).map((d) => (
+                            <option key={d} value={d}>{d}</option>
+                          ))}
+                        </select>
+                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      </div>
+
+                      {/* 2. Groups */}
+                      <div className="relative">
+                        <select
+                          value={selectedGroup}
+                          onChange={(e) => handleGroupChange(e.target.value)}
+                          className="w-full appearance-none bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium rounded-xl pl-2.5 pr-6 py-2 focus:outline-none focus:border-[#006666]"
+                        >
+                          <option value="ALL">All Groups</option>
+                          {availableGroups.map((g) => (
+                            <option key={g} value={g}>{g}</option>
+                          ))}
+                        </select>
+                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      </div>
+
+                      {/* 3. Assignees */}
+                      <div className="relative">
+                        <select
+                          value={memberFilter}
+                          onChange={(e) => setMemberFilter(e.target.value)}
+                          className="w-full appearance-none bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium rounded-xl pl-2.5 pr-6 py-2 focus:outline-none focus:border-[#006666]"
+                        >
+                          <option value="ALL">All Assignees</option>
+                          {trackingSection !== 'CREATED_BY_ME' && (
+                            <option value="MY_TASKS">Assigned to Me</option>
+                          )}
+                          {availableAssignees.map((name) => (
+                            <option key={name} value={name}>{name}</option>
+                          ))}
+                        </select>
+                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      </div>
+
+                      {/* 4. Priorities */}
+                      <div className="relative">
+                        <select
+                          value={selectedPriority}
+                          onChange={(e) => setSelectedPriority(e.target.value)}
+                          className="w-full appearance-none bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium rounded-xl pl-2.5 pr-6 py-2 focus:outline-none focus:border-[#006666]"
+                        >
+                          <option value="ALL">All Priorities</option>
+                          {PRIORITIES.map((p) => (
+                            <option key={p} value={p}>{p}</option>
+                          ))}
+                        </select>
+                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      </div>
+
+                      {/* 5. Visibility */}
+                      <div className="relative col-span-2">
+                        <select
+                          suppressHydrationWarning
+                          value={selectedVisibility}
+                          onChange={(e) => setSelectedVisibility(e.target.value)}
+                          className="w-full appearance-none bg-slate-50 border border-slate-200 text-slate-700 text-xs font-medium rounded-xl pl-2.5 pr-6 py-2 focus:outline-none focus:border-[#006666]"
+                        >
+                          {isPrepStage ? (
+                            <option value="ALL">Internal Only</option>
+                          ) : (
+                            <>
+                              <option value="ALL">Internal &amp; External</option>
+                              <option value="INTERNAL">Internal Only</option>
+                              <option value="EXTERNAL">External Only</option>
+                            </>
+                          )}
+                        </select>
+                        <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      </div>
+                    </div>
+                  </div>
                 )}
               </div>
 
-              {/* Right Controls: Filter Dropdowns + Clear Filters + Count Indicator */}
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {/* Right Controls (Desktop / Web only): Filter Dropdowns + Clear Filters */}
+              <div className="hidden md:flex md:flex-wrap items-center gap-2 shrink-0">
                 {/* 1. Departments Filter */}
                 <div className="relative">
                   <select
                     value={selectedDepartment}
                     onChange={(e) => handleDepartmentChange(e.target.value)}
-                    className="appearance-none bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-medium rounded-xl pl-3 pr-7 py-2 focus:outline-none focus:border-[#006666] transition-all cursor-pointer shadow-2xs"
+                    className="w-full md:w-auto appearance-none bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-medium rounded-xl pl-3 pr-7 py-2 focus:outline-none focus:border-[#006666] transition-all cursor-pointer shadow-2xs"
                   >
                     <option value="ALL">All Departments</option>
                     {Array.from(new Set((departments || []).filter(Boolean))).map((d) => (
@@ -545,7 +754,7 @@ export default function TaskBoardView() {
                   <select
                     value={selectedGroup}
                     onChange={(e) => handleGroupChange(e.target.value)}
-                    className="appearance-none bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-medium rounded-xl pl-3 pr-7 py-2 focus:outline-none focus:border-[#006666] transition-all cursor-pointer shadow-2xs"
+                    className="w-full md:w-auto appearance-none bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-medium rounded-xl pl-3 pr-7 py-2 focus:outline-none focus:border-[#006666] transition-all cursor-pointer shadow-2xs"
                   >
                     <option value="ALL">All Groups</option>
                     {availableGroups.map((g) => (
@@ -560,7 +769,7 @@ export default function TaskBoardView() {
                   <select
                     value={memberFilter}
                     onChange={(e) => setMemberFilter(e.target.value)}
-                    className="appearance-none bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-medium rounded-xl pl-3 pr-7 py-2 focus:outline-none focus:border-[#006666] transition-all cursor-pointer shadow-2xs"
+                    className="w-full md:w-auto appearance-none bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-medium rounded-xl pl-3 pr-7 py-2 focus:outline-none focus:border-[#006666] transition-all cursor-pointer shadow-2xs"
                   >
                     <option value="ALL">All Assignees</option>
                     {trackingSection !== 'CREATED_BY_ME' && (
@@ -578,7 +787,7 @@ export default function TaskBoardView() {
                   <select
                     value={selectedPriority}
                     onChange={(e) => setSelectedPriority(e.target.value)}
-                    className="appearance-none bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-medium rounded-xl pl-3 pr-7 py-2 focus:outline-none focus:border-[#006666] transition-all cursor-pointer shadow-2xs"
+                    className="w-full md:w-auto appearance-none bg-white border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-medium rounded-xl pl-3 pr-7 py-2 focus:outline-none focus:border-[#006666] transition-all cursor-pointer shadow-2xs"
                   >
                     <option value="ALL">All Priorities</option>
                     {PRIORITIES.map((p) => (
@@ -626,23 +835,29 @@ export default function TaskBoardView() {
           </div>
 
           {/* ========================================================================= */}
-          {/* MOBILE STATUS TABS SWITCHER */}
+          {/* MOBILE STATUS TABS SWITCHER (Uniform Teal Theme, No Icons)                */}
           {/* ========================================================================= */}
-          <div className="md:hidden px-4 pt-2">
-            <div className="grid grid-cols-4 bg-slate-200 p-1 rounded-xl text-xs font-bold text-center">
-              {columns.map((col) => (
-                <button
-                  key={col.id}
-                  onClick={() => setMobileTab(col.id)}
-                  className={`py-1.5 rounded-lg transition-all ${mobileTab === col.id
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                >
-                  <div>{col.label}</div>
-                  <div className="text-[10px] font-normal">({col.count})</div>
-                </button>
-              ))}
+          <div className="md:hidden px-4 pt-1 pb-2">
+            <div className="grid grid-cols-4 gap-1.5">
+              {columns.map((col) => {
+                const isActiveTab = mobileTab === col.id;
+
+                return (
+                  <button
+                    key={col.id}
+                    type="button"
+                    onClick={() => setMobileTab(col.id)}
+                    className={`flex flex-col items-center justify-center gap-0.5 px-1.5 py-2 rounded-xl border transition-all cursor-pointer ${isActiveTab
+                        ? 'bg-gradient-to-br from-[#0D9488] to-[#006666] text-white border-[#006666] shadow-sm'
+                        : 'bg-teal-50/70 text-teal-900 border-teal-200/80 hover:bg-teal-50'
+                      }`}
+                  >
+                    <span className="text-xs font-bold text-center leading-tight whitespace-normal">
+                      {col.label}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -681,7 +896,7 @@ export default function TaskBoardView() {
                 return (
                   <div
                     key={col.id}
-                    className={`flex flex-col bg-slate-100/80 rounded-2xl border border-slate-200/80 p-3 min-h-[500px] transition-all duration-300 ease-in-out ${isHiddenOnMobile ? 'hidden md:flex' : 'flex'
+                    className={`flex flex-col bg-slate-100/80 rounded-2xl border border-slate-200/80 p-3 min-h-[220px] md:min-h-[500px] transition-all duration-300 ease-in-out ${isHiddenOnMobile ? 'hidden md:flex' : 'flex'
                       }`}
                   >
                     {/* Column Header */}
@@ -704,42 +919,59 @@ export default function TaskBoardView() {
                     {/* Cards Container */}
                     <div className="flex flex-col gap-3 flex-1 transition-all duration-300 ease-in-out min-h-[120px]">
                       {colTasks.length === 0 ? (
-                        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center rounded-xl border border-dashed border-slate-300 bg-white/40 my-2 animate-in fade-in duration-200">
-                          <p className="text-xs font-medium text-slate-400">
-                            No tasks in {col.label.toLowerCase()}
+                        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center rounded-xl border border-dashed border-slate-300 bg-white/60 my-2 animate-in fade-in duration-200">
+                          <p className="text-xs font-bold text-slate-700">
+                            No tasks in {col.label}
+                          </p>
+                          <p className="text-[11px] text-slate-400 mt-1">
+                            Create a new task to get started.
                           </p>
                           {col.id === 'TO_DO' && trackingSection === 'CREATED_BY_ME' && (
                             <button
+                              type="button"
                               onClick={() => setIsCreateModalOpen(true)}
-                              className="mt-2 text-xs font-semibold text-blue-600 hover:text-blue-800 flex items-center gap-1"
+                              className="mt-3 bg-[#006666] hover:bg-[#005252] text-white text-xs font-bold px-4 py-2 rounded-full flex items-center gap-1.5 shadow-sm cursor-pointer transition-colors"
                             >
-                              <Plus className="w-3 h-3" />
-                              Add new task
+                              <Plus className="w-3.5 h-3.5" />
+                              <span>Add New Task</span>
                             </button>
                           )}
                         </div>
                       ) : (
-                        colTasks.map((task) => {
-                          const isTaskActive = activeChatTask && (
-                            activeChatTask.task_id === task.task_id ||
-                            activeChatTask.id === task.id ||
-                            activeChatTask.taskId === task.taskId
-                          );
+                        <>
+                          {colTasks.map((task) => {
+                            const isTaskActive = activeChatTask && (
+                              activeChatTask.task_id === task.task_id ||
+                              activeChatTask.id === task.id ||
+                              activeChatTask.taskId === task.taskId
+                            );
 
-                          return (
-                            <TaskCard
-                              key={task.task_id || task.id}
-                              task={task}
-                              isActive={isTaskActive && isChatPanelOpen}
-                              onOpenChat={(t) => {
-                                setActiveChatTaskId(t.id || t.task_id || t.taskId);
-                                setIsChatPanelOpen(true);
-                              }}
-                              onOpenDetails={(t) => setSelectedTask(t)}
-                              onCardClick={(t) => setSelectedTask(t)}
-                            />
-                          );
-                        })
+                            return (
+                              <TaskCard
+                                key={task.task_id || task.id}
+                                task={task}
+                                isActive={isTaskActive && isChatPanelOpen}
+                                onOpenChat={(t) => {
+                                  setActiveChatTaskId(t.id || t.task_id || t.taskId);
+                                  setIsChatPanelOpen(true);
+                                }}
+                                onOpenDetails={(t) => setSelectedTask(t)}
+                                onCardClick={(t) => setSelectedTask(t)}
+                              />
+                            );
+                          })}
+
+                          {col.id === 'TO_DO' && trackingSection === 'CREATED_BY_ME' && (
+                            <button
+                              type="button"
+                              onClick={() => setIsCreateModalOpen(true)}
+                              className="md:hidden mt-1 w-full border border-[#006666]/40 text-[#006666] bg-white hover:bg-teal-50 rounded-xl py-2.5 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              <span>Add New Task</span>
+                            </button>
+                          )}
+                        </>
                       )}
                     </div>
 

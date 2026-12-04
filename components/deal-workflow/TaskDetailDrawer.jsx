@@ -29,6 +29,12 @@ import {
   Upload,
   HelpCircle,
   ExternalLink,
+  ArrowLeft,
+  Building2,
+  Users,
+  Calendar,
+  Flag,
+  ChevronsRight,
 } from 'lucide-react';
 import EditTaskModal from './EditTaskModal';
 
@@ -72,6 +78,7 @@ export default function TaskDetailDrawer() {
   const [isAttachingFiles, setIsAttachingFiles] = useState(false);
   const [isMovingToDocs, setIsMovingToDocs] = useState(false);
   const [moveSuccessMessage, setMoveSuccessMessage] = useState(null);
+  const [mobileDetailTab, setMobileDetailTab] = useState('DETAILS');
 
   if (!selectedTask) return null;
 
@@ -321,6 +328,53 @@ export default function TaskDetailDrawer() {
     return c.company === currentUser.company;
   });
 
+  const statusLabel =
+    selectedTask.status === 'TO_DO'
+      ? 'To Do'
+      : selectedTask.status === 'IN_PROGRESS'
+      ? 'In Progress'
+      : selectedTask.status === 'REVIEW'
+      ? 'Review'
+      : 'Done';
+
+  const statusBadgeClass =
+    selectedTask.status === 'TO_DO'
+      ? 'bg-teal-100/80 text-[#006666]'
+      : selectedTask.status === 'IN_PROGRESS'
+      ? 'bg-sky-100 text-sky-800'
+      : selectedTask.status === 'REVIEW'
+      ? 'bg-amber-100 text-amber-800'
+      : 'bg-emerald-100 text-emerald-800';
+
+  const priorityBadgeClass =
+    selectedTask.priority === 'High'
+      ? 'bg-rose-50 text-rose-700 border border-rose-200/80'
+      : selectedTask.priority === 'Medium'
+      ? 'bg-amber-50 text-amber-800 border border-amber-200/80'
+      : 'bg-sky-50 text-sky-700 border border-sky-200/80';
+
+  const assigneeDisplay =
+    !isCreator && displayedSubtasks.length > 0
+      ? currentUser.name
+      : selectedTask.assigned_to_user || 'Unassigned';
+
+  const assigneeInitials = (assigneeDisplay || 'U')
+    .split(' ')
+    .filter(Boolean)
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  const checklistTotal = displayedSubtasks.length > 0 ? displayedSubtasks.length : 1;
+  const checklistDone =
+    displayedSubtasks.length > 0
+      ? displayedSubtasks.filter((s) => s.status === 'DONE').length
+      : selectedTask.status === 'DONE'
+      ? 1
+      : 0;
+  const checklistPercent = Math.round((checklistDone / checklistTotal) * 100);
+
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200">
       {/* Click outside to close */}
@@ -329,7 +383,529 @@ export default function TaskDetailDrawer() {
         onClick={() => setSelectedTask(null)}
       />
 
-      <div className="absolute inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
+      {/* =================================================================== */}
+      {/* MOBILE VIEW ONLY (< md): Full-screen Task Details matching Image 2  */}
+      {/* =================================================================== */}
+      <div className="md:hidden fixed inset-0 z-20 flex flex-col bg-[#F8FAFC] animate-in slide-in-from-right duration-200">
+        {/* Top App Bar */}
+        <div className="px-4 py-3 bg-white border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => setSelectedTask(null)}
+              className="p-1.5 -ml-1.5 rounded-xl text-slate-700 hover:bg-slate-100 cursor-pointer"
+              aria-label="Back to tasks"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+            <h2 className="text-base font-bold text-slate-900 truncate">Task Details</h2>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            {isCreator && (
+              <button
+                type="button"
+                onClick={() => setShowDeleteConfirm(true)}
+                className="p-1.5 rounded-lg border border-slate-200 text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                title="Delete Task"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto px-4 pt-3 pb-24 space-y-3">
+          {/* Delete Confirmation Banner (if open) */}
+          {showDeleteConfirm && (
+            <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-900">
+              <p className="font-bold">Permanently delete this task?</p>
+              <div className="flex items-center gap-2 mt-2">
+                <button
+                  type="button"
+                  onClick={handleDeleteTask}
+                  disabled={isDeleting}
+                  className="px-3 py-1 bg-rose-600 text-white font-bold text-xs rounded-lg cursor-pointer"
+                >
+                  {isDeleting ? 'Deleting...' : 'Yes, Delete'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowDeleteConfirm(false)}
+                  className="px-3 py-1 bg-white border border-rose-200 text-slate-700 font-semibold text-xs rounded-lg cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Top Task Summary Card */}
+          <div className="bg-gradient-to-br from-teal-50/90 via-white to-teal-50/40 border border-teal-100 rounded-2xl p-3.5 shadow-2xs space-y-2">
+            <div className="flex items-start justify-between gap-2.5">
+              <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                <div className="w-10 h-10 rounded-xl bg-teal-100/70 text-[#006666] flex items-center justify-center shrink-0">
+                  <FileText className="w-5 h-5" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-sm font-bold text-slate-900 leading-snug break-words">
+                    {selectedTask.title}
+                  </h3>
+                  <p className="text-[11px] text-slate-500 font-medium mt-0.5">
+                    {selectedTask.task_id} &nbsp;|&nbsp; {selectedTask.deal_stage}
+                  </p>
+                </div>
+              </div>
+
+              <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 ${statusBadgeClass}`}>
+                {statusLabel}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 pl-[50px]">
+              <span className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${priorityBadgeClass}`}>
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    selectedTask.priority === 'High'
+                      ? 'bg-rose-500'
+                      : selectedTask.priority === 'Medium'
+                      ? 'bg-amber-500'
+                      : 'bg-sky-500'
+                  }`}
+                />
+                <span>{selectedTask.priority} Priority</span>
+              </span>
+            </div>
+          </div>
+
+          {/* 4 Tabs: Details | Files | Comments | Activity */}
+          <div className="grid grid-cols-4 border-b border-slate-200 bg-transparent">
+            {[
+              { id: 'DETAILS', label: 'Details', Icon: FileText },
+              { id: 'FILES', label: `Files (${allAttachments.length})`, Icon: Paperclip },
+              { id: 'COMMENTS', label: `Comments (${commentsList.length})`, Icon: MessageSquare },
+              { id: 'ACTIVITY', label: 'Activity', Icon: Clock },
+            ].map((tab) => {
+              const isTabActive = mobileDetailTab === tab.id;
+              const TabIcon = tab.Icon;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setMobileDetailTab(tab.id)}
+                  className={`relative pb-2.5 pt-1 flex items-center justify-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    isTabActive ? 'text-[#006666]' : 'text-slate-500'
+                  }`}
+                >
+                  <TabIcon className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">{tab.label}</span>
+                  {isTabActive && (
+                    <span className="absolute bottom-0 left-1 right-1 h-[2px] bg-[#006666] rounded-t-full" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* TAB 1: DETAILS */}
+          {mobileDetailTab === 'DETAILS' && (
+            <div className="space-y-3">
+              {/* Task Information Card */}
+              <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-2xs">
+                <h4 className="text-xs font-bold text-slate-900 mb-2">Task Information</h4>
+                <div className="divide-y divide-slate-100 text-xs">
+                  <div className="grid grid-cols-12 py-2.5 gap-2">
+                    <span className="col-span-5 text-slate-500 font-medium flex items-center gap-1.5">
+                      <FileText className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span>Description</span>
+                    </span>
+                    <span className="col-span-7 text-slate-800 leading-relaxed break-words">
+                      {selectedTask.description || 'No description provided.'}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-12 py-2.5 gap-2 items-center">
+                    <span className="col-span-5 text-slate-500 font-medium flex items-center gap-1.5">
+                      <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span>Assigned To</span>
+                    </span>
+                    <span className="col-span-7 text-slate-900 font-semibold flex items-center gap-1.5 min-w-0">
+                      <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[9px] font-bold flex items-center justify-center shrink-0">
+                        {assigneeInitials}
+                      </span>
+                      <span className="truncate">{assigneeDisplay}</span>
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-12 py-2.5 gap-2 items-center">
+                    <span className="col-span-5 text-slate-500 font-medium flex items-center gap-1.5">
+                      <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span>Department</span>
+                    </span>
+                    <span className="col-span-7 text-slate-900 font-semibold truncate">
+                      {selectedTask.department || selectedTask.workstream || '—'}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-12 py-2.5 gap-2 items-center">
+                    <span className="col-span-5 text-slate-500 font-medium flex items-center gap-1.5">
+                      <Users className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span>Group</span>
+                    </span>
+                    <span className="col-span-7 text-slate-900 font-semibold truncate">
+                      {selectedTask.assigned_to_group || '—'}
+                    </span>
+                  </div>
+
+                  {(selectedTask.folder_name || selectedTask.assigned_folder) && (
+                    <div className="grid grid-cols-12 py-2.5 gap-2 items-center">
+                      <span className="col-span-5 text-teal-800 font-semibold flex items-center gap-1.5">
+                        <Folder className="w-3.5 h-3.5 text-[#006666] shrink-0" />
+                        <span>Folder</span>
+                      </span>
+                      <span className="col-span-7 text-slate-900 font-semibold truncate">
+                        {selectedTask.folder_name || selectedTask.assigned_folder}
+                        {(selectedTask.subfolder_name || selectedTask.assigned_subfolder) &&
+                          ` / ${selectedTask.subfolder_name || selectedTask.assigned_subfolder}`}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-12 py-2.5 gap-2 items-center">
+                    <span className="col-span-5 text-slate-500 font-medium flex items-center gap-1.5">
+                      <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span>Due Date</span>
+                    </span>
+                    <span className="col-span-7 text-slate-900 font-semibold">
+                      {selectedTask.due_date || 'Not set'}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-12 py-2.5 gap-2 items-center">
+                    <span className="col-span-5 text-slate-500 font-medium flex items-center gap-1.5">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span>Status</span>
+                    </span>
+                    <span className="col-span-7">
+                      <span className={`inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full ${statusBadgeClass}`}>
+                        {statusLabel}
+                      </span>
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-12 py-2.5 gap-2 items-center">
+                    <span className="col-span-5 text-slate-500 font-medium flex items-center gap-1.5">
+                      <Flag className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span>Priority</span>
+                    </span>
+                    <span className="col-span-7">
+                      <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${priorityBadgeClass}`}>
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            selectedTask.priority === 'High'
+                              ? 'bg-rose-500'
+                              : selectedTask.priority === 'Medium'
+                              ? 'bg-amber-500'
+                              : 'bg-sky-500'
+                          }`}
+                        />
+                        <span>{selectedTask.priority}</span>
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Checklist Card */}
+              <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-2xs space-y-2.5">
+                <div className="flex items-center justify-between text-xs">
+                  <h4 className="font-bold text-slate-900">
+                    Checklist ({checklistDone}/{checklistTotal})
+                  </h4>
+                  <span className="font-bold text-slate-700">{checklistPercent}%</span>
+                </div>
+                <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-[#006666] rounded-full transition-all duration-300"
+                    style={{ width: `${checklistPercent}%` }}
+                  />
+                </div>
+                <div className="divide-y divide-slate-100">
+                  {displayedSubtasks.length > 0 ? (
+                    displayedSubtasks.map((st) => {
+                      const isItemDone = st.status === 'DONE';
+                      const canToggleItem = selectedTask.status === 'IN_PROGRESS' && isAssignee && !isCreator;
+                      return (
+                        <button
+                          key={st.id}
+                          type="button"
+                          disabled={!canToggleItem}
+                          onClick={() => canToggleItem && toggleSubtask && toggleSubtask(selectedTask.task_id, st.id)}
+                          className="w-full py-2.5 flex items-center gap-2.5 text-left disabled:cursor-default cursor-pointer"
+                        >
+                          <span
+                            className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
+                              isItemDone
+                                ? 'bg-[#006666] border-[#006666] text-white'
+                                : 'border-slate-300 bg-white'
+                            }`}
+                          >
+                            {isItemDone && <CheckCircle2 className="w-3 h-3" />}
+                          </span>
+                          <span className={`text-xs ${isItemDone ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}`}>
+                            {st.title}
+                          </span>
+                        </button>
+                      );
+                    })
+                  ) : (
+                    <div className="py-2.5 flex items-center gap-2.5">
+                      <span
+                        className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
+                          selectedTask.status === 'DONE'
+                            ? 'bg-[#006666] border-[#006666] text-white'
+                            : 'border-slate-300 bg-white'
+                        }`}
+                      >
+                        {selectedTask.status === 'DONE' && <CheckCircle2 className="w-3 h-3" />}
+                      </span>
+                      <span className={`text-xs ${selectedTask.status === 'DONE' ? 'line-through text-slate-400' : 'text-slate-800 font-medium'}`}>
+                        {selectedTask.title}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: FILES */}
+          {mobileDetailTab === 'FILES' && (
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-2xs space-y-3">
+              {isSubAdminToInternalPrep && !isCreator && (
+                <div>
+                  <input
+                    type="file"
+                    multiple
+                    id="mobile-drawer-file-uploader"
+                    className="hidden"
+                    onChange={handleFilesSelected}
+                  />
+                  <label
+                    htmlFor="mobile-drawer-file-uploader"
+                    className="border-2 border-dashed border-teal-300 bg-teal-50/40 rounded-xl p-3 flex flex-col items-center justify-center gap-1 cursor-pointer text-center"
+                  >
+                    <Upload className="w-4 h-4 text-[#006666]" />
+                    <span className="text-xs font-semibold text-slate-800">
+                      {isAttachingFiles ? 'Attaching file(s)...' : 'Tap to Upload Deliverable Files'}
+                    </span>
+                  </label>
+                </div>
+              )}
+
+              {allAttachments.length > 0 ? (
+                <div className="space-y-2">
+                  {allAttachments.map((doc, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <FileText className="w-4 h-4 text-[#006666] shrink-0" />
+                        <div className="min-w-0">
+                          <p className="font-semibold text-slate-800 truncate">{doc.name}</p>
+                          <p className="text-[10px] text-slate-400">{doc.type} · {doc.source}</p>
+                        </div>
+                      </div>
+                      {canUserViewTaskFile(doc) && (
+                        <button
+                          type="button"
+                          onClick={() => handleViewFile(doc)}
+                          className="text-[11px] text-[#006666] bg-teal-50 font-semibold px-2.5 py-1 rounded-lg border border-teal-200 shrink-0 cursor-pointer"
+                        >
+                          View
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-400 text-center py-6">No files attached yet.</p>
+              )}
+            </div>
+          )}
+
+          {/* TAB 3: COMMENTS */}
+          {mobileDetailTab === 'COMMENTS' && (
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-2xs space-y-3">
+              {commentsList.length > 0 ? (
+                <div className="space-y-2">
+                  {commentsList.map((c, idx) => (
+                    <div key={c.id || idx} className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-slate-900">{c.author || c.user_name || 'Team Member'}</span>
+                        <span className="text-[10px] text-slate-400">{c.created_at || c.timestamp || ''}</span>
+                      </div>
+                      <p className="text-slate-700 leading-relaxed">{c.text || c.comment}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-400 text-center py-4">No comments yet.</p>
+              )}
+
+              <form onSubmit={handlePostComment} className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                <input
+                  type="text"
+                  value={commentText}
+                  onChange={(e) => setCommentText(e.target.value)}
+                  placeholder="Write a comment..."
+                  className="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#006666]"
+                />
+                <button
+                  type="submit"
+                  disabled={!commentText.trim() || isSubmittingComment}
+                  className="px-3 py-2 rounded-xl bg-[#006666] text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                </button>
+              </form>
+            </div>
+          )}
+
+          {/* TAB 4: ACTIVITY */}
+          {mobileDetailTab === 'ACTIVITY' && (
+            <div className="bg-white rounded-2xl border border-slate-200/90 p-3.5 shadow-2xs space-y-2">
+              {Array.isArray(selectedTask.audit_logs) && selectedTask.audit_logs.length > 0 ? (
+                selectedTask.audit_logs.map((log, idx) => (
+                  <div key={idx} className="py-2 border-b last:border-b-0 border-slate-100 text-xs flex items-start gap-2">
+                    <Clock className="w-3.5 h-3.5 text-[#006666] shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <p className="text-slate-800 font-medium">{log.action || log.message || String(log)}</p>
+                      {log.timestamp && <p className="text-[10px] text-slate-400">{log.timestamp}</p>}
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p className="text-xs text-slate-400 text-center py-6">Current status: {statusLabel}</p>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Bottom Sticky Action Bar (Edit Task + Primary Status Action) */}
+        <div className="fixed bottom-0 left-0 right-0 px-4 py-3 bg-white border-t border-slate-200 flex items-center gap-2.5 z-30">
+          {(isCreator || (isAssignee && (userNormRole === 'sub_admin' || userNormRole === 'guest_lead'))) && (
+            <button
+              type="button"
+              onClick={() => setIsEditModalOpen(true)}
+              className="flex-1 py-2.5 px-3 rounded-full border border-teal-300 text-[#006666] bg-white hover:bg-teal-50 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Edit3 className="w-3.5 h-3.5" />
+              <span>Edit Task</span>
+            </button>
+          )}
+
+          {selectedTask.status === 'TO_DO' && (
+            isStageLocked ? (
+              <span className="flex-1 py-2.5 px-3 rounded-full bg-slate-100 text-slate-500 text-xs font-semibold text-center">
+                Stage Locked
+              </span>
+            ) : canClaim ? (
+              <button
+                type="button"
+                onClick={() => claimTask(selectedTask.task_id)}
+                className="flex-[1.4] py-2.5 px-4 rounded-full bg-[#006666] hover:bg-[#005252] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+              >
+                <ChevronsRight className="w-4 h-4" />
+                <span>Mark as In Progress</span>
+              </button>
+            ) : (
+              <span className="flex-1 py-2.5 px-3 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold text-center truncate">
+                {isCreator ? 'Tracking Mode' : `Assigned to ${assigneeDisplay}`}
+              </span>
+            )
+          )}
+
+          {selectedTask.status === 'IN_PROGRESS' && (
+            isSigningEligible ? (
+              <button
+                type="button"
+                onClick={() => setSigningModalTask(selectedTask)}
+                className="flex-[1.4] py-2.5 px-4 rounded-full bg-[#006666] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+              >
+                <FileCheck2 className="w-4 h-4" />
+                <span>Review &amp; Sign</span>
+              </button>
+            ) : canSubmit ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (isSubAdminToInternalPrep && (!selectedTask.attachments || selectedTask.attachments.length === 0)) {
+                    alert(`Please attach your deliverable files for ${leadRoleName} review before submitting.`);
+                    return;
+                  }
+                  if (normalizeStage(selectedTask.deal_stage || selectedTask.dealStage) === 'Due Diligence') {
+                    setDueDiligenceReviewTask(selectedTask);
+                    return;
+                  }
+                  submitForReview(selectedTask.task_id);
+                }}
+                className="flex-[1.4] py-2.5 px-4 rounded-full bg-[#006666] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+              >
+                <ChevronsRight className="w-4 h-4" />
+                <span>Submit Review</span>
+              </button>
+            ) : (
+              <span className="flex-1 py-2.5 px-3 rounded-full bg-blue-50 text-blue-800 text-xs font-semibold text-center truncate">
+                In Progress
+              </span>
+            )
+          )}
+
+          {selectedTask.status === 'REVIEW' && (
+            canApprove ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRequestChangesComment('');
+                    setShowRequestChangesModal(true);
+                  }}
+                  className="py-2.5 px-3 rounded-full border border-amber-300 bg-amber-50 text-amber-900 text-xs font-bold cursor-pointer"
+                >
+                  Query
+                </button>
+                <button
+                  type="button"
+                  onClick={isSubAdminToInternalPrep ? handleMoveToDocuments : () => approveAndComplete(selectedTask.task_id)}
+                  disabled={isMovingToDocs}
+                  className="flex-[1.3] py-2.5 px-4 rounded-full bg-[#006666] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>{isSubAdminToInternalPrep ? (isMovingToDocs ? 'Moving...' : 'Move to Docs') : 'Mark as Done'}</span>
+                </button>
+              </>
+            ) : (
+              <span className="flex-1 py-2.5 px-3 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold text-center truncate">
+                Pending Review &amp; Sign-off
+              </span>
+            )
+          )}
+
+          {selectedTask.status === 'DONE' && (
+            <span className="flex-1 py-2.5 px-3 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold text-center">
+              Marked as Done ✓
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* =================================================================== */}
+      {/* DESKTOP / WEB VIEW (>= md): Unchanged Slide-over Drawer             */}
+      {/* =================================================================== */}
+      <div className="hidden md:flex absolute inset-y-0 right-0 max-w-full pl-6 sm:pl-10">
         <div className="w-screen max-w-[540px] sm:max-w-xl bg-white shadow-2xl border-l border-slate-200 flex flex-col z-10 animate-in slide-in-from-right duration-300">
 
           {/* ========================================================================= */}

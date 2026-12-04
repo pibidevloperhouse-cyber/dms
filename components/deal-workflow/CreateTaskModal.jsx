@@ -666,20 +666,20 @@ return (
         className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-[500px] flex flex-col overflow-hidden animate-in zoom-in-95 duration-150 text-slate-800 max-h-[94vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-3.5">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-3.5 pb-0 md:p-6 space-y-2 md:space-y-3.5">
           {/* Modal Title & Subtitle */}
           <div>
-            <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+            <h2 className="text-[13px] md:text-xl font-bold text-slate-900 tracking-tight">
               Create New Task
             </h2>
-            <div className="text-xs text-slate-500 mt-0.5">
+            <div className="text-[10.5px] md:text-xs text-slate-500 mt-0.5">
               Creating as <span className="font-semibold text-slate-700">{currentUser?.name || 'User'}</span> · {currentUser?.company || 'Company'} ({isSeller ? 'Seller' : 'Buyer'})
             </div>
           </div>
 
           {/* Task Title */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-[11px] md:text-xs font-semibold text-slate-700 mb-1">
               Task title *
             </label>
             <input
@@ -687,14 +687,14 @@ return (
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Complete Financial Due Diligence"
-              className="w-full px-3 py-2 text-sm text-slate-900 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none transition-all placeholder:text-slate-400 bg-white"
+              className="w-full px-2.5 py-1.5 md:px-3 md:py-2 text-[11px] md:text-sm text-slate-900 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none transition-all placeholder:text-slate-400 bg-white"
               required
             />
           </div>
 
           {/* Description */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-[11px] md:text-xs font-semibold text-slate-700 mb-1">
               Description
             </label>
             <textarea
@@ -702,14 +702,14 @@ return (
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Add task details, requirements, or links..."
-              className="w-full px-3 py-1.5 text-sm text-slate-900 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none transition-all resize-y bg-white min-h-[58px]"
+              className="w-full px-2.5 py-1.5 md:px-3 md:py-1.5 text-[11px] md:text-sm text-slate-900 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none transition-all resize-y bg-white min-h-[40px] md:min-h-[58px]"
             />
           </div>
 
           {/* Row 1: Deal stage & Visibility */}
-          <div className="grid grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-[11px] md:text-xs font-semibold text-slate-700 mb-1">
                 Deal stage
               </label>
               <div className="relative">
@@ -722,7 +722,7 @@ return (
                       setVisibility('INTERNAL');
                     }
                   }}
-                  className="w-full appearance-none px-3 py-2 pr-8 text-sm text-slate-800 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none bg-white transition-all cursor-pointer"
+                  className="w-full appearance-none px-2.5 py-1.5 md:px-3 md:py-2 pr-7 md:pr-8 text-[11px] md:text-sm text-slate-800 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none bg-white transition-all cursor-pointer truncate"
                 >
                   {DEAL_STAGES.filter((s) => {
                     const isPrep = normalizeStage(s) === 'Preparation';
@@ -739,10 +739,10 @@ return (
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
-                <span>Visibility</span>
+              <label className="block text-[11px] md:text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between gap-1">
+                <span className="truncate">Visibility</span>
                 {isPrep && (
-                  <span className="text-[10px] text-teal-700 bg-teal-50 px-1.5 py-0.2 rounded border border-teal-200 font-medium">
+                  <span className="text-[9.5px] sm:text-[10px] text-teal-700 bg-teal-50 px-1.5 py-0.2 rounded border border-teal-200 font-medium shrink-0">
                     Internal Only
                   </span>
                 )}
@@ -753,7 +753,7 @@ return (
                   onChange={(e) => {
                     setVisibility(e.target.value);
                   }}
-                  className="w-full appearance-none px-3 py-2 pr-8 text-sm text-slate-800 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none bg-white transition-all cursor-pointer"
+                  className="w-full appearance-none px-2.5 py-1.5 md:px-3 md:py-2 pr-7 md:pr-8 text-[11px] md:text-sm text-slate-800 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none bg-white transition-all cursor-pointer truncate"
                 >
                   <option value="INTERNAL">Internal ({currentUser?.company || `${internalLabel} Team`})</option>
                   {normalizeStage(dealStage) !== 'Preparation' && (
@@ -766,10 +766,10 @@ return (
           </div>
 
           {/* Row 2: Department & Assign to group */}
-          <div className="grid grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-3.5">
             {/* Department Field (Replaces Workstream) */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-[11px] md:text-xs font-semibold text-slate-700 mb-1 truncate">
                 {visibility === 'EXTERNAL' ? `${oppositeLabel} Category / Department *` : 'Category / Department *'}
               </label>
               <div className="relative">
@@ -785,7 +785,7 @@ return (
                       setAssignedGroup(inDept[0].name);
                     }
                   }}
-                  className="w-full appearance-none px-3 py-2 pr-8 text-sm text-slate-800 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none bg-white transition-all cursor-pointer truncate"
+                  className="w-full appearance-none px-2.5 py-1.5 md:px-3 md:py-2 pr-7 md:pr-8 text-[11px] md:text-sm text-slate-800 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none bg-white transition-all cursor-pointer truncate"
                   required
                 >
                   {availableDepartments.length === 0 ? (
@@ -802,14 +802,14 @@ return (
 
             {/* Dynamic Group List based on chosen Department */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
-                <span>{visibility === 'EXTERNAL' ? `Assign to ${oppositeLabel.toLowerCase()} group *` : 'Assign to group *'}</span>
+              <label className="block text-[11px] md:text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
+                <span className="truncate">{visibility === 'EXTERNAL' ? `Assign to ${oppositeLabel.toLowerCase()} group *` : 'Assign to group *'}</span>
               </label>
               <div className="relative">
                 <select
                   value={assignedGroup}
                   onChange={(e) => setAssignedGroup(e.target.value)}
-                  className="w-full appearance-none px-3 py-2 pr-8 text-sm text-slate-800 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none bg-white transition-all cursor-pointer truncate"
+                  className="w-full appearance-none px-2.5 py-1.5 md:px-3 md:py-2 pr-7 md:pr-8 text-[11px] md:text-sm text-slate-800 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none bg-white transition-all cursor-pointer truncate"
                   required
                 >
                   {availableGroups.length === 0 ? (
@@ -829,16 +829,16 @@ return (
 
           {/* Preparation Stage Folder Assignment: Assign folder & Assign subfolder */}
           {shouldAssignFolder && (
-            <div className="space-y-3 animate-in fade-in slide-in-from-top-1 duration-150">
-              <div className="grid grid-cols-2 gap-3.5">
+            <div className="space-y-2 md:space-y-3 animate-in fade-in slide-in-from-top-1 duration-150">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-3.5">
                 {/* Assign folder */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
-                    <span className="flex items-center gap-1">
-                      <Folder className="w-3.5 h-3.5 text-[#006666]" />
-                      <span>Assign folder *</span>
+                  <label className="block text-[11px] md:text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between gap-1">
+                    <span className="flex items-center gap-1 min-w-0 truncate">
+                      <Folder className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#006666] shrink-0" />
+                      <span className="truncate">Assign folder *</span>
                     </span>
-                    <span className="text-[10px] text-teal-700 bg-teal-50 px-1.5 py-0.2 rounded border border-teal-200 font-medium">
+                    <span className="text-[9.5px] sm:text-[10px] text-teal-700 bg-teal-50 px-1.5 py-0.2 rounded border border-teal-200 font-medium shrink-0">
                       Documents
                     </span>
                   </label>
@@ -846,7 +846,7 @@ return (
                     <select
                       value={assignedFolderId}
                       onChange={(e) => handleFolderChange(e.target.value)}
-                      className="w-full appearance-none px-3 py-2 pr-8 text-sm text-slate-800 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none bg-white transition-all cursor-pointer truncate"
+                      className="w-full appearance-none px-2.5 py-1.5 md:px-3 md:py-2 pr-7 md:pr-8 text-[11px] md:text-sm text-slate-800 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none bg-white transition-all cursor-pointer truncate"
                       required={availableFolders.length > 0}
                     >
                       <option value="">-- Select Folder --</option>
@@ -862,12 +862,12 @@ return (
 
                 {/* Assign subfolder (Optional) */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
-                    <span className="flex items-center gap-1">
-                      <Folder className="w-3.5 h-3.5 text-slate-400" />
-                      <span>Assign subfolder</span>
+                  <label className="block text-[11px] md:text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between gap-1">
+                    <span className="flex items-center gap-1 min-w-0 truncate">
+                      <Folder className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-400 shrink-0" />
+                      <span className="truncate">Assign subfolder</span>
                     </span>
-                    <span className="text-[10px] text-slate-400 font-normal">
+                    <span className="text-[9.5px] sm:text-[10px] text-slate-400 font-normal shrink-0">
                       Optional
                     </span>
                   </label>
@@ -876,7 +876,7 @@ return (
                       value={assignedSubfolderId}
                       onChange={(e) => handleSubfolderChange(e.target.value)}
                       disabled={!assignedFolderId || availableSubfolders.length === 0}
-                      className="w-full appearance-none px-3 py-2 pr-8 text-sm text-slate-800 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none bg-white transition-all cursor-pointer truncate disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed"
+                      className="w-full appearance-none px-2.5 py-1.5 md:px-3 md:py-2 pr-7 md:pr-8 text-[11px] md:text-sm text-slate-800 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none bg-white transition-all cursor-pointer truncate disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed"
                     >
                       <option value="">
                         {!assignedFolderId
@@ -965,24 +965,24 @@ return (
 
           {/* Due Diligence Risk Factor & Finding (Synced with Controls & Audits Risks & Alerts) */}
           {isDueDiligence && (
-            <div className="bg-gradient-to-br from-amber-50/70 via-white to-rose-50/30 border border-amber-200/90 rounded-xl p-3.5 space-y-3 shadow-2xs animate-in fade-in slide-in-from-top-1 duration-150">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span className="text-xs font-bold text-slate-900">
+            <div className="bg-gradient-to-br from-amber-50/70 via-white to-rose-50/30 border border-amber-200/90 rounded-xl p-2.5 md:p-3.5 space-y-2 md:space-y-3 shadow-2xs animate-in fade-in slide-in-from-top-1 duration-150">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <AlertTriangle className="w-3.5 h-3.5 md:w-4 md:h-4 text-amber-600 shrink-0" />
+                  <span className="text-[11px] md:text-xs font-bold text-slate-900 truncate">
                     Due Diligence Risk Factor & Finding
                   </span>
                 </div>
-                <span className="text-[10px] text-amber-800 bg-amber-100/90 px-2 py-0.5 rounded-full font-semibold border border-amber-300">
+                <span className="text-[9.5px] md:text-[10px] text-amber-800 bg-amber-100/90 px-2 py-0.5 rounded-full font-semibold border border-amber-300 shrink-0">
                   Controls & Audits Sync
                 </span>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-[11px] md:text-xs font-semibold text-slate-700 mb-1">
                   Risk Factor (Severity) *
                 </label>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-4 gap-1.5 md:gap-2">
                   {[
                     { level: 'Critical', bg: 'bg-rose-50 border-rose-300 text-rose-800 ring-rose-500' },
                     { level: 'High', bg: 'bg-orange-50 border-orange-300 text-orange-800 ring-orange-500' },
@@ -993,7 +993,7 @@ return (
                       key={item.level}
                       type="button"
                       onClick={() => setRiskFactor(item.level)}
-                      className={`py-1.5 px-2 rounded-lg text-xs font-bold border transition-all text-center cursor-pointer ${
+                      className={`py-1 md:py-1.5 px-1.5 md:px-2 rounded-lg text-[11px] md:text-xs font-bold border transition-all text-center cursor-pointer ${
                         riskFactor === item.level
                           ? `${item.bg} ring-2 shadow-xs`
                           : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
@@ -1006,7 +1006,7 @@ return (
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-[11px] md:text-xs font-semibold text-slate-700 mb-1">
                   Risk Description about folder or file
                 </label>
                 <textarea
@@ -1014,7 +1014,7 @@ return (
                   value={riskDescription}
                   onChange={(e) => setRiskDescription(e.target.value)}
                   placeholder="Provide risk factor details and description about this folder or file..."
-                  className="w-full px-3 py-1.5 text-xs text-slate-900 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none transition-all resize-y bg-white min-h-[52px]"
+                  className="w-full px-2.5 py-1.5 md:px-3 text-[11px] md:text-xs text-slate-900 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none transition-all resize-y bg-white min-h-[40px] md:min-h-[52px]"
                 />
                 <p className="text-[10px] text-slate-500 mt-1">
                   This risk factor will be registered in <span className="font-semibold text-slate-700">Controls & Audits &rarr; Risks & Alerts</span> for diligence governance and closure sign-off.
@@ -1024,16 +1024,16 @@ return (
           )}
 
           {/* Row 3: Priority & Due date */}
-          <div className="grid grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-[11px] md:text-xs font-semibold text-slate-700 mb-1">
                 Priority
               </label>
               <div className="relative">
                 <select
                   value={priority}
                   onChange={(e) => setPriority(e.target.value)}
-                  className="w-full appearance-none px-3 py-2 pr-8 text-sm text-slate-800 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none bg-white transition-all cursor-pointer"
+                  className="w-full appearance-none px-2.5 py-1.5 md:px-3 md:py-2 pr-7 md:pr-8 text-[11px] md:text-sm text-slate-800 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none bg-white transition-all cursor-pointer"
                 >
                   {PRIORITIES.map((p) => (
                     <option key={p} value={p}>{p}</option>
@@ -1044,7 +1044,7 @@ return (
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="block text-[11px] md:text-xs font-semibold text-slate-700 mb-1">
                 Due date
               </label>
               <div className="relative flex items-center">
@@ -1057,7 +1057,7 @@ return (
                       e.target.showPicker?.();
                     } catch (err) { }
                   }}
-                  className="w-full px-3 py-2 text-sm text-slate-800 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none bg-white transition-all font-sans cursor-pointer"
+                  className="w-full px-2.5 py-1.5 md:px-3 md:py-2 text-[11px] md:text-sm text-slate-800 rounded-lg border border-slate-200 hover:border-slate-300 focus:border-[#006666] focus:outline-none bg-white transition-all font-sans cursor-pointer"
                 />
                 {dueDate && (
                   <button
@@ -1078,7 +1078,7 @@ return (
 
           {/* Informative Staging Note for Non-Active Stage Creation */}
           {normalizeStage(dealStage) !== normalizeStage(activeDealStage) && (
-            <div className="bg-amber-50/90 border border-amber-200/90 rounded-xl p-2.5 flex items-start gap-2 text-amber-900 text-xs">
+            <div className="bg-amber-50/90 border border-amber-200/90 rounded-xl p-2 sm:p-2.5 flex items-start gap-2 text-amber-900 text-[11px] sm:text-xs">
               <Lock className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold">{dealStage} is currently disabled</span> (Active stage is <span className="font-bold">{activeDealStage}</span>). This task will be saved in <span className="font-bold">Task Creation</span> and can be enabled once Super Admin activates {dealStage}.
@@ -1169,12 +1169,12 @@ return (
             </div>
           )}
 
-          {/* Footer with Cancel & Create Main Task buttons */}
-          <div className="pt-4 flex items-center justify-end gap-2.5">
+          {/* Footer with Cancel & Create Main Task buttons (sticky on mobile scroll) */}
+          <div className="sticky bottom-0 z-10 bg-white/95 backdrop-blur-xs border-t border-slate-100 -mx-3.5 px-3.5 py-2.5 md:static md:bg-transparent md:border-t-0 md:mx-0 md:px-0 md:py-0 md:pt-4 flex items-center justify-end gap-2 md:gap-2.5">
             <button
               type="button"
               onClick={handleClose}
-              className="px-5 py-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
+              className="px-3.5 py-1.5 md:px-5 md:py-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 font-semibold text-[11px] md:text-sm transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -1195,7 +1195,7 @@ return (
                   ? 'This group does not have access to this folder. Please grant access.'
                   : undefined
               }
-              className="px-5 py-2 rounded-lg bg-[#006666] hover:bg-[#005252] text-white font-semibold text-xs sm:text-sm shadow-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-3.5 py-1.5 md:px-5 md:py-2 rounded-lg bg-[#006666] hover:bg-[#005252] text-white font-semibold text-[11px] md:text-sm shadow-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               {isSubmitting ? (
                 <>
