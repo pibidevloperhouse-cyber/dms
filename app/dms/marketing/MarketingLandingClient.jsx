@@ -30,44 +30,48 @@ export default function MarketingLandingClient() {
               fill="none"
               stroke="currentColor"
               strokeLinecap="round"
-              strokeWidth="1.6"
+              strokeLinejoin="round"
+              strokeWidth="1.7"
               viewBox="0 0 24 24"
             >
-              <circle cx="12" cy="12" r="3" />
-              <circle cx="5" cy="5" r="2.5" />
-              <circle cx="19" cy="5" r="2.5" />
-              <circle cx="12" cy="21" r="2" />
-              <path d="m7 7 3 3m7-3-3 3m-2 5v4" />
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
             </svg>
           </span>
-          <h3>Connected Marketplace</h3>
+          <h3>No-Name Listing</h3>
           <p>
-            Discover opportunities, connect with decision-makers and manage your
-            deal journey in one unified ecosystem.
+            Your company name stays hidden publicly — only sector, revenue range
+            and deal type are shown until you approve an EOI.
           </p>
           <span className="mf-foot">
-            <span>DMS / MARKETPLACE</span>
+            <span>VERIFIED &amp; CONFIDENTIAL · NDA GATED</span>
             <span className="mf-arrow">↗</span>
           </span>
         </button>
 
         <div className="single-copy">
-          <span className="mf-kicker">THE DMS MARKETPLACE</span>
+          <span className="mf-kicker">CONFIDENTIAL M&amp;A MARKETPLACE</span>
           <h2>
-            Where businesses connect.
+            Your business stays confidential
             <br />
-            And opportunities begin.
+            until you choose to engage.
           </h2>
           <p>
-            Bring buyers, sellers and consultants together in a dedicated
-            marketplace built for business transactions. Discover relevant
-            opportunities, initiate meaningful conversations and move your deals
-            forward with confidence.
+            List with a no-name profile, stay in control of every introduction
+            by approving Expressions of Interest first, and connect only with
+            screened, verified buyers, investors and advisors.
           </p>
           <div className="single-roles">
-            <span>✓ Buyers</span>
-            <span>✓ Sellers</span>
-            <span>✓ Consultants</span>
+            <span>✓ No-name listing</span>
+            <span>✓ Controlled introductions</span>
+            <span>✓ Verified network</span>
+          </div>
+          <div className="single-roles" style={{ marginTop: "-10px" }}>
+            <span>✓ Buy</span>
+            <span>✓ Sell</span>
+            <span>✓ Investor</span>
+            <span>✓ Fund Raiser</span>
+            <span>✓ Consultant</span>
           </div>
           <button
             type="button"
