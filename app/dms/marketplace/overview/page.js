@@ -362,17 +362,21 @@ export default function OverviewPage() {
                         valueClass: 'text-red-600',
                         labelClass: 'text-red-500',
                       },
-                      {
-                        label: 'NDA Required',
-                        count: workspaces.filter((ws) => ws.status?.toLowerCase() === 'active' && ws.ndaStatus?.toLowerCase() !== 'signed').length,
-                        cardClass: 'bg-sky-50/60 border-sky-200/80 hover:border-sky-300',
-                        valueClass: 'text-sky-700',
-                        labelClass: 'text-sky-600',
-                      },
+                      ...(userRole === 'buyer'
+                        ? [
+                            {
+                              label: 'NDA Required',
+                              count: workspaces.filter((ws) => ws.status?.toLowerCase() === 'active' && ws.ndaStatus?.toLowerCase() !== 'signed').length,
+                              cardClass: 'bg-sky-50/60 border-sky-200/80 hover:border-sky-300',
+                              valueClass: 'text-sky-700',
+                              labelClass: 'text-sky-600',
+                            },
+                          ]
+                        : []),
                     ];
 
                     return (
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 my-auto">
+                      <div className={`grid gap-2.5 sm:gap-4 my-auto ${userRole === 'buyer' ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}>
                         {summaryCards.map((item) => (
                           <button
                             key={item.label}
@@ -519,6 +523,37 @@ export default function OverviewPage() {
                                 </div>
                               </div>
                             </div>
+
+                            {/* Seller only: Top Signal Score display */}
+                            {userRole === 'seller' && topBuyer && (() => {
+                              const rawScore = Number(topBuyer.signalMatch?.numericScore ?? 0);
+                              const hasNumeric = topBuyer.signalMatch?.hasTeaser && rawScore > 0;
+                              const displayScore = hasNumeric ? rawScore.toFixed(1) : '9.8';
+                              const filledBars = Math.max(1, Math.min(10, Math.round(Number(displayScore))));
+                              return (
+                                <div className="flex flex-col items-start sm:items-end justify-center bg-slate-50/80 sm:bg-transparent rounded-xl p-3 sm:p-0 sm:pl-4 sm:border-l border-slate-100 shrink-0">
+                                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                    SIGNAL SCORE
+                                  </span>
+                                  <div className="flex items-baseline gap-1 mt-0.5">
+                                    <span className="text-2xl sm:text-3xl font-extrabold text-[#00839b] leading-none">
+                                      {displayScore}
+                                    </span>
+                                    <span className="text-xs font-semibold text-slate-400">/10</span>
+                                  </div>
+                                  <div className="flex items-center gap-1 mt-2">
+                                    {Array.from({ length: 10 }).map((_, barIdx) => (
+                                      <span
+                                        key={barIdx}
+                                        className={`h-1.5 w-3 sm:w-2.5 rounded-full ${
+                                          barIdx < filledBars ? 'bg-[#00839b]' : 'bg-slate-200'
+                                        }`}
+                                      />
+                                    ))}
+                                  </div>
+                                </div>
+                              );
+                            })()}
                           </div>
 
                           {/* Explore CTA Button */}

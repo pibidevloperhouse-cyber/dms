@@ -1162,7 +1162,10 @@ export default function WorkspacePage() {
 
             {/* Project Filter Tabs */}
             <div className="flex items-center overflow-x-auto gap-1 sm:gap-2 mb-4 md:mb-6 border-b border-gray-200 pb-px shrink-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-              {['All', 'Approved', 'Pending', 'Rejected', 'NDA Required'].map((tab) => (
+              {(userRole === 'buyer'
+                ? ['All', 'Approved', 'Pending', 'Rejected', 'NDA Required']
+                : ['All', 'Approved', 'Pending', 'Rejected']
+              ).map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setProjectFilter(tab)}
