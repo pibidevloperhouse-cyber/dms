@@ -10,11 +10,11 @@ const art=[
   panel(28,40,130,120)+panel(145,15,130,120)+avatar(92,78)+avatar(210,53)+lines(50,115)+lines(168,90)+`<circle cx="248" cy="138" r="22" fill="#2777d5"/><path d="M238 138l7 7 13-15" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`
 ];
 const grid=document.querySelector('#mosaic');if(!grid)return ()=>{};grid.innerHTML='';data.forEach((d,i)=>{if(i===4)grid.insertAdjacentHTML('beforeend','<section class="hero"><div><h2>Sell, Buy or Raise Funds<br />for Indian SMEs</h2><button class="primary" data-open="Find Opportunities">Explore M&amp;A Marketplace</button></div></section>');grid.insertAdjacentHTML('beforeend',`<button class="tile ${d[2]}" data-open="${d[0]}"><h2>${d[0]}</h2><p>${d[1]}</p><span class="arrow">↗</span><svg viewBox="0 0 300 185" aria-hidden="true">${art[i]}</svg></button>`)});
-const palettes=[['#7566b6','#dceeff','#12a7cd','#bce5fa','#a99bdc','#d6e6ff','#c7d8f7'],['#c5d7fa','#87b5ed','#e0d8fa','#e5efff','#7797cf','#b7d8ee','#d8c6f1'],['#d4e8ff','#a9c6f5','#7769b5','#b9e5e6','#d6d1f8','#8ab8e9','#e1edfc']];let index=Math.floor(Math.random()*palettes.length);function paint(){document.querySelectorAll('.tile').forEach((t,i)=>{const c=palettes[index][i];t.style.setProperty('--bg',c);const n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;t.style.setProperty('--ink',(.299*r+.587*g+.114*b)<140?'#fff':'#10294a')});try{sessionStorage.setItem('palette',index)}catch(e){}}let flipping=false;let round=0;const slots=[...document.querySelectorAll('.tile')];function swapContent(a,b){const html=a.innerHTML,name=a.dataset.open;a.innerHTML=b.innerHTML;a.dataset.open=b.dataset.open;b.innerHTML=html;b.dataset.open=name;}let direction=0; const directions=[["X",90],["Y",-90],["X",-90],["Y",90]]; async function flipPair(a,b){const [axis,angle]=directions[direction++%directions.length]; const turn=(deg)=>`perspective(1000px) rotate${axis}(${deg}deg)`;if(matchMedia('(prefers-reduced-motion: reduce)').matches){swapContent(a,b);return;}const out=[a,b].map(t=>t.animate([{transform:turn(0)},{transform:turn(angle)}],{duration:300,fill:'forwards',easing:'ease-in'}));await Promise.all(out.map(x=>x.finished));swapContent(a,b);[a,b].forEach(t=>{const i=slots.indexOf(t),c=palettes[index][i],n=parseInt(c.slice(1),16);t.style.setProperty('--bg',c);t.style.setProperty('--ink',(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))<140?'#fff':'#10294a')});out.forEach(x=>x.cancel());await Promise.all([a,b].map(t=>t.animate([{transform:turn(-angle)},{transform:turn(0)}],{duration:360,easing:'ease-out'}).finished));}async function next(){if(flipping)return;flipping=true;index=(index+1)%palettes.length;const patterns=[[[0,4],[3,2]],[[0,2],[1,4]],[[1,3],[2,0]]];try{for(const [a,b] of patterns[round++%patterns.length]){await flipPair(slots[a],slots[b]);await new Promise(r=>setTimeout(r,180));}paint();}finally{flipping=false;}}let mosaicDestroyed=false;paint();const mosaicTimer=setInterval(()=>{if(!mosaicDestroyed)next();},5500);const dialog=document.querySelector('#detail');const onDocClick=e=>{if(!e.target.closest('.ws-dots-wrap')){if(typeof wsState!=='undefined'&&wsState.openMenuId){wsState.openMenuId=null;renderWorkspaceSection();}}if(!e.target.closest('.ds-dots-wrap')){if(typeof wsState!=='undefined'&&wsState.openDealDropId){wsState.openDealDropId=null;renderWorkspaceSection();}}const b=e.target.closest('[data-open]');if(!b)return;const name=b.dataset.open;if(name==='My Workspace'||name==='Create Listing'){const wsEl=document.getElementById('workspaceSection');if(wsEl&&wsEl.scrollIntoView)wsEl.scrollIntoView({behavior:'smooth',block:'start'});if(name==='Create Listing'&&typeof openWsCreateModal==='function')openWsCreateModal();return;}if(name==='Find Opportunities'){const gbEl=document.getElementById('global-buyers');if(gbEl&&gbEl.scrollIntoView)gbEl.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return;}document.querySelector('#dt').textContent=name;document.querySelector('#dd').textContent=data.find(d=>d[0]===name)?.[3]||'Create a confidential business listing to connect with verified buyers and investors.';dialog.showModal()};
+const palettes=[['#7566b6','#dceeff','#12a7cd','#bce5fa','#a99bdc','#d6e6ff','#c7d8f7'],['#c5d7fa','#87b5ed','#e0d8fa','#e5efff','#7797cf','#b7d8ee','#d8c6f1'],['#d4e8ff','#a9c6f5','#7769b5','#b9e5e6','#d6d1f8','#8ab8e9','#e1edfc']];let index=Math.floor(Math.random()*palettes.length);function paint(){document.querySelectorAll('.tile').forEach((t,i)=>{const c=palettes[index][i];t.style.setProperty('--bg',c);const n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;t.style.setProperty('--ink',(.299*r+.587*g+.114*b)<140?'#fff':'#10294a')});try{sessionStorage.setItem('palette',index)}catch(e){}}let flipping=false;let round=0;const slots=[...document.querySelectorAll('.tile')];function swapContent(a,b){const html=a.innerHTML,name=a.dataset.open;a.innerHTML=b.innerHTML;a.dataset.open=b.dataset.open;b.innerHTML=html;b.dataset.open=name;}let direction=0; const directions=[["X",90],["Y",-90],["X",-90],["Y",90]]; async function flipPair(a,b){const [axis,angle]=directions[direction++%directions.length]; const turn=(deg)=>`perspective(1000px) rotate${axis}(${deg}deg)`;if(matchMedia('(prefers-reduced-motion: reduce)').matches){swapContent(a,b);return;}const out=[a,b].map(t=>t.animate([{transform:turn(0)},{transform:turn(angle)}],{duration:300,fill:'forwards',easing:'ease-in'}));await Promise.all(out.map(x=>x.finished));swapContent(a,b);[a,b].forEach(t=>{const i=slots.indexOf(t),c=palettes[index][i],n=parseInt(c.slice(1),16);t.style.setProperty('--bg',c);t.style.setProperty('--ink',(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))<140?'#fff':'#10294a')});out.forEach(x=>x.cancel());await Promise.all([a,b].map(t=>t.animate([{transform:turn(-angle)},{transform:turn(0)}],{duration:360,easing:'ease-out'}).finished));}async function next(){if(flipping)return;flipping=true;index=(index+1)%palettes.length;const patterns=[[[0,4],[3,2]],[[0,2],[1,4]],[[1,3],[2,0]]];try{for(const [a,b] of patterns[round++%patterns.length]){await flipPair(slots[a],slots[b]);await new Promise(r=>setTimeout(r,180));}paint();}finally{flipping=false;}}let mosaicDestroyed=false;paint();const mosaicTimer=setInterval(()=>{if(!mosaicDestroyed)next();},5500);const dialog=document.querySelector('#detail');const onDocClick=e=>{if(!e.target.closest('.ws-dots-wrap')){if(typeof wsState!=='undefined'&&wsState.openMenuId){wsState.openMenuId=null;renderWorkspaceSection();}}if(!e.target.closest('.ds-dots-wrap')){if(typeof wsState!=='undefined'&&wsState.openDealDropId){wsState.openDealDropId=null;renderWorkspaceSection();}}const b=e.target.closest('[data-open]');if(!b)return;const name=b.dataset.open;if(name==='My Workspace'||name==='Create Listing'){const wsEl=document.getElementById('workspaceSection');if(wsEl&&wsEl.scrollIntoView)wsEl.scrollIntoView({behavior:'smooth',block:'start'});if(name==='Create Listing'&&typeof openWsCreateModal==='function')openWsCreateModal();return;}if(name==='Find Opportunities'){const gbEl=document.getElementById('global-buyers');if(gbEl&&gbEl.scrollIntoView)gbEl.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return;}document.querySelector('#dt').textContent=name;document.querySelector('#dd').textContent=data.find(d=>d[0]===name)?.[3]||'Create a confidential business listing to connect with verified buyers and investors.';const wsBtn=document.getElementById('detailWsBtn');const roleMap={Buy:'buy',Sell:'sell',Investor:'investor','Fund Raiser':'fundraiser',Consultant:'consultant'};if(wsBtn){const mappedRole=roleMap[name];if(mappedRole){wsBtn.style.display='inline-flex';wsBtn.textContent=`Open ${name} Workspace →`;wsBtn.onclick=()=>{dialog.close();setWsRole(mappedRole);const wsEl=document.getElementById('workspaceSection');if(wsEl&&wsEl.scrollIntoView)wsEl.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};}else{wsBtn.style.display='none';}}dialog.showModal()};
   document.addEventListener('click',onDocClick);
   document.querySelectorAll('.close,.close2').forEach(b=>b.onclick=()=>dialog.close());
 
-const buttons=[...document.querySelectorAll('.dms-marketing-root > header nav [data-role]')],section=document.getElementById('global-buyers'),label=section?.querySelector('.gd-label');buttons.forEach(button=>button.addEventListener('click',()=>{buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));document.getElementById('bc-role').textContent=button.dataset.role.replace(/s$/,'').toUpperCase()+' PROFILE';if(label)label.textContent='⌖  Find '+button.dataset.role;section?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}));
+const buttons=[...document.querySelectorAll('.dms-marketing-root > header nav [data-role]')],section=document.getElementById('global-buyers'),label=section?.querySelector('.gd-label');buttons.forEach(button=>button.addEventListener('click',()=>{buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));const bcRole=document.getElementById('bc-role');if(bcRole)bcRole.textContent=button.dataset.role.replace(/s$/,'').toUpperCase()+' PROFILE';if(label)label.textContent='⌖  Find '+button.dataset.role;section?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}));
 
 function closeFindSubModal() {
       document.getElementById("fbSubModalBackdrop").classList.remove("is-open");
@@ -163,8 +163,616 @@ function closeFindSubModal() {
       }
     ];
 
+    const ROLE_KEYS = ["buy", "sell", "investor", "fundraiser", "consultant"];
+    const ROLE_CONFIGS = {
+      buy: {
+        label: "Buy",
+        subtitle: "Track your acquisition pipeline, sign NDAs, inspect target VDRs, and submit LOI bids.",
+        createLabel: "+ New Acquisition Mandate",
+        canManage: false,
+        sidebarTitle: "Acquisition Room",
+        badgeLabel: "Buyer View",
+        openBtnText: "Open Acquisition Room",
+        closeBtnText: "Close Acquisition Room",
+        dealTabLabels: {
+          deals: "Target Vaults",
+          permissions: "My Access",
+          proposals: "My EOI Status",
+          bidding: "My Bids & LOIs",
+        },
+        modalTitle: "Create Acquisition Mandate",
+        modalFieldLabel: "Target Codename / Mandate",
+        modalFieldPlaceholder: "e.g. Precision Manufacturing Target",
+        modalMeta1Label: "Budget Range",
+        modalMeta1Default: "₹25–60 Cr",
+        modalMeta2Label: "Target EBITDA",
+        modalMeta2Default: "22%",
+        modalSubmitText: "Add Mandate",
+      },
+      sell: {
+        label: "Sell",
+        subtitle: "Manage confidential sell-side projects, control buyer permissions, and compare offers.",
+        createLabel: "+ Create Project",
+        canManage: true,
+        sidebarTitle: "Deal Setup",
+        badgeLabel: "Deal Setup",
+        openBtnText: "Open Deal Setup",
+        closeBtnText: "Close Deal Setup",
+        dealTabLabels: {
+          deals: "Deals",
+          permissions: "Deal Permissions",
+          proposals: "Deal Proposal",
+          bidding: "Bidding Details",
+        },
+        modalTitle: "Create Sell-Side Project",
+        modalFieldLabel: "Project Codename",
+        modalFieldPlaceholder: "e.g. Project Orion",
+        modalMeta1Label: "Asking Valuation",
+        modalMeta1Default: "₹45 Cr",
+        modalMeta2Label: "EBITDA Margin",
+        modalMeta2Default: "31%",
+        modalSubmitText: "Create Project",
+      },
+      investor: {
+        label: "Investor",
+        subtitle: "Evaluate vetted SME investment rounds, inspect financials under NDA, and issue term sheets.",
+        createLabel: "+ Add Investment Thesis",
+        canManage: false,
+        sidebarTitle: "Investment Room",
+        badgeLabel: "Investor View",
+        openBtnText: "Open Investment Room",
+        closeBtnText: "Close Investment Room",
+        dealTabLabels: {
+          deals: "Data Rooms",
+          permissions: "Access Rights",
+          proposals: "EOI & NDA Gate",
+          bidding: "Term Sheets",
+        },
+        modalTitle: "Add Investment Thesis",
+        modalFieldLabel: "Opportunity / Thesis Name",
+        modalFieldPlaceholder: "e.g. B2B SaaS Growth Equity",
+        modalMeta1Label: "Ticket Size",
+        modalMeta1Default: "₹10–30 Cr",
+        modalMeta2Label: "Target IRR",
+        modalMeta2Default: "26%",
+        modalSubmitText: "Save Thesis",
+      },
+      fundraiser: {
+        label: "Fund Raiser",
+        subtitle: "Run confidential equity or debt fundraises, approve investor access, and track commitments.",
+        createLabel: "+ Create Fundraise Round",
+        canManage: true,
+        sidebarTitle: "Fundraise Setup",
+        badgeLabel: "Issuer Setup",
+        openBtnText: "Open Fundraise Setup",
+        closeBtnText: "Close Fundraise Setup",
+        dealTabLabels: {
+          deals: "Investor Vaults",
+          permissions: "Investor Access",
+          proposals: "Investor EOIs",
+          bidding: "Term Sheets",
+        },
+        modalTitle: "Create Fundraise Round",
+        modalFieldLabel: "Round Name",
+        modalFieldPlaceholder: "e.g. Series A Growth Capital",
+        modalMeta1Label: "Capital Target",
+        modalMeta1Default: "₹35 Cr",
+        modalMeta2Label: "Revenue Growth",
+        modalMeta2Default: "48% YoY",
+        modalSubmitText: "Launch Round",
+      },
+      consultant: {
+        label: "Consultant",
+        subtitle: "Manage client M&A and fundraise mandates, coordinate diligence, and shortlist top counterparties.",
+        createLabel: "+ Create Client Mandate",
+        canManage: true,
+        sidebarTitle: "Mandate Desk",
+        badgeLabel: "Advisor Desk",
+        openBtnText: "Open Mandate Desk",
+        closeBtnText: "Close Mandate Desk",
+        dealTabLabels: {
+          deals: "Client Vaults",
+          permissions: "Access Matrix",
+          proposals: "Counterparty EOIs",
+          bidding: "Valuation & Bids",
+        },
+        modalTitle: "Create Client Mandate",
+        modalFieldLabel: "Client Mandate Name",
+        modalFieldPlaceholder: "e.g. Mandate — Healthcare Chain",
+        modalMeta1Label: "Mandate Value",
+        modalMeta1Default: "₹75 Cr",
+        modalMeta2Label: "Advisory Scope",
+        modalMeta2Default: "Sell-Side M&A",
+        modalSubmitText: "Create Mandate",
+      },
+    };
+
+    const wsProjectsByRole = {
+      sell: wsProjects,
+      buy: [
+        {
+          id: "buy-gear",
+          name: "Precision Gear Mfg Target",
+          currentDeals: 2,
+          status: "approved",
+          setupStatus: "Active",
+          storageLabel: "310 MB / 50 GB",
+          storagePct: 11,
+          ndaStatus: "signed",
+          createdAt: "Oct 15, 2026",
+          valuation: "₹48 Cr",
+          ebitda: "24%",
+          recurring: "76%",
+          deals: [
+            { id: "d-buy-1", name: "Financial & Tax Diligence", plan: "Buyer VDR Access", status: "active", storage: "190 MB" },
+            { id: "d-buy-2", name: "Plant & Machinery Audit", plan: "Buyer VDR Access", status: "active", storage: "120 MB" }
+          ],
+          trash: [],
+          permissions: [
+            { dealName: "Financial & Tax Diligence", buyer: "My Acquisition Team", view: true, download: true, ndaRequired: true },
+            { dealName: "Plant & Machinery Audit", buyer: "External Legal Counsel", view: true, download: false, ndaRequired: true }
+          ],
+          proposals: [
+            { firm: "Seller Board (NDA Approved)", deal: "Financial & Tax Diligence", note: "EOI accepted. Full Phase-1 financial VDR unlocked.", status: "Approved" }
+          ],
+          folders: [
+            { name: "01. Audited FY23–26 Financials", files: "6 PDFs", locked: false },
+            { name: "02. OEM Customer Contracts", files: "4 PDFs", locked: false }
+          ],
+          qa: [
+            { firm: "My Deal Team", q: "Confirm CNC machine utilization across Shift A & B.", status: "Answered" }
+          ],
+          bids: [
+            { firm: "My Submitted LOI", amount: "₹46.5 Cr", type: "80% Cash / 20% Holdback", state: "Under Seller Review" }
+          ]
+        },
+        {
+          id: "buy-ivf",
+          name: "North India IVF Network",
+          currentDeals: 1,
+          status: "pending",
+          setupStatus: "Preparation",
+          storageLabel: "85 MB / 50 GB",
+          storagePct: 4,
+          ndaStatus: "required",
+          createdAt: "Oct 12, 2026",
+          valuation: "₹75 Cr",
+          ebitda: "32%",
+          recurring: "84%",
+          deals: [
+            { id: "d-buy-3", name: "Clinical Operations Vault", plan: "NDA-Gated Vault", status: "pending", storage: "85 MB" }
+          ],
+          trash: [],
+          permissions: [
+            { dealName: "Clinical Operations Vault", buyer: "My Acquisition Team", view: false, download: false, ndaRequired: true }
+          ],
+          proposals: [
+            { firm: "Healthcare Seller Advisor", deal: "Clinical Operations Vault", note: "Sign digital NDA to unlock centre-level unit economics.", status: "Pending" }
+          ],
+          folders: [
+            { name: "01. 8+ Centre Unit Economics", files: "3 Sheets", locked: true },
+            { name: "02. Regulatory & Clinical Licenses", files: "5 PDFs", locked: true }
+          ],
+          qa: [
+            { firm: "Seller Desk", q: "NDA signature required before opening Q&A thread.", status: "Locked" }
+          ],
+          bids: [
+            { firm: "Indicative IOI", amount: "Pending NDA", type: "Majority Buyout", state: "NDA Gate" }
+          ]
+        },
+        {
+          id: "buy-pack",
+          name: "Export Packaging Co.",
+          currentDeals: 2,
+          status: "approved",
+          setupStatus: "Active",
+          storageLabel: "240 MB / 50 GB",
+          storagePct: 8,
+          ndaStatus: "signed",
+          createdAt: "Oct 09, 2026",
+          valuation: "₹105 Cr",
+          ebitda: "27%",
+          recurring: "89%",
+          deals: [
+            { id: "d-buy-4", name: "Export Revenue & FX Vault", plan: "Buyer VDR Access", status: "active", storage: "140 MB" },
+            { id: "d-buy-5", name: "ESG & Compliance Pack", plan: "Buyer VDR Access", status: "active", storage: "100 MB" }
+          ],
+          trash: [],
+          permissions: [
+            { dealName: "Export Revenue & FX Vault", buyer: "My Acquisition Team", view: true, download: false, ndaRequired: true }
+          ],
+          proposals: [
+            { firm: "Packaging Promoter Group", deal: "Export Revenue & FX Vault", note: "Management call scheduled after diligence review.", status: "Approved" }
+          ],
+          folders: [
+            { name: "01. Export Buyer Concentration", files: "4 PDFs", locked: false },
+            { name: "02. Working Capital Schedule", files: "2 Sheets", locked: false }
+          ],
+          qa: [
+            { firm: "My Deal Team", q: "Share EU vs US export margin split.", status: "Answered" }
+          ],
+          bids: [
+            { firm: "My Submitted LOI", amount: "₹102 Cr", type: "All-Cash Acquisition", state: "Shortlisted" }
+          ]
+        },
+        {
+          id: "buy-pass",
+          name: "Legacy Logistics Target",
+          currentDeals: 0,
+          status: "rejected",
+          setupStatus: "Inactive",
+          storageLabel: "0 KB / 50 GB",
+          storagePct: 0,
+          ndaStatus: "required",
+          createdAt: "Sep 24, 2026",
+          valuation: "₹18 Cr",
+          ebitda: "14%",
+          recurring: "62%",
+          deals: [],
+          trash: [],
+          permissions: [],
+          proposals: [],
+          folders: [{ name: "01. Fleet Asset Register", files: "2 PDFs", locked: true }],
+          qa: [{ firm: "Mandate Note", q: "Passed due to fleet capex requirement.", status: "Closed" }],
+          bids: []
+        }
+      ],
+      investor: [
+        {
+          id: "inv-saas",
+          name: "FinOps SaaS Series B",
+          currentDeals: 2,
+          status: "approved",
+          setupStatus: "Active",
+          storageLabel: "360 MB / 50 GB",
+          storagePct: 12,
+          ndaStatus: "signed",
+          createdAt: "Oct 14, 2026",
+          valuation: "₹140 Cr Pre",
+          ebitda: "19%",
+          recurring: "94%",
+          deals: [
+            { id: "d-inv-1", name: "ARR Cohorts & Unit Metrics", plan: "Investor VDR", status: "active", storage: "210 MB" },
+            { id: "d-inv-2", name: "Cap Table & SHA Draft", plan: "Investor VDR", status: "active", storage: "150 MB" }
+          ],
+          trash: [],
+          permissions: [
+            { dealName: "ARR Cohorts & Unit Metrics", buyer: "Investment Committee", view: true, download: true, ndaRequired: true }
+          ],
+          proposals: [
+            { firm: "Founder Team", deal: "ARR Cohorts & Unit Metrics", note: "Approved for Series B lead investor diligence.", status: "Approved" }
+          ],
+          folders: [
+            { name: "01. Cohort Retention & NRR", files: "5 Sheets", locked: false },
+            { name: "02. Enterprise Pipeline & Contracts", files: "8 PDFs", locked: false }
+          ],
+          qa: [
+            { firm: "IC Partner", q: "Net dollar retention across mid-market accounts?", status: "Answered" }
+          ],
+          bids: [
+            { firm: "Draft Term Sheet", amount: "₹28 Cr", type: "20% Primary Equity", state: "IC Review" }
+          ]
+        },
+        {
+          id: "inv-ev",
+          name: "EV Battery Pack SME",
+          currentDeals: 1,
+          status: "pending",
+          setupStatus: "Preparation",
+          storageLabel: "90 MB / 50 GB",
+          storagePct: 5,
+          ndaStatus: "required",
+          createdAt: "Oct 11, 2026",
+          valuation: "₹65 Cr",
+          ebitda: "21%",
+          recurring: "82%",
+          deals: [
+            { id: "d-inv-3", name: "Growth Equity Data Room", plan: "NDA-Gated Vault", status: "pending", storage: "90 MB" }
+          ],
+          trash: [],
+          permissions: [
+            { dealName: "Growth Equity Data Room", buyer: "Investment Committee", view: false, download: false, ndaRequired: true }
+          ],
+          proposals: [
+            { firm: "EV Promoter Desk", deal: "Growth Equity Data Room", note: "Execute NDA to inspect IP patents and OEM purchase orders.", status: "Pending" }
+          ],
+          folders: [
+            { name: "01. OEM Order Book (FY27)", files: "3 PDFs", locked: true }
+          ],
+          qa: [{ firm: "Founder Desk", q: "Awaiting NDA execution.", status: "Locked" }],
+          bids: [{ firm: "Indicative Term Sheet", amount: "Pending NDA", type: "Structured Equity", state: "NDA Gate" }]
+        },
+        {
+          id: "inv-d2c",
+          name: "Ayurveda D2C Growth Co.",
+          currentDeals: 2,
+          status: "approved",
+          setupStatus: "Active",
+          storageLabel: "195 MB / 50 GB",
+          storagePct: 7,
+          ndaStatus: "signed",
+          createdAt: "Oct 05, 2026",
+          valuation: "₹55 Cr",
+          ebitda: "23%",
+          recurring: "74%",
+          deals: [
+            { id: "d-inv-4", name: "Channel Mix & Margin Vault", plan: "Investor VDR", status: "active", storage: "195 MB" }
+          ],
+          trash: [],
+          permissions: [
+            { dealName: "Channel Mix & Margin Vault", buyer: "Investment Committee", view: true, download: false, ndaRequired: true }
+          ],
+          proposals: [
+            { firm: "Consumer Growth Co.", deal: "Channel Mix & Margin Vault", note: "Full marketplace & offline distribution metrics unlocked.", status: "Approved" }
+          ],
+          folders: [
+            { name: "01. Marketplace ROAS & CAC", files: "4 Sheets", locked: false }
+          ],
+          qa: [{ firm: "Analyst", q: "Share repeat purchase cohort for Q2.", status: "Answered" }],
+          bids: [{ firm: "Submitted Term Sheet", amount: "₹15 Cr", type: "Convertible + Primary", state: "Leading Offer" }]
+        },
+        {
+          id: "inv-declined",
+          name: "Retail Chain Mezzanine",
+          currentDeals: 0,
+          status: "rejected",
+          setupStatus: "Inactive",
+          storageLabel: "0 KB / 50 GB",
+          storagePct: 0,
+          ndaStatus: "required",
+          createdAt: "Sep 22, 2026",
+          valuation: "₹30 Cr",
+          ebitda: "16%",
+          recurring: "68%",
+          deals: [],
+          trash: [],
+          permissions: [],
+          proposals: [],
+          folders: [{ name: "01. Store Lease Schedule", files: "2 PDFs", locked: true }],
+          qa: [{ firm: "IC Note", q: "Outside sector mandate.", status: "Closed" }],
+          bids: []
+        }
+      ],
+      fundraiser: [
+        {
+          id: "fr-series-a",
+          name: "Series A Growth Capital",
+          currentDeals: 3,
+          status: "approved",
+          setupStatus: "Active",
+          storageLabel: "410 MB / 50 GB",
+          storagePct: 14,
+          ndaStatus: "signed",
+          createdAt: "Oct 15, 2026",
+          valuation: "₹35 Cr Raise",
+          ebitda: "26%",
+          recurring: "91%",
+          deals: [
+            { id: "d-fr-1", name: "PE & Growth Fund Vault", plan: "Pro Fundraise Vault", status: "active", storage: "180 MB" },
+            { id: "d-fr-2", name: "Family Office & HNI Vault", plan: "Pro Fundraise Vault", status: "active", storage: "135 MB" },
+            { id: "d-fr-3", name: "NBFC Working Capital Pack", plan: "Pro Fundraise Vault", status: "pending", storage: "95 MB" }
+          ],
+          trash: [],
+          permissions: [
+            { dealName: "PE & Growth Fund Vault", buyer: "Bharat Growth Partners", view: true, download: true, ndaRequired: true },
+            { dealName: "Family Office & HNI Vault", buyer: "Mehta Family Office", view: true, download: false, ndaRequired: true }
+          ],
+          proposals: [
+            { firm: "Bharat Growth Partners", deal: "PE & Growth Fund Vault", note: "Requested FY26 unit economics & MIS pack.", status: "Approved" },
+            { firm: "Vertex NBFC Credit", deal: "NBFC Working Capital Pack", note: "Awaiting NDA approval for debt facility terms.", status: "Pending" }
+          ],
+          folders: [
+            { name: "01. Investor Pitch & 5-Year Model", files: "4 Docs", locked: false },
+            { name: "02. Audited Financials & GST Returns", files: "6 Docs", locked: false }
+          ],
+          qa: [
+            { firm: "Bharat Growth Partners", q: "Confirm use of proceeds for Tier-2 expansion.", status: "Answered" }
+          ],
+          bids: [
+            { firm: "Bharat Growth Partners", amount: "₹22 Cr", type: "Lead Equity Commitment", state: "Leading Term Sheet" },
+            { firm: "Mehta Family Office", amount: "₹13 Cr", type: "Co-Invest Equity", state: "Reviewing" }
+          ]
+        },
+        {
+          id: "fr-debt",
+          name: "Working Capital Debt Line",
+          currentDeals: 1,
+          status: "pending",
+          setupStatus: "Preparation",
+          storageLabel: "110 MB / 50 GB",
+          storagePct: 5,
+          ndaStatus: "required",
+          createdAt: "Oct 10, 2026",
+          valuation: "₹18 Cr Debt",
+          ebitda: "24%",
+          recurring: "85%",
+          deals: [
+            { id: "d-fr-4", name: "NBFC & Credit Fund Room", plan: "Pro Fundraise Vault", status: "pending", storage: "110 MB" }
+          ],
+          trash: [],
+          permissions: [
+            { dealName: "NBFC & Credit Fund Room", buyer: "Apex Credit NBFC", view: false, download: false, ndaRequired: true }
+          ],
+          proposals: [
+            { firm: "Apex Credit NBFC", deal: "NBFC & Credit Fund Room", note: "Submitted EOI for structured venture debt.", status: "Pending" }
+          ],
+          folders: [
+            { name: "01. AR/AP Aging & Bank Statements", files: "5 PDFs", locked: true }
+          ],
+          qa: [{ firm: "Apex Credit NBFC", q: "Pending NDA clearance to view bank statements.", status: "Locked" }],
+          bids: [{ firm: "Apex Credit NBFC", amount: "₹18 Cr @ 13.5%", type: "Secured NCD", state: "NDA Gate" }]
+        },
+        {
+          id: "fr-bridge",
+          name: "Pre-Series B Bridge",
+          currentDeals: 2,
+          status: "approved",
+          setupStatus: "Active",
+          storageLabel: "160 MB / 50 GB",
+          storagePct: 6,
+          ndaStatus: "signed",
+          createdAt: "Oct 03, 2026",
+          valuation: "₹12 Cr Bridge",
+          ebitda: "29%",
+          recurring: "93%",
+          deals: [
+            { id: "d-fr-5", name: "Existing Investor Bridge", plan: "Pro Fundraise Vault", status: "active", storage: "160 MB" }
+          ],
+          trash: [],
+          permissions: [
+            { dealName: "Existing Investor Bridge", buyer: "Seed Syndicate Angels", view: true, download: true, ndaRequired: true }
+          ],
+          proposals: [
+            { firm: "Seed Syndicate Angels", deal: "Existing Investor Bridge", note: "Pro-rata allocation confirmed.", status: "Approved" }
+          ],
+          folders: [{ name: "01. Bridge SAFE & Cap Table", files: "3 PDFs", locked: false }],
+          qa: [{ firm: "Angel Lead", q: "Confirm valuation cap.", status: "Answered" }],
+          bids: [{ firm: "Seed Syndicate Angels", amount: "₹12 Cr", type: "Convertible Note", state: "Committed" }]
+        },
+        {
+          id: "fr-archived",
+          name: "Seed Round (Closed)",
+          currentDeals: 0,
+          status: "rejected",
+          setupStatus: "Inactive",
+          storageLabel: "0 KB / 50 GB",
+          storagePct: 0,
+          ndaStatus: "required",
+          createdAt: "Sep 18, 2026",
+          valuation: "₹6 Cr",
+          ebitda: "18%",
+          recurring: "80%",
+          deals: [],
+          trash: [{ id: "d-fr-6", name: "Archived Seed Vault", plan: "Pro Fundraise Vault", status: "trash", storage: "0 KB" }],
+          permissions: [],
+          proposals: [],
+          folders: [{ name: "01. Executed SHA", files: "2 PDFs", locked: true }],
+          qa: [],
+          bids: []
+        }
+      ],
+      consultant: [
+        {
+          id: "con-healthcare",
+          name: "Mandate: Healthcare Chain",
+          currentDeals: 3,
+          status: "approved",
+          setupStatus: "Active",
+          storageLabel: "520 MB / 50 GB",
+          storagePct: 16,
+          ndaStatus: "signed",
+          createdAt: "Oct 15, 2026",
+          valuation: "₹85 Cr",
+          ebitda: "31%",
+          recurring: "86%",
+          deals: [
+            { id: "d-con-1", name: "Strategic Acquirer Room", plan: "Advisor Mandate Vault", status: "active", storage: "220 MB" },
+            { id: "d-con-2", name: "PE Buyout Syndicate Room", plan: "Advisor Mandate Vault", status: "active", storage: "190 MB" },
+            { id: "d-con-3", name: "Legal & Tax Q&A Desk", plan: "Advisor Mandate Vault", status: "active", storage: "110 MB" }
+          ],
+          trash: [],
+          permissions: [
+            { dealName: "Strategic Acquirer Room", buyer: "MedCorp Strategic", view: true, download: false, ndaRequired: true },
+            { dealName: "PE Buyout Syndicate Room", buyer: "Meridian PE", view: true, download: true, ndaRequired: true }
+          ],
+          proposals: [
+            { firm: "MedCorp Strategic", deal: "Strategic Acquirer Room", note: "Advisor-vetted buyer cleared for IM access.", status: "Approved" },
+            { firm: "SouthCare Partners", deal: "PE Buyout Syndicate Room", note: "Awaiting client sign-off on NDA.", status: "Pending" }
+          ],
+          folders: [
+            { name: "01. Information Memorandum (IM)", files: "3 PDFs", locked: false },
+            { name: "02. Quality of Earnings (QoE)", files: "5 Sheets", locked: false }
+          ],
+          qa: [
+            { firm: "Meridian PE", q: "Verify lease expiry across 8 IVF centres.", status: "Answered" }
+          ],
+          bids: [
+            { firm: "Meridian PE", amount: "₹88.0 Cr", type: "Majority Buyout", state: "Leading Bid" },
+            { firm: "MedCorp Strategic", amount: "₹82.5 Cr", type: "100% Acquisition", state: "Shortlisted" }
+          ]
+        },
+        {
+          id: "con-mfg",
+          name: "Mandate: Auto Ancillary Exit",
+          currentDeals: 2,
+          status: "pending",
+          setupStatus: "Preparation",
+          storageLabel: "145 MB / 50 GB",
+          storagePct: 6,
+          ndaStatus: "required",
+          createdAt: "Oct 11, 2026",
+          valuation: "₹60 Cr",
+          ebitda: "25%",
+          recurring: "79%",
+          deals: [
+            { id: "d-con-4", name: "Teaser & IM Preparation", plan: "Advisor Mandate Vault", status: "pending", storage: "145 MB" }
+          ],
+          trash: [],
+          permissions: [
+            { dealName: "Teaser & IM Preparation", buyer: "Client Promoter Team", view: true, download: true, ndaRequired: true }
+          ],
+          proposals: [
+            { firm: "Industrial Growth Buyers", deal: "Teaser & IM Preparation", note: "2 buyers awaiting promoter NDA gate.", status: "Pending" }
+          ],
+          folders: [
+            { name: "01. Redacted No-Name Teaser", files: "2 PDFs", locked: true }
+          ],
+          qa: [{ firm: "Advisory Team", q: "Finalizing EBITDA normalization adjustments.", status: "Active" }],
+          bids: [{ firm: "Valuation Benchmark", amount: "₹55–65 Cr", type: "Sell-Side Target", state: "Preparation" }]
+        },
+        {
+          id: "con-buyside",
+          name: "Buy-Side Search: SaaS",
+          currentDeals: 1,
+          status: "approved",
+          setupStatus: "Active",
+          storageLabel: "95 MB / 50 GB",
+          storagePct: 4,
+          ndaStatus: "signed",
+          createdAt: "Oct 04, 2026",
+          valuation: "₹40 Cr",
+          ebitda: "28%",
+          recurring: "92%",
+          deals: [
+            { id: "d-con-5", name: "Shortlisted Targets Pack", plan: "Advisor Mandate Vault", status: "active", storage: "95 MB" }
+          ],
+          trash: [],
+          permissions: [
+            { dealName: "Shortlisted Targets Pack", buyer: "Acquirer Client Board", view: true, download: true, ndaRequired: true }
+          ],
+          proposals: [
+            { firm: "Target SaaS Founder", deal: "Shortlisted Targets Pack", note: "NDA counter-signed via advisor.", status: "Approved" }
+          ],
+          folders: [{ name: "01. Target Comparison Matrix", files: "3 Sheets", locked: false }],
+          qa: [{ firm: "Legal Counsel", q: "IP assignment clauses verified.", status: "Answered" }],
+          bids: [{ firm: "Client LOI Draft", amount: "₹38.0 Cr", type: "All-Cash + Earnout", state: "Ready to Dispatch" }]
+        },
+        {
+          id: "con-closed",
+          name: "Mandate: Specialty Chem",
+          currentDeals: 0,
+          status: "rejected",
+          setupStatus: "Inactive",
+          storageLabel: "0 KB / 50 GB",
+          storagePct: 0,
+          ndaStatus: "required",
+          createdAt: "Sep 20, 2026",
+          valuation: "₹120 Cr",
+          ebitda: "30%",
+          recurring: "88%",
+          deals: [],
+          trash: [{ id: "d-con-6", name: "Archived Closing Pack", plan: "Advisor Mandate Vault", status: "trash", storage: "0 KB" }],
+          permissions: [],
+          proposals: [],
+          folders: [{ name: "01. Executed SPA & Closing Memo", files: "4 PDFs", locked: true }],
+          qa: [],
+          bids: []
+        }
+      ]
+    };
+
     const wsState = {
-      role: "seller",
+      role: "sell",
       filter: "All",
       selectedId: "ws-vdr",
       view: "workspace",
@@ -178,11 +786,28 @@ function closeFindSubModal() {
       vaultToolIdx: 0
     };
 
-    function setWsRole(role) {
-      wsState.role = role;
+    function getRoleConfig() {
+      return ROLE_CONFIGS[wsState.role] || ROLE_CONFIGS.sell;
+    }
+    function getWsProjects() {
+      return wsProjectsByRole[wsState.role] || wsProjectsByRole.sell;
+    }
+
+    function setWsRole(role, emitSync = true) {
+      const normalized = ROLE_KEYS.includes(role) ? role : "sell";
+      wsState.role = normalized;
+      wsState.filter = "All";
+      wsState.view = "workspace";
+      wsState.dealTab = "deals";
+      wsState.activeVaultId = null;
       wsState.openMenuId = null;
       wsState.openDealDropId = null;
+      const list = getWsProjects();
+      wsState.selectedId = list.length ? list[0].id : null;
       renderWorkspaceSection();
+      if (emitSync) {
+        window.dispatchEvent(new CustomEvent("dms-role-changed", { detail: { role: normalized, source: "ws" } }));
+      }
     }
     function setWsFilter(filter) {
       wsState.filter = filter;
@@ -224,7 +849,7 @@ function closeFindSubModal() {
       renderWorkspaceSection();
     }
     function updateWsProjectSetupStatus(val) {
-      const p = wsProjects.find(x => x.id === wsState.selectedId);
+      const p = getWsProjects().find(x => x.id === wsState.selectedId);
       if (!p) return;
       p.setupStatus = val;
       p.status = val === "Active" ? "approved" : val === "Preparation" ? "pending" : "rejected";
@@ -237,7 +862,7 @@ function closeFindSubModal() {
     }
     function moveWsDealToTrash(e, dealId) {
       e.stopPropagation();
-      const p = wsProjects.find(x => x.id === wsState.selectedId);
+      const p = getWsProjects().find(x => x.id === wsState.selectedId);
       if (!p) return;
       const idx = p.deals.findIndex(d => d.id === dealId);
       if (idx !== -1) {
@@ -251,7 +876,7 @@ function closeFindSubModal() {
       renderWorkspaceSection();
     }
     function restoreWsDeal(dealId) {
-      const p = wsProjects.find(x => x.id === wsState.selectedId);
+      const p = getWsProjects().find(x => x.id === wsState.selectedId);
       if (!p) return;
       const idx = p.trash.findIndex(d => d.id === dealId);
       if (idx !== -1) {
@@ -263,7 +888,7 @@ function closeFindSubModal() {
       renderWorkspaceSection();
     }
     function createNewDealVault() {
-      const p = wsProjects.find(x => x.id === wsState.selectedId);
+      const p = getWsProjects().find(x => x.id === wsState.selectedId);
       if (!p) return;
       const num = p.deals.length + 1;
       const newDeal = {
@@ -275,17 +900,17 @@ function closeFindSubModal() {
       };
       p.deals.push(newDeal);
       p.currentDeals = p.deals.length;
-      p.permissions.push({ dealName: newDeal.name, buyer: "Pending Buyer Invite", view: true, download: false, ndaRequired: true });
+      p.permissions.push({ dealName: newDeal.name, buyer: "Pending Counterparty Invite", view: true, download: false, ndaRequired: true });
       renderWorkspaceSection();
     }
     function toggleWsPerm(idx, field) {
-      const p = wsProjects.find(x => x.id === wsState.selectedId);
+      const p = getWsProjects().find(x => x.id === wsState.selectedId);
       if (!p || !p.permissions[idx]) return;
       p.permissions[idx][field] = !p.permissions[idx][field];
       renderWorkspaceSection();
     }
     function updateWsProposalStatus(idx, nextStatus) {
-      const p = wsProjects.find(x => x.id === wsState.selectedId);
+      const p = getWsProjects().find(x => x.id === wsState.selectedId);
       if (!p || !p.proposals[idx]) return;
       p.proposals[idx].status = nextStatus;
       renderWorkspaceSection();
@@ -403,7 +1028,7 @@ function closeFindSubModal() {
     }
 
     function openDealVaultPreview(dealId, toolIdx) {
-      const p = wsProjects.find(x => x.id === wsState.selectedId);
+      const p = getWsProjects().find(x => x.id === wsState.selectedId);
       if (!p) return;
       const d = p.deals.find(x => x.id === dealId) || p.trash.find(x => x.id === dealId);
       if (!d) return;
@@ -424,58 +1049,65 @@ function closeFindSubModal() {
     }
     function deleteWsProject(e, id) {
       e.stopPropagation();
-      const idx = wsProjects.findIndex(p => p.id === id);
-      if (idx !== -1) wsProjects.splice(idx, 1);
-      if (wsState.selectedId === id && wsProjects.length) wsState.selectedId = wsProjects[0].id;
+      const list = getWsProjects();
+      const idx = list.findIndex(p => p.id === id);
+      if (idx !== -1) list.splice(idx, 1);
+      if (wsState.selectedId === id && list.length) wsState.selectedId = list[0].id;
       wsState.openMenuId = null;
       renderWorkspaceSection();
     }
     function signWsNda(id) {
-      const p = wsProjects.find(x => x.id === id);
+      const p = getWsProjects().find(x => x.id === id);
       if (!p) return;
       p.ndaStatus = "signed";
       p.status = "approved";
+      p.setupStatus = "Active";
+      p.deals.forEach(d => { if (d.status === "pending") d.status = "active"; });
+      p.permissions.forEach(perm => { perm.view = true; });
+      p.proposals.forEach(pr => { if (pr.status === "Pending") pr.status = "Approved"; });
       p.folders.forEach(f => { f.locked = false; });
       renderWorkspaceSection();
     }
     function openWsCreateModal() {
+      const cfg = getRoleConfig();
       const bodyEl = document.getElementById("fbSubModalBody");
       bodyEl.classList.remove("is-vdr-wide");
       bodyEl.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid #f1f5f9;">
           <div>
-            <div style="font-size:10px;font-weight:700;color:#008f70;text-transform:uppercase;letter-spacing:0.08em;">My Workspace</div>
-            <h3 style="margin:3px 0 0;font-size:20px;font-weight:800;color:#111827;">Create New Project</h3>
+            <div style="font-size:10px;font-weight:700;color:#008f70;text-transform:uppercase;letter-spacing:0.08em;">${cfg.label} Workspace</div>
+            <h3 style="margin:3px 0 0;font-size:20px;font-weight:800;color:#111827;">${cfg.modalTitle}</h3>
           </div>
           <button type="button" onclick="closeFindSubModal()" style="padding:6px 11px;border-radius:8px;background:#f1f5f9;font-weight:700;color:#475569;">&times;</button>
         </div>
         <form onsubmit="submitWsProject(event)" style="padding-top:16px;display:flex;flex-direction:column;gap:14px;">
           <div>
-            <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:5px;">Project Codename</label>
-            <input id="wsNewName" required type="text" placeholder="e.g. Project Orion" style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;" />
+            <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:5px;">${cfg.modalFieldLabel}</label>
+            <input id="wsNewName" required type="text" placeholder="${cfg.modalFieldPlaceholder}" style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;" />
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
             <div>
-              <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:5px;">Asking Valuation</label>
-              <input id="wsNewVal" required type="text" value="$14.5M" style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;" />
+              <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:5px;">${cfg.modalMeta1Label}</label>
+              <input id="wsNewVal" required type="text" value="${cfg.modalMeta1Default}" style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;" />
             </div>
             <div>
-              <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:5px;">EBITDA Margin</label>
-              <input id="wsNewEbitda" required type="text" value="31%" style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;" />
+              <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:5px;">${cfg.modalMeta2Label}</label>
+              <input id="wsNewEbitda" required type="text" value="${cfg.modalMeta2Default}" style="width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;" />
             </div>
           </div>
           <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:8px;">
             <button type="button" onclick="closeFindSubModal()" style="padding:10px 18px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;font-weight:700;color:#475569;">Cancel</button>
-            <button type="submit" style="padding:10px 20px;border-radius:10px;background:#008f70;color:#fff;font-weight:700;">Create Project</button>
+            <button type="submit" style="padding:10px 20px;border-radius:10px;background:#008f70;color:#fff;font-weight:700;">${cfg.modalSubmitText}</button>
           </div>
         </form>`;
       document.getElementById("fbSubModalBackdrop").classList.add("is-open");
     }
     function submitWsProject(e) {
       e.preventDefault();
-      const name = document.getElementById("wsNewName").value.trim() || "Project Nova";
-      const val = document.getElementById("wsNewVal").value.trim() || "$14.5M";
-      const ebitda = document.getElementById("wsNewEbitda").value.trim() || "31%";
+      const cfg = getRoleConfig();
+      const name = document.getElementById("wsNewName").value.trim() || "New Deal";
+      const val = document.getElementById("wsNewVal").value.trim() || cfg.modalMeta1Default;
+      const ebitda = document.getElementById("wsNewEbitda").value.trim() || cfg.modalMeta2Default;
       const newProj = {
         id: "ws-" + Date.now(),
         name,
@@ -490,21 +1122,21 @@ function closeFindSubModal() {
         ebitda,
         recurring: "90%",
         deals: [
-          { id: "d-new-" + Date.now(), name: name + " Vault", plan: "Pro Deal Vault (50 GB)", status: "active", storage: "0 KB" }
+          { id: "d-new-" + Date.now(), name: name + " Vault", plan: `${cfg.label} Deal Vault`, status: "active", storage: "0 KB" }
         ],
         trash: [],
         permissions: [
-          { dealName: name + " Vault", buyer: "Default Deal Team", view: true, download: true, ndaRequired: true }
+          { dealName: name + " Vault", buyer: `${cfg.label} Deal Team`, view: true, download: true, ndaRequired: true }
         ],
         proposals: [],
         folders: [
           { name: "01. Financial Model & P&L", files: "2 PDFs", locked: false },
           { name: "02. Balance Sheet Pack", files: "1 PDF", locked: false }
         ],
-        qa: [{ firm: "Project Admin", q: "Initial VDR folder structure ready for buyer invites.", status: "Active" }],
+        qa: [{ firm: `${cfg.label} Desk`, q: "Initial VDR folder structure ready.", status: "Active" }],
         bids: []
       };
-      wsProjects.unshift(newProj);
+      getWsProjects().unshift(newProj);
       wsState.selectedId = newProj.id;
       wsState.filter = "All";
       closeFindSubModal();
@@ -548,7 +1180,8 @@ function closeFindSubModal() {
     function renderWsDealSetup(p) {
       const container = document.getElementById("wsDealSetupView");
       if (!container || !p) return;
-      const isSeller = wsState.role === "seller";
+      const cfg = getRoleConfig();
+      const canManage = cfg.canManage;
 
       if (wsState.activeVaultId) {
         const activeDeal = (p.deals || []).find(x => x.id === wsState.activeVaultId) || (p.trash || []).find(x => x.id === wsState.activeVaultId);
@@ -560,7 +1193,7 @@ function closeFindSubModal() {
               <nav class="vdr-rail" aria-label="Data Room Tools">
                 <button type="button" onclick="closeInlineVdrRoom()" class="vdr-back-deals">
                   <span>&larr;</span>
-                  <span>Back to Deals</span>
+                  <span>Back to ${cfg.dealTabLabels.deals}</span>
                 </button>
                 <div class="vdr-vault-badge">
                   <div style="font-size:10px;font-weight:700;color:#008f70;text-transform:uppercase;letter-spacing:0.06em;">${p.name}</div>
@@ -583,7 +1216,7 @@ function closeFindSubModal() {
                   </div>
                   <button type="button" onclick="backToWorkspaceView()" class="ds-back-btn">
                     <span class="ds-back-circle">&times;</span>
-                    <span>Close Deal Setup</span>
+                    <span>${cfg.closeBtnText}</span>
                   </button>
                 </div>
 
@@ -600,13 +1233,19 @@ function closeFindSubModal() {
 
       let bodyHtml = "";
       if (wsState.dealTab === "deals") {
+        const ndaBanner = !canManage && p.ndaStatus === "required"
+          ? `<div class="ws-nda-banner">
+              <div><strong>Digital NDA Required:</strong> Sign the confidential NDA to unlock full VDR folders and financials for <strong>${p.name}</strong>.</div>
+              <button type="button" onclick="signWsNda('${p.id}')" class="ws-nda-sign-btn">Sign NDA &amp; Unlock</button>
+            </div>`
+          : "";
         const cards = (p.deals || []).map(d => {
           const dropOpen = wsState.openDealDropId === d.id;
           return `
             <div class="ds-deal-card" onclick="openDealVaultPreview('${d.id}')">
               <div class="ds-deal-card-top">
                 <span class="ds-deal-status ${d.status === "pending" ? "pending" : "active"}">${d.status}</span>
-                ${isSeller ? `
+                ${canManage ? `
                   <div class="ds-dots-wrap" style="position:relative;">
                     <button type="button" class="ws-dots-btn" onclick="toggleWsDealMenu(event, '${d.id}')" title="Vault Options">&#8942;</button>
                     ${dropOpen ? `
@@ -628,47 +1267,69 @@ function closeFindSubModal() {
         }).join("");
 
         bodyHtml = `
+          ${ndaBanner}
           <div class="ds-deals-grid">
             ${cards}
-            ${isSeller ? `
+            ${canManage ? `
               <button type="button" class="ds-deal-card ds-deal-add" onclick="createNewDealVault()">
                 <span style="width:38px;height:38px;border-radius:999px;background:#fff;border:1px solid #cbd5e1;display:inline-flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;">+</span>
                 <span style="font-size:13px;font-weight:700;">New Deal Vault</span>
               </button>
             ` : ""}
           </div>
-          ${(!p.deals || !p.deals.length) ? `<div style="margin-top:16px;font-size:13px;color:#64748b;text-align:center;">No active deals found. Restore from Trash or add a new vault.</div>` : ""}
+          ${(!p.deals || !p.deals.length) ? `<div style="margin-top:16px;font-size:13px;color:#64748b;text-align:center;">No active vaults found.${canManage ? " Restore from Trash or add a new vault." : ""}</div>` : ""}
         `;
       } else if (wsState.dealTab === "permissions") {
         const buyersText = (p.permissions && p.permissions.length)
           ? p.permissions.map(r => `${r.dealName} (${r.buyer})`).join(", ")
-          : `deals inside ${p.name}`;
-        bodyHtml = renderFourStepGuide([
-          { t: "Control View Access", d: `Choose which buyers or groups can open ${buyersText}.` },
-          { t: "Allow or Block Downloads", d: "Turn file download ON or OFF per deal vault so confidential PDFs stay view-only." },
-          { t: "Require Digital NDA", d: "Keep sensitive financial and legal folders locked until the buyer signs the NDA." },
-          { t: "Update Access Anytime", d: "Change view, download, or NDA rules for any counterparty with one click." }
-        ]);
+          : `vaults inside ${p.name}`;
+        bodyHtml = canManage
+          ? renderFourStepGuide([
+              { t: "Control View Access", d: `Choose which counterparties or groups can open ${buyersText}.` },
+              { t: "Allow or Block Downloads", d: "Turn file download ON or OFF per deal vault so confidential PDFs stay view-only." },
+              { t: "Require Digital NDA", d: "Keep sensitive financial and legal folders locked until the counterparty signs the NDA." },
+              { t: "Update Access Anytime", d: "Change view, download, or NDA rules for any participant with one click." }
+            ])
+          : renderFourStepGuide([
+              { t: "Assigned Vault Permissions", d: `Your active access scope covers ${buyersText}.` },
+              { t: "NDA Gate Status", d: `Current status: ${p.ndaStatus === "signed" ? "Digital NDA Verified — folders unlocked." : "NDA Required — sign NDA from the Target Vaults tab to unlock."}` },
+              { t: "View & Watermarked Downloads", d: "Every viewed or exported file is automatically stamped with your verified account watermark." },
+              { t: "Team Member Access", d: "Invite internal analysts or external legal counsel within your approved participant group." }
+            ]);
       } else if (wsState.dealTab === "proposals") {
         const propText = (p.proposals && p.proposals.length)
           ? p.proposals.map(pr => `${pr.firm} (${pr.status})`).join(", ")
-          : `interested buyers for ${p.name}`;
-        bodyHtml = renderFourStepGuide([
-          { t: "Receive Buyer Requests", d: `See incoming NDA clearances and deal access requests from ${propText}.` },
-          { t: "Read Request Notes", d: "Check each buyer's message and company details before granting vault entry." },
-          { t: "Approve or Decline", d: "Click Approve to unlock folders for a qualified buyer or Decline mismatched requests." },
-          { t: "Track Pending Requests", d: `The red badge (${pendingProps}) shows how many buyer proposals are waiting for your review.` }
-        ]);
+          : `counterparties for ${p.name}`;
+        bodyHtml = canManage
+          ? renderFourStepGuide([
+              { t: "Receive Counterparty Requests", d: `See incoming NDA clearances and deal access requests from ${propText}.` },
+              { t: "Read Request Notes", d: "Check each buyer or investor's profile and mandate details before granting vault entry." },
+              { t: "Approve or Decline", d: "Approve qualified participants to unlock VDR folders or decline mismatched requests." },
+              { t: "Track Pending Requests", d: `The red badge (${pendingProps}) shows how many requests are waiting for review.` }
+            ])
+          : renderFourStepGuide([
+              { t: "Expression of Interest (EOI)", d: `Track your submitted EOI & NDA clearance status (${propText}).` },
+              { t: "Confidential Teaser Review", d: "Initial no-name metrics are visible before identity disclosure." },
+              { t: "Seller / Issuer Approval", d: "Once approved, full company identity and VDR folders become accessible." },
+              { t: "Direct Q&A & Follow-Up", d: "Coordinate diligence questions directly inside the Deal Room." }
+            ]);
       } else if (wsState.dealTab === "bidding") {
         const bidText = (p.bids && p.bids.length)
           ? p.bids.map(b => `${b.firm} — ${b.amount} (${b.state})`).join("; ")
           : `offers submitted for ${p.name}`;
-        bodyHtml = renderFourStepGuide([
-          { t: "Receive Formal Bids", d: `Review incoming IOIs and LOIs (${bidText}).` },
-          { t: "Compare Valuation & Terms", d: `Measure every offer against your ${p.valuation} asking target and ${p.ebitda} EBITDA profile.` },
-          { t: "Check Bid Status", d: "Track whether each bidder is under Reviewing, Shortlisted, NDA Gate, or Leading Bid." },
-          { t: "Select Top Bidder", d: "Advance the winning bidder into final term sheet negotiation and deal closing." }
-        ]);
+        bodyHtml = canManage
+          ? renderFourStepGuide([
+              { t: "Receive Formal Bids & Terms", d: `Review incoming IOIs, LOIs, or term sheets (${bidText}).` },
+              { t: "Compare Valuation & Structure", d: `Measure every offer against your ${p.valuation} target and ${p.ebitda} profile.` },
+              { t: "Check Counterparty Status", d: "Track whether each bidder is Reviewing, Shortlisted, NDA Gate, or Leading." },
+              { t: "Select Winning Partner", d: "Advance the top bidder or lead investor into final SPA / SHA execution." }
+            ])
+          : renderFourStepGuide([
+              { t: "Submit Binding Bid / Term Sheet", d: `Manage your active offer or term sheet (${bidText}).` },
+              { t: "Benchmark Valuation", d: `Target benchmark: ${p.valuation} · Margin/Growth profile: ${p.ebitda}.` },
+              { t: "Track Counter-Offers", d: "Review seller or promoter counter-proposals and revise cash/equity terms." },
+              { t: "Move to Closing", d: "Once shortlisted, transition into final Term Sheet and digital SPA / SHA signing." }
+            ]);
       } else {
         bodyHtml = `
           <div class="ds-sub-toolbar">
@@ -697,51 +1358,53 @@ function closeFindSubModal() {
         `;
       }
 
-      container.innerHTML = renderSculptedFrame("Deals", `
+      container.innerHTML = renderSculptedFrame(cfg.dealTabLabels.deals, `
           <aside class="ds-sidebar">
             <div>
-              <h3 class="ds-side-title">${isSeller ? "Deal Setup" : "Deal View"}</h3>
+              <h3 class="ds-side-title">${cfg.sidebarTitle}</h3>
               <div class="ds-nav-list">
                 <button type="button" onclick="setWsDealTab('deals')" class="ds-nav-btn ${wsState.dealTab === "deals" ? "active" : ""}">
                   <span class="ds-nav-left">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-                    <span>Deals</span>
+                    <span>${cfg.dealTabLabels.deals}</span>
                   </span>
                 </button>
                 <button type="button" onclick="setWsDealTab('permissions')" class="ds-nav-btn ${wsState.dealTab === "permissions" ? "active" : ""}">
                   <span class="ds-nav-left">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                    <span>Deal Permissions</span>
+                    <span>${cfg.dealTabLabels.permissions}</span>
                   </span>
                 </button>
                 <button type="button" onclick="setWsDealTab('proposals')" class="ds-nav-btn ${wsState.dealTab === "proposals" ? "active" : ""}">
                   <span class="ds-nav-left">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                    <span>Deal Proposal</span>
+                    <span>${cfg.dealTabLabels.proposals}</span>
                   </span>
                   ${pendingProps > 0 ? `<span class="ds-count-pill" style="background:#ef4444;color:#fff;">${pendingProps}</span>` : ""}
                 </button>
                 <button type="button" onclick="setWsDealTab('bidding')" class="ds-nav-btn ${wsState.dealTab === "bidding" ? "active" : ""}">
                   <span class="ds-nav-left">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                    <span>Bidding Details</span>
+                    <span>${cfg.dealTabLabels.bidding}</span>
                   </span>
                 </button>
               </div>
             </div>
 
             <div class="ds-nav-list" style="padding-top:16px;border-top:1px solid #f1f5f9;">
-              <button type="button" onclick="setWsDealTab('trash')" class="ds-nav-btn ${wsState.dealTab === "trash" ? "active" : ""}">
-                <span class="ds-nav-left">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
-                  <span>Trash</span>
-                </span>
-                ${trashCount > 0 ? `<span class="ds-count-pill" style="background:#f1f5f9;color:#475569;">${trashCount}</span>` : ""}
-              </button>
+              ${canManage ? `
+                <button type="button" onclick="setWsDealTab('trash')" class="ds-nav-btn ${wsState.dealTab === "trash" ? "active" : ""}">
+                  <span class="ds-nav-left">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                    <span>Trash</span>
+                  </span>
+                  ${trashCount > 0 ? `<span class="ds-count-pill" style="background:#f1f5f9;color:#475569;">${trashCount}</span>` : ""}
+                </button>
+              ` : ""}
               <button type="button" onclick="backToWorkspaceView()" class="ds-nav-btn danger">
                 <span class="ds-nav-left">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                  <span>Logout</span>
+                  <span>Back to Workspace</span>
                 </span>
               </button>
             </div>
@@ -751,7 +1414,7 @@ function closeFindSubModal() {
             <div class="ds-topbar">
               <button id="wsBackToWorkspaceBtn" type="button" onclick="backToWorkspaceView()" class="ds-back-btn">
                 <span class="ds-back-circle">&times;</span>
-                <span>Close Deal Setup</span>
+                <span>${cfg.closeBtnText}</span>
               </button>
             </div>
 
@@ -759,15 +1422,21 @@ function closeFindSubModal() {
               <div class="ds-card-head">
                 <div class="ds-title-group">
                   <h3 id="dsProjectTitle" class="ds-proj-title">${p.name}</h3>
-                  <span class="ds-badge-green">${isSeller ? "Deal Setup" : "Deal View"}</span>
+                  <span class="ds-badge-green">${cfg.badgeLabel}</span>
                 </div>
 
                 <div class="ds-head-controls">
-                  <select class="ds-status-select" onchange="updateWsProjectSetupStatus(this.value)">
-                    <option value="Active" ${p.setupStatus === "Active" ? "selected" : ""}>Active</option>
-                    <option value="Preparation" ${p.setupStatus === "Preparation" ? "selected" : ""}>Preparation</option>
-                    <option value="Inactive" ${p.setupStatus === "Inactive" ? "selected" : ""}>Inactive</option>
-                  </select>
+                  ${canManage ? `
+                    <select class="ds-status-select" onchange="updateWsProjectSetupStatus(this.value)">
+                      <option value="Active" ${p.setupStatus === "Active" ? "selected" : ""}>Active</option>
+                      <option value="Preparation" ${p.setupStatus === "Preparation" ? "selected" : ""}>Preparation</option>
+                      <option value="Inactive" ${p.setupStatus === "Inactive" ? "selected" : ""}>Inactive</option>
+                    </select>
+                  ` : `
+                    <span class="ds-badge-green" style="background:${p.ndaStatus === "signed" ? "#ecfdf5" : "#fffbeb"};color:${p.ndaStatus === "signed" ? "#047857" : "#b45309"};">
+                      ${p.ndaStatus === "signed" ? "✓ NDA Signed" : "NDA Required"}
+                    </span>
+                  `}
 
                   <div class="ds-storage-box">
                     <span style="width:32px;height:32px;border-radius:999px;background:#f4f7f9;color:#008f70;display:inline-flex;align-items:center;justify-content:center;">
@@ -784,7 +1453,7 @@ function closeFindSubModal() {
                     </div>
                   </div>
 
-                  <button type="button" onclick="setWsDealTab('permissions')" class="ds-cog-btn" title="Deal Permissions">
+                  <button type="button" onclick="setWsDealTab('permissions')" class="ds-cog-btn" title="${cfg.dealTabLabels.permissions}">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                   </button>
                 </div>
@@ -803,11 +1472,21 @@ function closeFindSubModal() {
       if (wsView) wsView.style.display = "block";
       if (dsView) dsView.style.display = isDealSetup ? "block" : "none";
 
-      const isSeller = wsState.role === "seller";
+      const cfg = getRoleConfig();
+      const projects = getWsProjects();
+      const canManage = cfg.canManage;
+
       const orgTitle = document.getElementById("wsOrgTitle");
-      if (orgTitle) orgTitle.textContent = "Workspace";
+      if (orgTitle) orgTitle.textContent = `${cfg.label} Workspace`;
+      const orgSubtitle = document.getElementById("wsOrgSubtitle");
+      if (orgSubtitle) orgSubtitle.textContent = cfg.subtitle;
+
       const createBtn = document.getElementById("wsCreateBtn");
-      if (createBtn) createBtn.style.display = isSeller ? "inline-flex" : "none";
+      if (createBtn) {
+        createBtn.style.display = "inline-flex";
+        const spanEl = createBtn.querySelector("span");
+        if (spanEl) spanEl.textContent = cfg.createLabel;
+      }
 
       const tabs = ["All", "Approved", "Pending", "Rejected", "NDA Required"];
       const getMatches = (p, tab) => {
@@ -819,11 +1498,11 @@ function closeFindSubModal() {
       };
 
       document.getElementById("wsFilterTabs").innerHTML = tabs.map(tab => {
-        const cnt = wsProjects.filter(p => getMatches(p, tab)).length;
+        const cnt = projects.filter(p => getMatches(p, tab)).length;
         return `<button type="button" onclick="setWsFilter('${tab}')" class="ws-tab ${wsState.filter === tab ? "active" : ""}">${tab} <span style="opacity:0.65;font-size:11px;">(${cnt})</span></button>`;
       }).join("");
 
-      const filtered = wsProjects.filter(p => getMatches(p, wsState.filter));
+      const filtered = projects.filter(p => getMatches(p, wsState.filter));
       if (filtered.length && !filtered.some(p => p.id === wsState.selectedId)) {
         wsState.selectedId = filtered[0].id;
       }
@@ -850,13 +1529,13 @@ function closeFindSubModal() {
                     </div>
                     <div style="display:flex;align-items:center;gap:6px;">
                       <span class="ws-status-pill ${statusCls}">&bull; ${statusLabel}</span>
-                      ${isSeller ? `
+                      ${canManage ? `
                         <div class="ws-dots-wrap" style="position:relative;">
                           <button type="button" class="ws-dots-btn" onclick="toggleWsMenu(event, '${p.id}')" title="Project Options">&#8942;</button>
                           ${showMenu ? `
                             <div class="ws-dots-menu">
-                              <button type="button" class="ws-dots-item" onclick="event.stopPropagation(); openWsDealSetup('${p.id}');">Open Deal Setup</button>
-                              <button type="button" class="ws-dots-item danger" onclick="deleteWsProject(event, '${p.id}')">Delete Project</button>
+                              <button type="button" class="ws-dots-item" onclick="event.stopPropagation(); openWsDealSetup('${p.id}');">${cfg.openBtnText}</button>
+                              <button type="button" class="ws-dots-item danger" onclick="deleteWsProject(event, '${p.id}')">Delete</button>
                             </div>
                           ` : ""}
                         </div>
@@ -868,7 +1547,7 @@ function closeFindSubModal() {
 
                 <div class="ws-card-foot">
                   <div>
-                    <span class="ws-card-meta-lbl">Deals</span>
+                    <span class="ws-card-meta-lbl">${cfg.dealTabLabels.deals}</span>
                     <span class="ws-card-meta-val">${p.currentDeals}</span>
                   </div>
                   <div>
@@ -878,14 +1557,14 @@ function closeFindSubModal() {
                 </div>
 
                 <button type="button" onclick="event.stopPropagation(); ${selected ? "backToWorkspaceView()" : `openWsDealSetup('${p.id}')`};" class="ws-card-btn ${selected ? "is-open" : ""}">
-                  <span>${selected ? "Viewing Below" : "Open Deal Setup"}</span>
+                  <span>${selected ? "Viewing Below" : cfg.openBtnText}</span>
                   <span class="ws-card-btn-arrow">${selected ? "&darr;" : "&rarr;"}</span>
                 </button>
               </div>`;
           }).join("")
-        : `<div style="grid-column:1/-1;padding:36px;text-align:center;background:#ffffff;border:1px dashed #cbd5e1;border-radius:12px;color:#64748b;font-size:13.5px;">No projects match the "${wsState.filter}" tab.</div>`;
+        : `<div style="grid-column:1/-1;padding:36px;text-align:center;background:#ffffff;border:1px dashed #cbd5e1;border-radius:12px;color:#64748b;font-size:13.5px;">No ${cfg.label.toLowerCase()} items match the "${wsState.filter}" tab.</div>`;
 
-      const activeProj = wsProjects.find(p => p.id === wsState.selectedId) || filtered[0] || wsProjects[0];
+      const activeProj = projects.find(p => p.id === wsState.selectedId) || filtered[0] || projects[0];
       if (!activeProj) {
         if (isDealSetup && dsView) dsView.innerHTML = "";
         return;
@@ -897,7 +1576,12 @@ function closeFindSubModal() {
 
     document.querySelectorAll('.close,.close2').forEach((b) => (b.onclick = () => dialog.close()));
     const onDocKeydown = (e) => { if (e.key === 'Escape') closeFindSubModal(); };
+    const onWsRoleSync = (e) => {
+      if (e.detail?.source === 'ws') return;
+      if (e.detail?.role) setWsRole(e.detail.role, false);
+    };
   document.addEventListener('keydown', onDocKeydown);
+  window.addEventListener('dms-role-changed', onWsRoleSync);
     renderWorkspaceSection();
 
   window.closeFindSubModal = closeFindSubModal;
@@ -933,6 +1617,7 @@ function closeFindSubModal() {
     clearInterval(mosaicTimer);
     document.removeEventListener('click', onDocClick);
     document.removeEventListener('keydown', onDocKeydown);
+    window.removeEventListener('dms-role-changed', onWsRoleSync);
     try { delete window.closeFindSubModal; } catch (_) {}
     try { delete window.setWsRole; } catch (_) {}
     try { delete window.setWsFilter; } catch (_) {}
