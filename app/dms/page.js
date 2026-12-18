@@ -297,16 +297,16 @@ export default function DMSLanding() {
   return (
     <main className="overflow-x-hidden relative w-full bg-white">
       {/* Navigation */}
-      <nav className="fixed top-0 left-0 w-full bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-100 z-50 py-3.5 pl-3 sm:pl-4 lg:pl-6 pr-4 sm:pr-6 lg:pr-8 flex justify-between items-center">
-        <div className="flex items-center gap-4 lg:gap-5 xl:gap-7 2xl:gap-9 min-w-0">
-          <div className="text-xl md:text-2xl font-bold text-gray-800 flex-shrink-0">
+      <nav className="fixed top-0 left-0 w-full bg-white/95 backdrop-blur-md shadow-sm border-b border-gray-100 z-50 py-3 px-4 2xl:px-7 flex justify-between items-center gap-3">
+        <div className="flex items-center gap-3 2xl:gap-6">
+          <div className="text-lg xl:text-[19px] 2xl:text-2xl font-bold text-gray-800 flex-shrink-0 whitespace-nowrap">
             <Link href="/" className="flex items-center">
-              <i className="fas fa-shield-alt text-[var(--brand)] mr-2.5"></i>
+              <i className="fas fa-shield-alt text-[var(--brand)] mr-1.5 2xl:mr-2.5"></i>
               <span>Secure DMS</span>
             </Link>
           </div>
 
-          <div className="hidden lg:flex items-center gap-3.5 lg:gap-4 xl:gap-6 2xl:gap-8 text-[13.5px] lg:text-[14px] xl:text-[15px] 2xl:text-[15.5px]">
+          <div className="hidden xl:flex items-center gap-2.5 2xl:gap-6 text-[12.5px] 2xl:text-[15px]">
             {/* Products Dropdown */}
             <div className="relative group">
               <button
@@ -319,7 +319,7 @@ export default function DMSLanding() {
 
               <div className="absolute top-full left-0 pt-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 w-72">
                 <div className="bg-white rounded-2xl shadow-[0_12px_45px_rgba(0,0,0,0.12)] border border-[#e2e8f0] py-2 w-full">
-                  <Link href="/" className="flex items-center px-4 py-3 hover:bg-gray-50 transition-colors group/item">
+                  <a href="https://project-vdr-xi.vercel.app/" className="flex items-center px-4 py-3 hover:bg-gray-50 transition-colors group/item">
                     <div className="w-10 h-10 rounded-full bg-[var(--brand)]/10 text-[var(--brand)] flex items-center justify-center mr-3 group-hover/item:scale-110 transition-transform">
                       <FaServer />
                     </div>
@@ -327,7 +327,7 @@ export default function DMSLanding() {
                       <div className="font-semibold text-gray-800 group-hover/item:text-[var(--brand)]">Virtual Data Room</div>
                       <div className="text-xs text-gray-500">Secure document sharing</div>
                     </div>
-                  </Link>
+                  </a>
                   <Link href="/dms" className="flex items-center px-4 py-3 hover:bg-gray-50 transition-colors border-t border-gray-50 group/item">
                     <div className="w-10 h-10 rounded-full bg-[var(--brand)]/10 text-[var(--brand)] flex items-center justify-center mr-3 group-hover/item:scale-110 transition-transform">
                       <FaBriefcase />
@@ -340,6 +340,14 @@ export default function DMSLanding() {
                 </div>
               </div>
             </div>
+
+            {/* Marketplace */}
+            <Link
+              href="/dms/marketing"
+              className="font-semibold text-[#283244] hover:text-[#2563eb] transition-colors py-2 whitespace-nowrap cursor-pointer"
+            >
+              Marketplace
+            </Link>
 
             {/* 1. Owners Dropdown (img 1) */}
             <div className="relative group">
@@ -556,15 +564,15 @@ export default function DMSLanding() {
           </div>
         </div>
 
-        <div className="hidden lg:flex gap-2.5 xl:gap-3 items-center justify-end ml-3 xl:ml-5 flex-shrink-0">
-          <Link href="/dms/login" className="btn-bo-hover px-4 py-2 xl:px-5 xl:py-2 text-xs xl:text-sm border-2 border-[var(--brand)] text-[var(--brand)] rounded-full font-semibold transition-all duration-700 whitespace-nowrap">Sign In</Link>
-          <Link href="/dms/register" className="btn-bo-hover px-4 py-2 xl:px-5 xl:py-2 text-xs xl:text-sm border-2 border-[var(--brand)] text-[var(--brand)] rounded-full font-semibold transition-all duration-700 whitespace-nowrap bg-[var(--brand)]/5">Get Started</Link>
+        <div className="hidden xl:flex gap-2 2xl:gap-3 items-center justify-end flex-shrink-0">
+          <Link href="/dms/login" className="btn-bo-hover px-3 py-1.5 2xl:px-5 2xl:py-2 text-xs xl:text-[12.5px] 2xl:text-sm border-2 border-[var(--brand)] text-[var(--brand)] rounded-full font-semibold transition-all duration-700 whitespace-nowrap">Sign In</Link>
+          <Link href="/dms/register" className="btn-bo-hover px-3 py-1.5 2xl:px-5 2xl:py-2 text-xs xl:text-[12.5px] 2xl:text-sm border-2 border-[var(--brand)] text-[var(--brand)] rounded-full font-semibold transition-all duration-700 whitespace-nowrap bg-[var(--brand)]/5">Get Started</Link>
         </div>
 
         <button
           aria-label={isMobileMenuOpen ? "Close navigation" : "Open navigation"}
           aria-expanded={isMobileMenuOpen}
-          className="min-h-11 min-w-11 grid place-items-center lg:hidden text-2xl text-[var(--brand)] focus:outline-none"
+          className="min-h-11 min-w-11 grid place-items-center xl:hidden text-2xl text-[var(--brand)] focus:outline-none"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
         >
           {isMobileMenuOpen ? <FaTimes /> : <FaBars />}
@@ -573,7 +581,7 @@ export default function DMSLanding() {
 
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="fixed top-[68px] left-0 w-full bg-white shadow-md z-40 flex flex-col p-6 lg:hidden gap-4 border-t border-gray-100 animate-fade-in max-h-[calc(100dvh-68px)] overflow-y-auto">
+        <div className="fixed top-[64px] left-0 w-full bg-white shadow-md z-40 flex flex-col p-6 xl:hidden gap-4 border-t border-gray-100 animate-fade-in max-h-[calc(100dvh-64px)] overflow-y-auto">
           <div className="flex flex-col gap-2">
             {/* Products Mobile Accordion */}
             <div>
@@ -587,15 +595,23 @@ export default function DMSLanding() {
               </button>
               {mobileExpanded.products && (
                 <div className="flex flex-col gap-2 pl-4 py-2 animate-fade-in border-l-2 border-blue-100 ml-3">
-                  <Link href="/" className="flex items-center px-4 py-2 text-gray-600 hover:text-[var(--brand)] font-medium" onClick={() => setIsMobileMenuOpen(false)}>
+                  <a href="https://project-vdr-xi.vercel.app/" className="flex items-center px-4 py-2 text-gray-600 hover:text-[var(--brand)] font-medium" onClick={() => setIsMobileMenuOpen(false)}>
                     <FaServer className="mr-3 text-[var(--brand)]" /> Virtual Data Room
-                  </Link>
+                  </a>
                   <Link href="/dms" className="flex items-center px-4 py-2 text-gray-600 hover:text-[var(--brand)] font-medium" onClick={() => setIsMobileMenuOpen(false)}>
                     <FaBriefcase className="mr-3 text-[var(--brand)]" /> Deal Management System
                   </Link>
                 </div>
               )}
             </div>
+
+            <Link
+              href="/dms/marketing"
+              className="w-full px-5 py-3 font-semibold text-gray-700 bg-gray-50 rounded-lg hover:text-[var(--brand)] transition-colors text-left"
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Marketplace
+            </Link>
 
             {/* Owners Mobile Accordion */}
             <div>
