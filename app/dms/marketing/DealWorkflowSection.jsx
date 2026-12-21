@@ -250,21 +250,6 @@ export default function DealWorkflowSection() {
           </button>
         ))}
       </div>
-
-      <div className="dj-controls">
-        <button type="button" id="dj-prev" aria-label="Previous card">
-          ←
-        </button>
-        <span className="dj-count" aria-live="polite">
-          01 / 06
-        </span>
-        <button type="button" id="dj-next" aria-label="Next card">
-          →
-        </button>
-        <button type="button" className="dj-pause" id="dj-pause">
-          Pause
-        </button>
-      </div>
     </section>
   );
 }

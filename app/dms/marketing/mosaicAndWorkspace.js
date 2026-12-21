@@ -1,16 +1,158 @@
 /* Extracted faithfully from la.html mosaic, navigation & workspace sections */
 export function initMosaicAndWorkspace() {
-const data=[['Buy','Acquire verified SMEs & growth businesses.','overview','Access verified SME acquisition opportunities across India’s mid-market, review confidential teasers, and connect directly with sellers.'],['Sell','Exit confidentially to verified buyers.','workspace','Create a confidential no-name listing, reach serious strategic acquirers and PE buyers, and manage due diligence in a secure data room.'],['Investor','Deploy capital into high-growth SMEs.','buyers','Connect with growth-stage SMEs and founders seeking equity, strategic partnerships, or structured capital investments.'],['Fund Raiser','Raise equity, debt or growth capital.','opportunities','Reach angels, PE funds, HNIs and NBFCs actively deploying growth capital into Indian SMEs.'],['Consultant','Advise mandates & close M&A deals.','tracks','Source live M&A and fundraising mandates, represent buyers or sellers, and build your pipeline on a verified deal network.']];
-const panel=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#fff" stroke="#c6d7eb"/>`;const lines=(x,y)=>`<path d="M${x} ${y}h70m-70 13h48m-48 13h60" stroke="#b4c6dc" stroke-width="6" stroke-linecap="round"/>`;const avatar=(x,y)=>`<circle cx="${x}" cy="${y}" r="20" fill="#d5e6ff"/><circle cx="${x}" cy="${y-5}" r="7" fill="#4778c8"/><path d="M${x-12} ${y+11}q12-20 24 0" fill="#4778c8"/>`;
-const art=[
-  panel(30,22,190,142)+`<rect x="52" y="42" width="52" height="104" rx="6" fill="#3273d3"/><rect x="114" y="64" width="44" height="82" rx="6" fill="#7aa8ec"/><path d="M66 60h10m14 0h10m-34 20h10m14 0h10m-34 20h10m14 0h10" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="222" cy="126" r="28" fill="#fff" stroke="#245cb8" stroke-width="6"/><path d="M212 126l7 7 14-15" fill="none" stroke="#245cb8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
-  panel(28,18,224,146)+`<rect x="44" y="34" width="128" height="18" rx="6" fill="#153a70"/>`+lines(44,72)+`<rect x="44" y="118" width="84" height="24" rx="12" fill="#2563eb"/><circle cx="216" cy="112" r="28" fill="#eaf3ff" stroke="#3273d3" stroke-width="4"/><path d="M206 112v-6a10 10 0 0 1 20 0v6" fill="none" stroke="#153a70" stroke-width="4"/><rect x="200" y="112" width="32" height="22" rx="5" fill="#153a70"/>`,
-  panel(30,20,220,150)+`<path d="M55 140V100h25v40m15 0V75h25v65m15 0V50h25v90" stroke="#4778db" stroke-width="13" fill="none"/><circle cx="207" cy="78" r="24" fill="none" stroke="#b7c9ef" stroke-width="12"/><path d="M207 54a24 24 0 0 1 24 24" fill="none" stroke="#3564ce" stroke-width="12"/>`,
-  panel(25,25,245,142)+`<path d="M52 130L98 104 142 114 188 66 238 44" stroke="#3674d7" stroke-width="7" fill="none" stroke-linecap="round"/>`+[[52,130],[98,104],[142,114],[188,66],[238,44]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="#3674d7" stroke="white" stroke-width="3"/>`).join('')+`<circle cx="236" cy="134" r="22" fill="#f4b51c"/><text x="236" y="141" text-anchor="middle" font-size="22" font-weight="800" fill="#10294a">₹</text>`,
-  panel(28,40,130,120)+panel(145,15,130,120)+avatar(92,78)+avatar(210,53)+lines(50,115)+lines(168,90)+`<circle cx="248" cy="138" r="22" fill="#2777d5"/><path d="M238 138l7 7 13-15" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`
+const data=[
+  {
+    id:'Buy',
+    role:'buy',
+    title:'Buy',
+    subtitle:'Verified SME Acquisitions',
+    desc:'Browse vetted SME targets, inspect teasers, and run diligence securely.',
+    cta:'Open Buy →'
+  },
+  {
+    id:'Sell',
+    role:'sell',
+    title:'Sell',
+    subtitle:'Confidential Business Exits',
+    desc:'Publish no-name teasers and control buyer access under digital NDA.',
+    cta:'Open Sell →'
+  },
+  {
+    id:'Investor',
+    role:'investor',
+    title:'Investor',
+    subtitle:'Growth Equity Deployment',
+    desc:'Discover profitable SMEs with standardized metrics and deal terms.',
+    cta:'Open Investor →'
+  },
+  {
+    id:'Fund Raiser',
+    role:'fundraiser',
+    title:'Fund Raiser',
+    subtitle:'Equity & Debt Capital',
+    desc:'Raise capital from verified angels, PE funds, and NBFC lenders.',
+    cta:'Open Fund Raiser →'
+  },
+  {
+    id:'Consultant',
+    role:'consultant',
+    title:'Consultant',
+    subtitle:'M&A Mandate Advisory',
+    desc:'Manage client mandates and close deals faster with full audit trails.',
+    cta:'Open Consultant →'
+  }
 ];
-const grid=document.querySelector('#mosaic');if(!grid)return ()=>{};grid.innerHTML='';data.forEach((d,i)=>{if(i===4)grid.insertAdjacentHTML('beforeend','<section class="hero"><div><h2>Sell, Buy or Raise Funds<br />for Indian SMEs</h2><button class="primary" data-open="Find Opportunities">Explore M&amp;A Marketplace</button></div></section>');grid.insertAdjacentHTML('beforeend',`<button class="tile ${d[2]}" data-open="${d[0]}"><h2>${d[0]}</h2><p>${d[1]}</p><span class="arrow">↗</span><svg viewBox="0 0 300 185" aria-hidden="true">${art[i]}</svg></button>`)});
-const palettes=[['#7566b6','#dceeff','#12a7cd','#bce5fa','#a99bdc','#d6e6ff','#c7d8f7'],['#c5d7fa','#87b5ed','#e0d8fa','#e5efff','#7797cf','#b7d8ee','#d8c6f1'],['#d4e8ff','#a9c6f5','#7769b5','#b9e5e6','#d6d1f8','#8ab8e9','#e1edfc']];let index=Math.floor(Math.random()*palettes.length);function paint(){document.querySelectorAll('.tile').forEach((t,i)=>{const c=palettes[index][i];t.style.setProperty('--bg',c);const n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;t.style.setProperty('--ink',(.299*r+.587*g+.114*b)<140?'#fff':'#10294a')});try{sessionStorage.setItem('palette',index)}catch(e){}}let flipping=false;let round=0;const slots=[...document.querySelectorAll('.tile')];function swapContent(a,b){const html=a.innerHTML,name=a.dataset.open;a.innerHTML=b.innerHTML;a.dataset.open=b.dataset.open;b.innerHTML=html;b.dataset.open=name;}let direction=0; const directions=[["X",90],["Y",-90],["X",-90],["Y",90]]; async function flipPair(a,b){const [axis,angle]=directions[direction++%directions.length]; const turn=(deg)=>`perspective(1000px) rotate${axis}(${deg}deg)`;if(matchMedia('(prefers-reduced-motion: reduce)').matches){swapContent(a,b);return;}const out=[a,b].map(t=>t.animate([{transform:turn(0)},{transform:turn(angle)}],{duration:300,fill:'forwards',easing:'ease-in'}));await Promise.all(out.map(x=>x.finished));swapContent(a,b);[a,b].forEach(t=>{const i=slots.indexOf(t),c=palettes[index][i],n=parseInt(c.slice(1),16);t.style.setProperty('--bg',c);t.style.setProperty('--ink',(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))<140?'#fff':'#10294a')});out.forEach(x=>x.cancel());await Promise.all([a,b].map(t=>t.animate([{transform:turn(-angle)},{transform:turn(0)}],{duration:360,easing:'ease-out'}).finished));}async function next(){if(flipping)return;flipping=true;index=(index+1)%palettes.length;const patterns=[[[0,4],[3,2]],[[0,2],[1,4]],[[1,3],[2,0]]];try{for(const [a,b] of patterns[round++%patterns.length]){await flipPair(slots[a],slots[b]);await new Promise(r=>setTimeout(r,180));}paint();}finally{flipping=false;}}let mosaicDestroyed=false;paint();const mosaicTimer=setInterval(()=>{if(!mosaicDestroyed)next();},5500);const dialog=document.querySelector('#detail');const onDocClick=e=>{if(!e.target.closest('.ws-dots-wrap')){if(typeof wsState!=='undefined'&&wsState.openMenuId){wsState.openMenuId=null;renderWorkspaceSection();}}if(!e.target.closest('.ds-dots-wrap')){if(typeof wsState!=='undefined'&&wsState.openDealDropId){wsState.openDealDropId=null;renderWorkspaceSection();}}const b=e.target.closest('[data-open]');if(!b)return;const name=b.dataset.open;if(name==='My Workspace'||name==='Create Listing'){const wsEl=document.getElementById('workspaceSection');if(wsEl&&wsEl.scrollIntoView)wsEl.scrollIntoView({behavior:'smooth',block:'start'});if(name==='Create Listing'&&typeof openWsCreateModal==='function')openWsCreateModal();return;}if(name==='Find Opportunities'){const gbEl=document.getElementById('global-buyers');if(gbEl&&gbEl.scrollIntoView)gbEl.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return;}document.querySelector('#dt').textContent=name;document.querySelector('#dd').textContent=data.find(d=>d[0]===name)?.[3]||'Create a confidential business listing to connect with verified buyers and investors.';const wsBtn=document.getElementById('detailWsBtn');const roleMap={Buy:'buy',Sell:'sell',Investor:'investor','Fund Raiser':'fundraiser',Consultant:'consultant'};if(wsBtn){const mappedRole=roleMap[name];if(mappedRole){wsBtn.style.display='inline-flex';wsBtn.textContent=`Open ${name} Workspace →`;wsBtn.onclick=()=>{dialog.close();setWsRole(mappedRole);const wsEl=document.getElementById('workspaceSection');if(wsEl&&wsEl.scrollIntoView)wsEl.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};}else{wsBtn.style.display='none';}}dialog.showModal()};
+const roleLogos=[
+  `<svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="6" y="10" width="11" height="19" rx="2" fill="#0f294a"/><rect x="19" y="15" width="9" height="14" rx="2" fill="#3149d6"/><path d="M9.5 14.5h4M9.5 18.5h4M9.5 22.5h4" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/><circle cx="26.5" cy="11.5" r="5.5" fill="#ffffff" stroke="#3149d6" stroke-width="1.8"/><path d="M24.2 11.5l1.6 1.6 3.1-3.3" stroke="#3149d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  `<svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="7" y="8" width="16" height="20" rx="3" fill="#eef3ff" stroke="#0f294a" stroke-width="2"/><path d="M11 13.5h8M11 17.5h6M11 21.5h4" stroke="#3149d6" stroke-width="1.8" stroke-linecap="round"/><circle cx="24" cy="23" r="6.5" fill="#0f294a"/><path d="M21.5 22v-1.3a2.5 2.5 0 0 1 5 0V22" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/><rect x="20.5" y="22" width="7" height="5" rx="1.2" fill="#ffffff"/></svg>`,
+  `<svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M8 27v-7M14 27V15M20 27v-9M26 27V10" stroke="#0f294a" stroke-width="3.2" stroke-linecap="round"/><path d="M7 15l7-5 6 3 7-6" stroke="#3149d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27" cy="7" r="2.3" fill="#3149d6"/></svg>`,
+  `<svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M7 23l6.5-5 4.5 2.5L26.5 11" stroke="#3149d6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.5 11h5v5" stroke="#3149d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24.5" r="7" fill="#0f294a"/><text x="24" y="28" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">₹</text></svg>`,
+  `<svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle cx="13.5" cy="12" r="4" fill="#0f294a"/><path d="M7.5 24.5c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5" stroke="#0f294a" stroke-width="2.2" stroke-linecap="round"/><circle cx="23.5" cy="13.5" r="3.4" fill="#3149d6"/><path d="M19.5 24.5c.4-2.5 2.3-4.2 4.8-4.2 2.2 0 4 1.3 4.5 3.4" stroke="#3149d6" stroke-width="2" stroke-linecap="round"/><circle cx="26.5" cy="24.5" r="4.5" fill="#16a34a"/><path d="M24.6 24.5l1.3 1.3 2.5-2.6" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+];
+const chevronSvg=`<svg class="rc-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7.5L10 12l4.5-4.5"/></svg>`;
+
+const grid=document.querySelector('#mosaic');if(!grid)return ()=>{};
+grid.innerHTML=`
+  <div class="hero-backdrop" aria-hidden="true">
+    <svg class="hero-wave-svg hero-chart-svg" viewBox="0 0 1440 220" fill="none" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="heroGrowthFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0066eb" stop-opacity="0.34" />
+          <stop offset="65%" stop-color="#0052cc" stop-opacity="0.14" />
+          <stop offset="100%" stop-color="#041538" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="heroGrowthStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#005be0" />
+          <stop offset="50%" stop-color="#006ef6" />
+          <stop offset="100%" stop-color="#38bdf8" />
+        </linearGradient>
+      </defs>
+      <path
+        class="hero-chart-area"
+        d="M-8,212 L60,194 L130,200 L205,166 L280,178 L360,142 L435,152 L515,108 L580,160 L660,98 L735,104 L810,62 L885,74 L955,118 L1030,134 L1110,48 L1185,24 L1265,56 L1350,34 L1412,26 L1448,20 L1448,220 L-8,220 Z"
+        fill="url(#heroGrowthFill)"
+      />
+      <line
+        class="hero-chart-ref"
+        x1="0"
+        y1="26"
+        x2="1440"
+        y2="26"
+        stroke="#93c5fd"
+        stroke-opacity="0.45"
+        stroke-width="1"
+      />
+      <path
+        class="hero-chart-line"
+        pathLength="1"
+        d="M-8,212 L60,194 L130,200 L205,166 L280,178 L360,142 L435,152 L515,108 L580,160 L660,98 L735,104 L810,62 L885,74 L955,118 L1030,134 L1110,48 L1185,24 L1265,56 L1350,34 L1412,26 L1448,20"
+        stroke="url(#heroGrowthStroke)"
+        stroke-width="5.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </div>
+  <div class="hero-inner">
+    <section class="hero hero-top">
+      <h1>Sell, Buy or Raise Funds<br />for Indian SMEs</h1>
+      <p>End-to-end M&amp;A advisory, confidential exits, and growth capital — tailored to Indian mid-market business goals.</p>
+      <div class="hero-cta-row">
+        <button class="primary hero-cta" type="button" data-open="Find Opportunities">Explore M&amp;A Marketplace</button>
+      </div>
+    </section>
+
+    <section class="role-cards-grid" id="role-cards-grid" aria-label="Marketplace Roles">
+      ${data.map((d,i)=>`
+        <article class="rc-card" data-role-card="${d.id}">
+          <div class="rc-badge" aria-hidden="true">${roleLogos[i]}</div>
+          <button class="rc-trigger" type="button" aria-expanded="false" aria-controls="rc-panel-${i}">
+            <span class="rc-title">${d.title}</span>
+            <span class="rc-subtitle">${d.subtitle}</span>
+            ${chevronSvg}
+          </button>
+          <div class="rc-collapse" id="rc-panel-${i}">
+            <div class="rc-collapse-inner">
+              <p class="rc-desc">${d.desc}</p>
+              <div class="rc-actions">
+                <button class="rc-ws-btn" type="button" data-open-ws="${d.role}">${d.cta}</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `).join('')}
+    </section>
+  </div>
+`;
+let mosaicDestroyed=false;
+const mosaicTimer=null;
+const rcGrid=document.getElementById('role-cards-grid');
+if(rcGrid){
+  rcGrid.addEventListener('click',e=>{
+    const wsAction=e.target.closest('[data-open-ws]');
+    if(wsAction){
+      e.stopPropagation();
+      const targetRole=wsAction.dataset.openWs;
+      if(typeof setWsRole==='function'&&targetRole)setWsRole(targetRole);
+      const wsEl=document.getElementById('workspaceSection');
+      if(wsEl&&wsEl.scrollIntoView)wsEl.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+      return;
+    }
+    const card=e.target.closest('.rc-card');
+    if(!card)return;
+    const trigger=card.querySelector('.rc-trigger');
+    const willOpen=!card.classList.contains('is-open');
+    rcGrid.querySelectorAll('.rc-card.is-open').forEach(openCard=>{
+      if(openCard!==card){
+        openCard.classList.remove('is-open');
+        openCard.querySelector('.rc-trigger')?.setAttribute('aria-expanded','false');
+      }
+    });
+    card.classList.toggle('is-open',willOpen);
+    if(trigger)trigger.setAttribute('aria-expanded',String(willOpen));
+  });
+}
+const dialog=document.querySelector('#detail');const onDocClick=e=>{if(!e.target.closest('.ws-dots-wrap')){if(typeof wsState!=='undefined'&&wsState.openMenuId){wsState.openMenuId=null;renderWorkspaceSection();}}if(!e.target.closest('.ds-dots-wrap')){if(typeof wsState!=='undefined'&&wsState.openDealDropId){wsState.openDealDropId=null;renderWorkspaceSection();}}const b=e.target.closest('[data-open]');if(!b)return;const name=b.dataset.open;if(name==='My Workspace'||name==='Create Listing'){const wsEl=document.getElementById('workspaceSection');if(wsEl&&wsEl.scrollIntoView)wsEl.scrollIntoView({behavior:'smooth',block:'start'});if(name==='Create Listing'&&typeof openWsCreateModal==='function')openWsCreateModal();return;}if(name==='Find Opportunities'){const gbEl=document.getElementById('global-buyers');if(gbEl&&gbEl.scrollIntoView)gbEl.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return;}const matched=data.find(d=>d.id===name);document.querySelector('#dt').textContent=name;document.querySelector('#dd').textContent=matched?.desc||'Create a confidential business listing to connect with verified buyers and investors.';const wsBtn=document.getElementById('detailWsBtn');const roleMap={Buy:'buy',Sell:'sell',Investor:'investor','Fund Raiser':'fundraiser',Consultant:'consultant'};if(wsBtn){const mappedRole=roleMap[name];if(mappedRole){wsBtn.style.display='inline-flex';wsBtn.textContent=`Open ${name} Workspace →`;wsBtn.onclick=()=>{dialog.close();setWsRole(mappedRole);const wsEl=document.getElementById('workspaceSection');if(wsEl&&wsEl.scrollIntoView)wsEl.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};}else{wsBtn.style.display='none';}}dialog.showModal()};
   document.addEventListener('click',onDocClick);
   document.querySelectorAll('.close,.close2').forEach(b=>b.onclick=()=>dialog.close());
 
