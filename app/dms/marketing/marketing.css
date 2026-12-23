@@ -397,7 +397,7 @@
   margin:24px 0
 }
 .eco-copy .roles span:before {
-  content:'✓ ';
+  content:'âœ“ ';
   color:#0071e3
 }
 @media(max-width:760px) {
@@ -791,7 +791,7 @@
 #bc-dialog .bc-body summary::-webkit-details-marker{display:none}
 #bc-dialog .bc-body summary:before{content:'';width:3px;height:17px;background:#1764a8;border-radius:2px}
 #bc-dialog .bc-body summary:after{content:'+';margin-left:auto;color:#1764a8;font-size:18px}
-#bc-dialog .bc-body details[open] summary:after{content:'−'}
+#bc-dialog .bc-body details[open] summary:after{content:'âˆ’'}
 #bc-dialog .bc-body details:not([open]) summary{border-bottom:0}
 #bc-dialog .bc-body details p{margin:14px 17px;color:#46566a;line-height:1.65}
 #bc-dialog .bc-facts{padding:16px;margin:0;gap:10px}
@@ -2094,3 +2094,156 @@
     .gd-sat-hud button:hover {
       background: #0071e3;
     }
+
+
+/* === Real-world Photography Mosaic Tile Visuals === */
+/* === Real-time Animations on Existing Mosaic SVGs === */
+.svg-rt-ring,
+.svg-rt-tip-ring,
+.svg-rt-badge-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: svgRtRing 2s ease-out infinite;
+}
+
+.svg-rt-windows {
+  animation: svgRtWindows 2.8s ease-in-out infinite;
+}
+.svg-rt-windows.svg-rt-delay {
+  animation-delay: 1.4s;
+}
+
+.svg-rt-scan {
+  animation: svgRtScan 2.6s ease-in-out infinite;
+}
+
+.svg-rt-btn {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: svgRtBtn 2.8s ease-in-out infinite;
+}
+
+.svg-rt-tline {
+  animation: svgRtTline 2.4s ease-in-out infinite;
+}
+.svg-rt-tl1 { animation-delay: 0s; }
+.svg-rt-tl2 { animation-delay: 0.4s; }
+.svg-rt-tl3 { animation-delay: 0.8s; }
+
+.svg-rt-orbit {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: svgRtDonut 8s linear infinite;
+}
+
+.svg-rt-shackle {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: svgRtShackle 3.4s ease-in-out infinite;
+}
+
+.svg-rt-bar {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: svgRtBar 3s ease-in-out infinite;
+}
+.svg-rt-b1 { animation-delay: 0s; }
+.svg-rt-b2 { animation-delay: 0.45s; }
+.svg-rt-b3 { animation-delay: 0.9s; }
+
+.svg-rt-donut {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: svgRtDonut 6s linear infinite;
+}
+
+.svg-rt-line {
+  stroke-dasharray: 280;
+  stroke-dashoffset: 0;
+  animation: svgRtLine 4.2s ease-in-out infinite alternate;
+}
+
+.svg-rt-coin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: svgRtCoin 2.8s ease-in-out infinite;
+}
+
+.svg-rt-sync {
+  animation: svgRtSync 1.4s linear infinite;
+}
+
+@keyframes svgRtRing {
+  0% { transform: scale(0.75); opacity: 0.55; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+@keyframes svgRtWindows {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@keyframes svgRtScan {
+  0% { transform: translateX(0); opacity: 0.25; }
+  50% { transform: translateX(86px); opacity: 0.55; }
+  100% { transform: translateX(0); opacity: 0.25; }
+}
+
+@keyframes svgRtBtn {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(0.97); }
+}
+
+@keyframes svgRtTline {
+  0%, 100% { stroke: #b4c6dc; }
+  45% { stroke: #60a5fa; }
+}
+
+@keyframes svgRtShackle {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-2.5px); }
+}
+
+@keyframes svgRtBar {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.74); }
+}
+
+@keyframes svgRtDonut {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes svgRtLine {
+  0% { stroke-dashoffset: 55; }
+  100% { stroke-dashoffset: 0; }
+}
+
+@keyframes svgRtCoin {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+@keyframes svgRtSync {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -20; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svg-rt-ring,
+  .svg-rt-tip-ring,
+  .svg-rt-badge-ring,
+  .svg-rt-windows,
+  .svg-rt-scan,
+  .svg-rt-btn,
+  .svg-rt-tline,
+  .svg-rt-orbit,
+  .svg-rt-shackle,
+  .svg-rt-bar,
+  .svg-rt-donut,
+  .svg-rt-line,
+  .svg-rt-coin,
+  .svg-rt-sync {
+    animation: none !important;
+  }
+}
