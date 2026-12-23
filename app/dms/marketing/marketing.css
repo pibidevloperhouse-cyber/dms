@@ -6192,28 +6192,28 @@
 
 @media (max-width: 900px) {
   #deal-folder-classic.wfc-folder-section {
-    min-height: auto;
-    padding: 36px 16px;
+    min-height: 520vh;
+    padding: 20px 16px 36px;
   }
 
   .wfc-sticky-stage {
-    position: relative;
-    top: auto;
-    min-height: auto;
+    position: sticky;
+    top: calc(var(--nav-h, 64px) + 42px);
+    min-height: calc(100dvh - var(--nav-h, 64px) - 52px);
   }
 
   .wfc-section-intro {
-    padding-bottom: 20px;
+    padding-bottom: 12px;
   }
 
   .wfc-folder-card {
     min-height: auto;
-    padding: 86px 16px 24px;
+    padding: 66px 14px 16px;
   }
 
   .wfc-folder-card.is-closed {
-    min-height: 240px;
-    height: 240px;
+    min-height: 225px;
+    height: 225px;
     padding: 0;
   }
 
@@ -6223,7 +6223,7 @@
 
   .wfc-folder-grid {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 10px;
   }
 
   .wfc-folder-center {
@@ -6272,53 +6272,53 @@
   }
 
   .wfc-copy-stage h3 {
-    font-size: 20px;
-    line-height: 1.25;
+    font-size: 18px;
+    line-height: 1.22;
   }
 
   .wfc-step-desc {
-    font-size: 13.5px;
-    line-height: 1.5;
+    font-size: 12.5px;
+    line-height: 1.44;
   }
 
   .wfc-art-viewport {
-    width: 140px;
-    height: 92px;
+    width: 118px;
+    height: 78px;
     margin: 0 auto;
   }
 
   .wfc-trust-list {
-    margin-top: 10px;
+    margin-top: 8px;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    gap: 6px;
     width: 100%;
   }
 
   .wfc-trust-icon {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
   }
 
   .wfc-trust-label {
-    font-size: 10.5px;
-    line-height: 1.25;
+    font-size: 10px;
+    line-height: 1.2;
     max-width: 100%;
   }
 
   .wfc-stage-highlights {
     grid-template-columns: 1fr;
-    gap: 8px;
-    margin-top: 14px;
+    gap: 6px;
+    margin-top: 10px;
   }
 
   .wfc-highlight-card {
-    padding: 11px 14px;
+    padding: 9px 12px;
     text-align: left;
   }
 
   .wfc-dots {
-    margin-top: 16px;
+    margin-top: 12px;
     justify-content: center;
   }
 

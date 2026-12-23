@@ -70,8 +70,20 @@ export default function DealFolderClassic() {
   const sectionRef = useRef(null);
   const manualClosedRef = useRef(false);
   const prevZoneRef = useRef("above");
+  const isOpenRef = useRef(false);
+  const activeIdxRef = useRef(0);
+  const lastStepAtRef = useRef(0);
+  const goToStepRef = useRef(null);
   const exitTimerRef = useRef(null);
   const enterTimerRef = useRef(null);
+
+  useEffect(() => {
+    isOpenRef.current = isOpen;
+  }, [isOpen]);
+
+  useEffect(() => {
+    activeIdxRef.current = activeIdx;
+  }, [activeIdx]);
 
   const goToStep = useCallback(
     (nextIndex) => {
@@ -92,6 +104,8 @@ export default function DealFolderClassic() {
     },
     [activeIdx, animPhase]
   );
+
+  goToStepRef.current = goToStep;
 
   const handleOpenFolder = useCallback(() => {
     if (exitTimerRef.current) clearTimeout(exitTimerRef.current);
@@ -129,7 +143,7 @@ export default function DealFolderClassic() {
       const progress = Math.min(1, Math.max(0, -rect.top / stickyTravel));
 
       const isMobile = (window.innerWidth || 1200) <= 900;
-      const openThreshold = isMobile ? vh * 0.42 : 95;
+      const openThreshold = isMobile ? vh * 0.78 : 95;
       const newsEl = document.getElementById("today-news");
       const newsTop = newsEl ? newsEl.getBoundingClientRect().top : Infinity;
       const inTodayNews = newsTop <= (isMobile ? vh * 0.45 : vh * 0.65);
@@ -140,7 +154,8 @@ export default function DealFolderClassic() {
       } else if (inTodayNews) {
         zone = "closing";
       } else if (isMobile) {
-        if (rect.bottom <= 20) {
+        const settledOnLast = activeIdxRef.current >= TOTAL - 1 && (Date.now() - lastStepAtRef.current) >= 750;
+        if (progress >= 0.92 && settledOnLast) {
           zone = "closing";
         }
       } else if (progress >= 0.72) {
@@ -154,11 +169,34 @@ export default function DealFolderClassic() {
           handleCloseFolder(false);
         } else if (zone === "hold") {
           if (!manualClosedRef.current) {
+            lastStepAtRef.current = Date.now();
             handleOpenFolder();
           }
         } else if (zone === "closing") {
           manualClosedRef.current = false;
           handleCloseFolder(false);
+        }
+      } else if (zone === "hold" && !manualClosedRef.current && !isOpenRef.current) {
+        lastStepAtRef.current = Date.now();
+        handleOpenFolder();
+      }
+
+      if (isMobile && zone === "hold" && !manualClosedRef.current) {
+        const now = Date.now();
+        if (now - lastStepAtRef.current >= 750) {
+          const stageProgress = Math.min(0.999, Math.max(0, progress / 0.92));
+          const targetStep = Math.min(TOTAL - 1, Math.floor(stageProgress * TOTAL));
+          if (targetStep > activeIdxRef.current) {
+            const nextStep = Math.min(TOTAL - 1, activeIdxRef.current + 1);
+            activeIdxRef.current = nextStep;
+            lastStepAtRef.current = now;
+            goToStepRef.current?.(nextStep);
+          } else if (targetStep < activeIdxRef.current) {
+            const prevStep = Math.max(0, activeIdxRef.current - 1);
+            activeIdxRef.current = prevStep;
+            lastStepAtRef.current = now;
+            goToStepRef.current?.(prevStep);
+          }
         }
       }
     };
@@ -190,6 +228,7 @@ export default function DealFolderClassic() {
 
   useEffect(() => {
     if (!isOpen) return undefined;
+    if (typeof window !== "undefined" && window.innerWidth <= 900) return undefined;
     const timer = setInterval(() => {
       if (activeIdx >= TOTAL - 1) {
         setIsOpen(false);
