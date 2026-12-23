@@ -4,28 +4,124 @@ import { useEffect } from "react";
 import MarketingNavbar from "./MarketingNavbar";
 import MarketingFooter from "./MarketingFooter";
 import DealWorkflowSection from "./DealWorkflowSection";
+import DealFolderClassic from "./DealFolderClassic";
+import TodayNewsSection from "./TodayNewsSection";
 import "./marketing.css";
 import { initMosaicAndWorkspace } from "./mosaicAndWorkspace";
 import { initGlobeEngine } from "./globeEngine";
 
+const TICKER_ITEMS = [
+  {
+    tag: "Acquisition:",
+    tone: "blue",
+    text: "Apex Precision Pvt Ltd acquired by Bharat Industrial Group for ₹185 Cr",
+  },
+  {
+    tag: "Fund Allocated:",
+    tone: "teal",
+    text: "₹120 Cr Growth Equity Fund allocated to NovaMed Healthcare SMEs",
+  },
+  {
+    tag: "Project Allocated:",
+    tone: "indigo",
+    text: "GreenGrid Renewables awarded ₹95 Cr Solar Expansion Project Mandate",
+  },
+  {
+    tag: "Capital Raise:",
+    tone: "blue",
+    text: "Vanguard Logistics India closed ₹60 Cr Hybrid Debt Facility via Secure DMS",
+  },
+];
+
 export default function MarketingLandingClient() {
   useEffect(() => {
+    const syncNavHeight = () => {
+      const nav = document.querySelector("nav");
+      const root = document.querySelector(".dms-marketing-root");
+      if (nav && root) {
+        root.style.setProperty("--nav-h", `${nav.offsetHeight}px`);
+      }
+    };
+    syncNavHeight();
+    window.addEventListener("resize", syncNavHeight);
+
     const cleanupMosaic = initMosaicAndWorkspace();
     const cleanupGlobe = initGlobeEngine();
 
     return () => {
+      window.removeEventListener("resize", syncNavHeight);
       if (typeof cleanupGlobe === "function") cleanupGlobe();
       if (typeof cleanupMosaic === "function") cleanupMosaic();
     };
   }, []);
 
+  const scrollToNews = () => {
+    window.__dmsJumpingToNewsUntil = Date.now() + 1200;
+    window.dispatchEvent(new CustomEvent("dms-jump-to-news"));
+    requestAnimationFrame(() => {
+      const el = document.getElementById("today-news");
+      if (!el) return;
+      const nav = document.querySelector("nav");
+      const marquee = document.querySelector(".news-marquee-bar");
+      const headerOffset = (nav ? nav.offsetHeight : 69) + (marquee ? marquee.offsetHeight : 36) + 12;
+      const targetTop = el.getBoundingClientRect().top + window.scrollY - headerOffset;
+      window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+    });
+  };
+
   return (
     <>
       <MarketingNavbar />
       <div className="dms-marketing-root">
+        {/* News Marquee Strip Directly Under Navbar */}
+        <div className="news-marquee-bar">
+          <div className="news-marquee-viewport">
+            <div className="news-marquee-track">
+              {[0, 1].map((copy) => (
+                <div
+                  key={copy}
+                  className="news-marquee-group"
+                  aria-hidden={copy === 1 ? "true" : undefined}
+                >
+                  {TICKER_ITEMS.map((item) => (
+                    <span key={`${copy}-${item.tag}`} className="news-marquee-item-wrap">
+                      <span className="news-marquee-item">
+                        <strong className={`news-tag-${item.tone}`}>{item.tag}</strong>{" "}
+                        {item.text}
+                      </span>
+                      <span className="news-marquee-sep" aria-hidden="true" />
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            aria-label="Scroll to Today News"
+            className="news-marquee-notch-btn"
+            onClick={scrollToNews}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+        </div>
+
         <main className="mosaic" id="mosaic" />
 
-        <DealWorkflowSection />
+        <DealFolderClassic />
+
+        <TodayNewsSection />
 
         <section className="global-discovery" id="global-buyers">
           <div className="gd-head">
@@ -111,6 +207,7 @@ export default function MarketingLandingClient() {
               <span id="gd-profiles-count" className="gd-profiles-count" />
             </div>
             <div id="gd-profiles" className="gd-profiles-grid" />
+            <div id="gd-profiles-dots" className="gd-profiles-dots" aria-label="Profile carousel pagination" />
           </div>
         </section>
 
@@ -161,6 +258,8 @@ export default function MarketingLandingClient() {
             />
           </div>
         </section>
+
+        <DealWorkflowSection />
 
         <dialog id="detail">
           <button aria-label="Close" className="close" type="button">

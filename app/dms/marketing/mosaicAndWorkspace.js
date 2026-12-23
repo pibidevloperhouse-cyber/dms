@@ -1,27 +1,301 @@
-/* Extracted faithfully from la.html mosaic, navigation & workspace sections */
+/* Extracted cleanly with 4-role auto-scrolling hero video showcase */
 export function initMosaicAndWorkspace() {
-const data=[['Buy','Acquire verified SMEs & growth businesses.','overview','Access verified SME acquisition opportunities across India’s mid-market, review confidential teasers, and connect directly with sellers.'],['Sell','Exit confidentially to verified buyers.','workspace','Create a confidential no-name listing, reach serious strategic acquirers and PE buyers, and manage due diligence in a secure data room.'],['Investor','Deploy capital into high-growth SMEs.','buyers','Connect with growth-stage SMEs and founders seeking equity, strategic partnerships, or structured capital investments.'],['Fund Raiser','Raise equity, debt or growth capital.','opportunities','Reach angels, PE funds, HNIs and NBFCs actively deploying growth capital into Indian SMEs.'],['Consultant','Advise mandates & close M&A deals.','tracks','Source live M&A and fundraising mandates, represent buyers or sellers, and build your pipeline on a verified deal network.']];
-const panel=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#fff" stroke="#c6d7eb"/>`;
-const lines=(x,y)=>`<path d="M${x} ${y}h70m-70 13h48m-48 13h60" stroke="#b4c6dc" stroke-width="6" stroke-linecap="round"/>`;
-const avatar=(x,y)=>`<circle cx="${x}" cy="${y}" r="20" fill="#d5e6ff"/><circle cx="${x}" cy="${y-5}" r="7" fill="#4778c8"/><path d="M${x-12} ${y+11}q12-20 24 0" fill="#4778c8"/>`;
-const art=[
-  /* 0: Buy — Original buildings with live window animations */
-  panel(30,22,190,142)+`<rect x="52" y="42" width="52" height="104" rx="6" fill="#3273d3"/><rect x="114" y="64" width="44" height="82" rx="6" fill="#7aa8ec"/><path d="M66 60h10m14 0h10m-34 20h10m14 0h10m-34 20h10m14 0h10" stroke="#fff" stroke-width="4" stroke-linecap="round" class="svg-rt-windows"/><path d="M126 82h8m12 0h8m-28 18h8m12 0h8" stroke="#fff" stroke-width="3.5" stroke-linecap="round" class="svg-rt-windows svg-rt-delay"/>`,
-
-  /* 1: Sell — Static confidential deal teaser sheet + NDA padlock */
-  panel(24,16,232,150)+`<rect x="24" y="16" width="232" height="36" rx="12" fill="#f1f6fd"/><rect x="24" y="40" width="232" height="12" fill="#f1f6fd"/><line x1="24" y1="52" x2="256" y2="52" stroke="#dce7f5" stroke-width="1.5"/><rect x="40" y="27" width="112" height="14" rx="5" fill="#153a70"/><rect x="196" y="26" width="44" height="16" rx="8" fill="#dbeafe"/><path d="M206 34h24" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/><rect x="40" y="64" width="92" height="44" rx="8" fill="#f7faff" stroke="#dce7f5"/><path d="M52 78h44m-44 14h64" stroke="#9db5d4" stroke-width="5" stroke-linecap="round"/><rect x="142" y="64" width="98" height="44" rx="8" fill="#f7faff" stroke="#dce7f5"/><path d="M154 78h50m-50 14h68" stroke="#9db5d4" stroke-width="5" stroke-linecap="round"/><rect x="40" y="120" width="96" height="24" rx="12" fill="#2563eb"/><path d="M62 132h52" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="146" y="120" width="54" height="24" rx="12" fill="#e6effc"/><path d="M158 132h30" stroke="#4778c8" stroke-width="4" stroke-linecap="round"/><circle cx="234" cy="126" r="28" fill="#eaf3ff" stroke="#245cb8" stroke-width="4"/><path d="M224 126v-6a10 10 0 0 1 20 0v6" fill="none" stroke="#153a70" stroke-width="4"/><rect x="218" y="126" width="32" height="22" rx="5" fill="#153a70"/>`,
-
-  /* 2: Investor — Original 3 bars + donut with live bar updates & rotating donut arc */
-  panel(30,20,220,150)+`<rect x="48" y="100" width="14" height="40" rx="2" fill="#4778db" class="svg-rt-bar svg-rt-b1"/><rect x="88" y="75" width="14" height="65" rx="2" fill="#4778db" class="svg-rt-bar svg-rt-b2"/><rect x="128" y="50" width="14" height="90" rx="2" fill="#4778db" class="svg-rt-bar svg-rt-b3"/><circle cx="207" cy="78" r="24" fill="none" stroke="#b7c9ef" stroke-width="12"/><circle cx="207" cy="78" r="24" fill="none" stroke="#3564ce" stroke-width="12" stroke-dasharray="45 110" class="svg-rt-donut"/>`,
-
-  /* 3: Fund Raiser — Original growth line with live chart draw & pulsing tip */
-  panel(25,25,245,142)+`<path d="M52 130L98 104 142 114 188 66 238 44" stroke="#3674d7" stroke-width="7" fill="none" stroke-linecap="round" class="svg-rt-line"/>`+[[52,130],[98,104],[142,114],[188,66]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="8" fill="#3674d7" stroke="white" stroke-width="3"/>`).join('')+`<circle cx="238" cy="44" r="14" fill="#3674d7" opacity="0.28" class="svg-rt-tip-ring"/><circle cx="238" cy="44" r="8" fill="#3674d7" stroke="white" stroke-width="3"/>`,
-
-  /* 4: Consultant — Original overlapping profile cards with live sync */
-  panel(28,40,130,120)+panel(145,15,130,120)+`<path d="M126 78L178 53" stroke="#3273d3" stroke-width="3" stroke-dasharray="5 5" class="svg-rt-sync"/>`+avatar(92,78)+avatar(210,53)+lines(50,115)+lines(168,90)
+const data=[
+  {
+    id:'Buy',
+    role:'buy',
+    title:'Buy',
+    shortLabel:'Buy',
+    badge:'01 / 04 · Buyer',
+    video:'/videos/buyer.mp4',
+    poster:'/images/hero-role-buy.jpg',
+    heroHeadHtml:'Acquire Verified<br /><em>SMEs in India</em>',
+    heroSub:'Browse owner-verified businesses across 40+ industries — no brokers, no cold calls.',
+    cta:'Open Buy Workspace',
+    navCta:'Explore Deals',
+    desc:'Explore owner-verified SME businesses across 40+ sectors. No brokers, no cold calls.',
+    dockFields:[
+      {label:'Verified Mandates',value:'42+ Live SMEs'},
+      {label:'Industries',value:'40+ Indian Sectors'},
+      {label:'Confidentiality',value:'NDA Gated VDR'}
+    ]
+  },
+  {
+    id:'Sell',
+    role:'sell',
+    title:'Sell',
+    shortLabel:'Sell',
+    badge:'02 / 04 · Seller',
+    video:'/videos/seller.mp4',
+    poster:'/images/hero-role-sell.jpg',
+    heroHeadHtml:'Confidential<br /><em>Business Exits</em>',
+    heroSub:'Connect privately with vetted strategic buyers and family offices while keeping company identity shielded.',
+    cta:'Open Sell Workspace',
+    navCta:'Explore Exits',
+    desc:'Reach vetted strategic buyers and family offices across India and overseas privately.',
+    dockFields:[
+      {label:'Listing Mode',value:'Anonymous Teaser'},
+      {label:'Buyer Network',value:'Strategic & Family Offices'},
+      {label:'Access Control',value:'Owner-Approved Reveal'}
+    ]
+  },
+  {
+    id:'Investor',
+    role:'investor',
+    title:'Investor',
+    shortLabel:'Investor',
+    badge:'03 / 04 · Investor',
+    video:'/videos/inv.mp4',
+    poster:'/images/hero-role-investor.jpg',
+    heroHeadHtml:'Pre-Screened<br /><em>Growth Equity</em>',
+    heroSub:'Access vetted Indian SMEs raising ₹1–100 Cr across 40+ sectors with direct owner EOIs.',
+    cta:'Open Investor Workspace',
+    navCta:'Explore Pipeline',
+    desc:'Discover pre-screened SMEs raising ₹1–100 Cr in growth equity, minority stakes and debt.',
+    dockFields:[
+      {label:'Ticket Range',value:'₹1 – ₹100 Cr Deals'},
+      {label:'Deal Pipeline',value:'40+ Screened Sectors'},
+      {label:'EOI Access',value:'3 Free + 1 Monthly'}
+    ]
+  },
+  {
+    id:'Fund Raiser',
+    role:'fundraiser',
+    title:'Fund Raiser',
+    shortLabel:'Fund Raiser',
+    badge:'04 / 04 · Fund Raiser',
+    video:'/videos/fun.mp4',
+    poster:'/images/hero-role-fundraiser.jpg',
+    heroHeadHtml:'Raise Capital<br /><em>Equity &amp; Debt</em>',
+    heroSub:'Create an anonymised fund-raiser profile and connect directly with PE, VC funds, HNIs, and lenders.',
+    cta:'Open Fund Raiser',
+    navCta:'Start Fundraising',
+    desc:'Build an anonymised profile to connect with PE, VC funds, family offices, HNIs and lenders.',
+    dockFields:[
+      {label:'Instruments',value:'Equity & Growth Debt'},
+      {label:'Capital Partners',value:'PE, VC, HNIs & Lenders'},
+      {label:'Registration',value:'Free · 3 Starter EOIs'}
+    ]
+  }
 ];
-const grid=document.querySelector('#mosaic');if(!grid)return ()=>{};grid.innerHTML='';data.forEach((d,i)=>{if(i===4)grid.insertAdjacentHTML('beforeend','<section class="hero"><div><h2>Sell, Buy or Raise Funds<br />for Indian SMEs</h2><button class="primary" data-open="Find Opportunities">Explore M&amp;A Marketplace</button></div></section>');grid.insertAdjacentHTML('beforeend',`<button class="tile ${d[2]}" data-open="${d[0]}"><h2>${d[0]}</h2><p>${d[1]}</p><span class="arrow">↗</span><svg viewBox="0 0 300 185" aria-hidden="true">${art[i]}</svg></button>`)});
-const palettes=[['#7566b6','#dceeff','#12a7cd','#bce5fa','#a99bdc','#d6e6ff','#c7d8f7'],['#c5d7fa','#87b5ed','#e0d8fa','#e5efff','#7797cf','#b7d8ee','#d8c6f1'],['#d4e8ff','#a9c6f5','#7769b5','#b9e5e6','#d6d1f8','#8ab8e9','#e1edfc']];let index=Math.floor(Math.random()*palettes.length);function paint(){document.querySelectorAll('.tile').forEach((t,i)=>{const c=palettes[index][i];t.style.setProperty('--bg',c);const n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;t.style.setProperty('--ink',(.299*r+.587*g+.114*b)<140?'#fff':'#10294a')});try{sessionStorage.setItem('palette',index)}catch(e){}}let flipping=false;let round=0;const slots=[...document.querySelectorAll('.tile')];function swapContent(a,b){const html=a.innerHTML,name=a.dataset.open;a.innerHTML=b.innerHTML;a.dataset.open=b.dataset.open;b.innerHTML=html;b.dataset.open=name;}let direction=0; const directions=[["X",90],["Y",-90],["X",-90],["Y",90]]; async function flipPair(a,b){const [axis,angle]=directions[direction++%directions.length]; const turn=(deg)=>`perspective(1000px) rotate${axis}(${deg}deg)`;if(matchMedia('(prefers-reduced-motion: reduce)').matches){swapContent(a,b);return;}const out=[a,b].map(t=>t.animate([{transform:turn(0)},{transform:turn(angle)}],{duration:300,fill:'forwards',easing:'ease-in'}));await Promise.all(out.map(x=>x.finished));swapContent(a,b);[a,b].forEach(t=>{const i=slots.indexOf(t),c=palettes[index][i],n=parseInt(c.slice(1),16);t.style.setProperty('--bg',c);t.style.setProperty('--ink',(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))<140?'#fff':'#10294a')});out.forEach(x=>x.cancel());await Promise.all([a,b].map(t=>t.animate([{transform:turn(-angle)},{transform:turn(0)}],{duration:360,easing:'ease-out'}).finished));}async function next(){if(flipping)return;flipping=true;index=(index+1)%palettes.length;const patterns=[[[0,4],[3,2]],[[0,2],[1,4]],[[1,3],[2,0]]];try{for(const [a,b] of patterns[round++%patterns.length]){await flipPair(slots[a],slots[b]);await new Promise(r=>setTimeout(r,180));}paint();}finally{flipping=false;}}let mosaicDestroyed=false;paint();const mosaicTimer=setInterval(()=>{if(!mosaicDestroyed)next();},5500);const dialog=document.querySelector('#detail');const onDocClick=e=>{if(!e.target.closest('.ws-dots-wrap')){if(typeof wsState!=='undefined'&&wsState.openMenuId){wsState.openMenuId=null;renderWorkspaceSection();}}if(!e.target.closest('.ds-dots-wrap')){if(typeof wsState!=='undefined'&&wsState.openDealDropId){wsState.openDealDropId=null;renderWorkspaceSection();}}const b=e.target.closest('[data-open]');if(!b)return;const name=b.dataset.open;if(name==='My Workspace'||name==='Create Listing'){const wsEl=document.getElementById('workspaceSection');if(wsEl&&wsEl.scrollIntoView)wsEl.scrollIntoView({behavior:'smooth',block:'start'});if(name==='Create Listing'&&typeof openWsCreateModal==='function')openWsCreateModal();return;}if(name==='Find Opportunities'){const gbEl=document.getElementById('global-buyers');if(gbEl&&gbEl.scrollIntoView)gbEl.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return;}document.querySelector('#dt').textContent=name;document.querySelector('#dd').textContent=data.find(d=>d[0]===name)?.[3]||'Create a confidential business listing to connect with verified buyers and investors.';const wsBtn=document.getElementById('detailWsBtn');const roleMap={Buy:'buy',Sell:'sell',Investor:'investor','Fund Raiser':'fundraiser',Consultant:'consultant'};if(wsBtn){const mappedRole=roleMap[name];if(mappedRole){wsBtn.style.display='inline-flex';wsBtn.textContent=`Open ${name} Workspace →`;wsBtn.onclick=()=>{dialog.close();setWsRole(mappedRole);const wsEl=document.getElementById('workspaceSection');if(wsEl&&wsEl.scrollIntoView)wsEl.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};}else{wsBtn.style.display='none';}}dialog.showModal()};
+
+const grid=document.querySelector('#mosaic');if(!grid)return ()=>{};
+let activeRoleIdx=0;
+
+grid.innerHTML=`
+  <div class="hero-frame-shell" id="hero-frame-shell">
+    <div class="hero-notched-stage">
+      <!-- 4 Preloaded Role Videos Crossfading Smoothly -->
+      <div class="hero-video-stack" aria-hidden="true">
+        ${data.map((d,i)=>`
+          <video
+            class="hero-role-video ${i===0?'is-active':''}"
+            data-hero-video="${i}"
+            src="${d.video}"
+            poster="${d.poster}"
+            muted
+            playsinline
+            preload="${i===0?'auto':'none'}"
+            fetchpriority="${i===0?'high':'low'}"
+            ${i===0?'autoplay':''}
+          ></video>
+        `).join('')}
+        <div class="hero-video-scrim"></div>
+      </div>
+
+      <!-- Top-Center Role Quick Links -->
+      <nav class="hero-top-tabs" id="hero-top-tabs" aria-label="Featured video roles">
+        ${data.map((d,i)=>`
+          <button
+            type="button"
+            class="hero-top-tab ${i===0?'is-active':''}"
+            data-hero-role-idx="${i}"
+          >${d.shortLabel}</button>
+        `).join('')}
+      </nav>
+
+      <!-- Centered Hero Copy + Pill CTA -->
+      <div class="hero-center-copy" id="hero-center-copy">
+        <h1 id="hero-center-title">${data[0].heroHeadHtml}</h1>
+        <p id="hero-center-sub">${data[0].heroSub}</p>
+        <button type="button" class="hero-center-cta" id="hd-ws-cta" data-open-ws="${data[0].role}">
+          <span id="hd-ws-cta-text">${data[0].cta}</span>
+          <span class="hero-center-cta-circle" aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <!-- Bottom-Left Signature Sloped White Dock -->
+      <div class="hero-dock-wrap">
+        <div class="hero-dock-bar">
+          <svg class="hero-fillet hero-dock-top-fillet" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M 0 0 A 24 24 0 0 0 24 24 L 0 24 Z" fill="#ffffff" />
+          </svg>
+
+          <div class="hero-dock-fields" id="hero-dock-fields">
+            ${data[0].dockFields.map(f=>`
+              <div class="hero-dock-field">
+                <span class="hero-dock-label">${f.label}</span>
+                <strong class="hero-dock-val">${f.value}</strong>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="hero-dock-actions">
+            <button type="button" class="hero-dock-circle" id="hero-prev-btn" aria-label="Previous role video">←</button>
+            <button type="button" class="hero-dock-circle" id="hero-next-btn" aria-label="Next role video">→</button>
+          </div>
+
+          <svg class="hero-dock-slope" viewBox="0 0 78 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M 0 0 C 20 0 26 8 36 28 L 54 68 C 63 86 68 100 78 100 L 0 100 Z" fill="#ffffff" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+`;
+
+let mosaicDestroyed=false;
+let mosaicTimer=null;
+let switchFadeTimer=null;
+
+const setHeroRole=(idx)=>{
+  const nextIdx=((idx%data.length)+data.length)%data.length;
+  if(nextIdx===activeRoleIdx)return;
+  activeRoleIdx=nextIdx;
+  const item=data[nextIdx];
+
+  document.querySelectorAll('[data-hero-role-idx]').forEach((btn)=>{
+    const active=Number(btn.dataset.heroRoleIdx)===nextIdx;
+    btn.classList.toggle('is-active',active);
+    if(btn.getAttribute('role')==='tab'){
+      btn.setAttribute('aria-selected',String(active));
+    }
+  });
+
+  document.querySelectorAll('[data-hero-video]').forEach((vid)=>{
+    const isTarget=Number(vid.dataset.heroVideo)===nextIdx;
+    vid.classList.toggle('is-active',isTarget);
+    if(isTarget){
+      try{
+        if(vid.preload==='none')vid.preload='auto';
+        if(vid.currentTime>0.5)vid.currentTime=0;
+        const p=vid.play();
+        if(p&&typeof p.catch==='function')p.catch(()=>{});
+      }catch(_){}
+    }
+  });
+
+  const copyEl=document.getElementById('hero-center-copy');
+  const fieldsEl=document.getElementById('hero-dock-fields');
+  if(copyEl)copyEl.classList.add('is-switching');
+  if(fieldsEl)fieldsEl.classList.add('is-switching');
+
+  if(switchFadeTimer)clearTimeout(switchFadeTimer);
+  switchFadeTimer=setTimeout(()=>{
+    const titleEl=document.getElementById('hero-center-title');
+    const subEl=document.getElementById('hero-center-sub');
+    const ctaTextEl=document.getElementById('hd-ws-cta-text');
+    const wsBtn=document.getElementById('hd-ws-cta');
+
+    if(titleEl)titleEl.innerHTML=item.heroHeadHtml;
+    if(subEl)subEl.textContent=item.heroSub;
+    if(ctaTextEl)ctaTextEl.textContent=item.cta;
+    if(wsBtn)wsBtn.dataset.openWs=item.role;
+    if(fieldsEl){
+      fieldsEl.innerHTML=item.dockFields.map(f=>`
+        <div class="hero-dock-field">
+          <span class="hero-dock-label">${f.label}</span>
+          <strong class="hero-dock-val">${f.value}</strong>
+        </div>
+      `).join('');
+    }
+    if(copyEl)copyEl.classList.remove('is-switching');
+    if(fieldsEl)fieldsEl.classList.remove('is-switching');
+  },180);
+};
+
+const restartAutoScroll=()=>{
+  if(mosaicTimer)clearInterval(mosaicTimer);
+  mosaicTimer=setInterval(()=>{
+    if(!mosaicDestroyed){
+      setHeroRole(activeRoleIdx+1);
+    }
+  },6500);
+};
+restartAutoScroll();
+
+const heroVideos=document.querySelectorAll('[data-hero-video]');
+heroVideos.forEach((vid)=>{
+  const idx=Number(vid.dataset.heroVideo);
+  if(idx===0){
+    const warmRest=()=>{
+      heroVideos.forEach((other)=>{
+        if(Number(other.dataset.heroVideo)!==0 && other.preload==='none'){
+          other.preload='metadata';
+        }
+      });
+    };
+    vid.addEventListener('canplay',warmRest,{once:true});
+    try{
+      const p=vid.play();
+      if(p&&typeof p.catch==='function')p.catch(()=>{});
+    }catch(_){}
+  }
+  vid.addEventListener('ended',()=>{
+    if(mosaicDestroyed)return;
+    if(Number(vid.dataset.heroVideo)===activeRoleIdx){
+      setHeroRole(activeRoleIdx+1);
+      restartAutoScroll();
+    }
+  });
+});
+
+const onRoleBtnClick=(e)=>{
+  const btn=e.target.closest('[data-hero-role-idx]');
+  if(!btn)return;
+  setHeroRole(Number(btn.dataset.heroRoleIdx)||0);
+  restartAutoScroll();
+};
+const roleBoxBar=document.getElementById('hero-role-boxes');
+if(roleBoxBar)roleBoxBar.addEventListener('click',onRoleBtnClick);
+const topTabsBar=document.getElementById('hero-top-tabs');
+if(topTabsBar)topTabsBar.addEventListener('click',onRoleBtnClick);
+
+const heroPrevBtn=document.getElementById('hero-prev-btn');
+if(heroPrevBtn){
+  heroPrevBtn.addEventListener('click',()=>{
+    setHeroRole(activeRoleIdx-1);
+    restartAutoScroll();
+  });
+}
+const heroNextBtn=document.getElementById('hero-next-btn');
+if(heroNextBtn){
+  heroNextBtn.addEventListener('click',()=>{
+    setHeroRole(activeRoleIdx+1);
+    restartAutoScroll();
+  });
+}
+
+const wsCtaHero=document.getElementById('hd-ws-cta');
+if(wsCtaHero){
+  wsCtaHero.addEventListener('click',()=>{
+    const targetRole=wsCtaHero.dataset.openWs;
+    if(typeof setWsRole==='function'&&targetRole)setWsRole(targetRole);
+    const wsEl=document.getElementById('workspaceSection');
+    if(wsEl&&wsEl.scrollIntoView)wsEl.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  });
+}
+
+const firstVid=grid.querySelector('.hero-role-video.is-active');
+if(firstVid&&typeof firstVid.play==='function'){
+  firstVid.muted=true;
+  firstVid.play().catch(()=>{});
+}
+
+const stopMotionCanvas=()=>{
+  if(switchFadeTimer)clearTimeout(switchFadeTimer);
+};
+const dialog=document.querySelector('#detail');const onDocClick=e=>{if(!e.target.closest('.ws-dots-wrap')){if(typeof wsState!=='undefined'&&wsState.openMenuId){wsState.openMenuId=null;renderWorkspaceSection();}}if(!e.target.closest('.ds-dots-wrap')){if(typeof wsState!=='undefined'&&wsState.openDealDropId){wsState.openDealDropId=null;renderWorkspaceSection();}}const b=e.target.closest('[data-open]');if(!b)return;const name=b.dataset.open;if(name==='My Workspace'||name==='Create Listing'){const wsEl=document.getElementById('workspaceSection');if(wsEl&&wsEl.scrollIntoView)wsEl.scrollIntoView({behavior:'smooth',block:'start'});if(name==='Create Listing'&&typeof openWsCreateModal==='function')openWsCreateModal();return;}if(name==='Find Opportunities'){const gbEl=document.getElementById('global-buyers');if(gbEl&&gbEl.scrollIntoView)gbEl.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return;}const matched=data.find(d=>d.id===name);document.querySelector('#dt').textContent=name;document.querySelector('#dd').textContent=matched?.desc||'Create a confidential business listing to connect with verified buyers and investors.';const wsBtn=document.getElementById('detailWsBtn');const roleMap={Buy:'buy',Sell:'sell',Investor:'investor','Fund Raiser':'fundraiser',Consultant:'consultant'};if(wsBtn){const mappedRole=roleMap[name];if(mappedRole){wsBtn.style.display='inline-flex';wsBtn.textContent=`Open ${name} Workspace →`;wsBtn.onclick=()=>{dialog.close();setWsRole(mappedRole);const wsEl=document.getElementById('workspaceSection');if(wsEl&&wsEl.scrollIntoView)wsEl.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};}else{wsBtn.style.display='none';}}dialog.showModal()};
   document.addEventListener('click',onDocClick);
   document.querySelectorAll('.close,.close2').forEach(b=>b.onclick=()=>dialog.close());
 
@@ -201,8 +475,7 @@ function closeFindSubModal() {
         modalSubmitText: "Add Mandate",
       },
       sell: {
-        label: "Sell",
-        subtitle: "Manage confidential sell-side projects, control buyer permissions, and compare offers.",
+        label: "",
         createLabel: "+ Create Project",
         canManage: true,
         sidebarTitle: "Deal Setup",
@@ -1035,6 +1308,12 @@ function closeFindSubModal() {
 
     function setVdrModalTool(idx) {
       wsState.vaultToolIdx = Math.max(0, Math.min(VDR_MODULES.length - 1, idx));
+      wsState.vdrMobileNavOpen = false;
+      renderWorkspaceSection();
+    }
+
+    function toggleVdrMobileNav(forceOpen) {
+      wsState.vdrMobileNavOpen = typeof forceOpen === "boolean" ? forceOpen : !wsState.vdrMobileNavOpen;
       renderWorkspaceSection();
     }
 
@@ -1046,6 +1325,7 @@ function closeFindSubModal() {
       wsState.view = "deal_setup";
       wsState.activeVaultId = dealId;
       wsState.vaultToolIdx = typeof toolIdx === "number" ? toolIdx : 0;
+      wsState.vdrMobileNavOpen = false;
       wsState.openDealDropId = null;
       renderWorkspaceSection();
     }
@@ -1086,7 +1366,7 @@ function closeFindSubModal() {
       bodyEl.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid #f1f5f9;">
           <div>
-            <div style="font-size:10px;font-weight:700;color:#008f70;text-transform:uppercase;letter-spacing:0.08em;">${cfg.label} Workspace</div>
+            <div style="font-size:10px;font-weight:700;color:#1b72e8;text-transform:uppercase;letter-spacing:0.08em;">${cfg.label} Workspace</div>
             <h3 style="margin:3px 0 0;font-size:20px;font-weight:800;color:#111827;">${cfg.modalTitle}</h3>
           </div>
           <button type="button" onclick="closeFindSubModal()" style="padding:6px 11px;border-radius:8px;background:#f1f5f9;font-weight:700;color:#475569;">&times;</button>
@@ -1108,7 +1388,7 @@ function closeFindSubModal() {
           </div>
           <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:8px;">
             <button type="button" onclick="closeFindSubModal()" style="padding:10px 18px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;font-weight:700;color:#475569;">Cancel</button>
-            <button type="submit" style="padding:10px 20px;border-radius:10px;background:#008f70;color:#fff;font-weight:700;">${cfg.modalSubmitText}</button>
+            <button type="submit" style="padding:10px 20px;border-radius:10px;background:#1b72e8;color:#fff;font-weight:700;">${cfg.modalSubmitText}</button>
           </div>
         </form>`;
       document.getElementById("fbSubModalBackdrop").classList.add("is-open");
@@ -1157,13 +1437,13 @@ function closeFindSubModal() {
     function renderFourStepGuide(items) {
       return `
         <div class="vdr-explain-card" style="padding:28px 32px;border-radius:14px;">
-          <div style="display:flex;flex-direction:column;gap:18px;">
+          <div class="vdr-guide-list" style="display:flex;flex-direction:column;gap:18px;">
             ${items.map((item, li, arr) => `
-              <div style="display:flex;align-items:flex-start;gap:16px;${li < arr.length - 1 ? "padding-bottom:16px;border-bottom:1px solid #f1f5f9;" : ""}">
-                <span style="width:28px;height:28px;border-radius:999px;background:#e6fbf2;color:#008f70;font-size:13.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">${li + 1}</span>
-                <div>
-                  <div style="font-family:'Plus Jakarta Sans','Inter',sans-serif;font-size:16.5px;font-weight:700;color:#0f172a;margin-bottom:4px;">${item.t}</div>
-                  <div style="font-size:15px;font-weight:400;color:#334155;line-height:1.55;">${item.d}</div>
+              <div class="vdr-guide-item" style="display:flex;align-items:flex-start;gap:16px;${li < arr.length - 1 ? "padding-bottom:16px;border-bottom:1px solid #f1f5f9;" : ""}">
+                <span class="vdr-guide-badge" style="width:28px;height:28px;border-radius:999px;background:#eff6ff;color:#1b72e8;font-size:13.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;"><span class="vdr-guide-step-prefix">Step&nbsp;</span>${li + 1}</span>
+                <div class="vdr-guide-body">
+                  <div class="vdr-guide-title" style="font-family:'Plus Jakarta Sans','Inter',sans-serif;font-size:16.5px;font-weight:700;color:#0f172a;margin-bottom:4px;">${item.t}</div>
+                  <div class="vdr-guide-desc" style="font-size:15px;font-weight:400;color:#334155;line-height:1.55;">${item.d}</div>
                 </div>
               </div>
             `).join("")}
@@ -1177,7 +1457,7 @@ function closeFindSubModal() {
         <div class="ds-shell">
           <div class="ds-top-notch" aria-hidden="true">
             <svg class="ds-notch-curve-l" viewBox="0 0 20 20" fill="none"><path d="M20 0H0C11 0 14 20 20 20V0Z" fill="#10294a"/></svg>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             <span>${notchLabel}</span>
             <svg class="ds-notch-curve-r" viewBox="0 0 20 20" fill="none"><path d="M0 0H20C9 0 6 20 0 20V0Z" fill="#10294a"/></svg>
           </div>
@@ -1201,13 +1481,38 @@ function closeFindSubModal() {
           const mod = VDR_MODULES[idx] || VDR_MODULES[0];
           container.innerHTML = renderSculptedFrame(activeDeal.name, `
             <div class="vdr-shell">
-              <nav class="vdr-rail" aria-label="Data Room Tools">
+              <div class="vdr-mobile-topbar">
+                <div class="vdr-mobile-title-wrap">
+                  <button type="button" onclick="closeInlineVdrRoom()" class="vdr-mobile-back" aria-label="Back to ${cfg.dealTabLabels.deals}">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                  </button>
+                  <div style="min-width:0;">
+                    <div style="font-size:10px;font-weight:700;color:#1b72e8;text-transform:uppercase;letter-spacing:0.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${mod.label}</div>
+                    <div style="font-size:13.5px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${activeDeal.name}</div>
+                  </div>
+                </div>
+                <button type="button" onclick="toggleVdrMobileNav(true)" class="vdr-mobile-burger" aria-label="Open vault navigation">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+              </div>
+
+              <div
+                class="vdr-mobile-backdrop ${wsState.vdrMobileNavOpen ? "is-open" : ""}"
+                onclick="toggleVdrMobileNav(false)"
+                aria-hidden="true"
+              ></div>
+
+              <nav class="vdr-rail ${wsState.vdrMobileNavOpen ? "is-mobile-open" : ""}" aria-label="Data Room Tools">
+                <div class="vdr-mobile-drawer-head">
+                  <span style="font-size:13px;font-weight:800;color:#0f172a;">Vault Menu</span>
+                  <button type="button" onclick="toggleVdrMobileNav(false)" class="vdr-mobile-close" aria-label="Close vault navigation">&times;</button>
+                </div>
                 <button type="button" onclick="closeInlineVdrRoom()" class="vdr-back-deals">
                   <span>&larr;</span>
                   <span>Back to ${cfg.dealTabLabels.deals}</span>
                 </button>
                 <div class="vdr-vault-badge">
-                  <div style="font-size:10px;font-weight:700;color:#008f70;text-transform:uppercase;letter-spacing:0.06em;">${p.name}</div>
+                  <div style="font-size:10px;font-weight:700;color:#1b72e8;text-transform:uppercase;letter-spacing:0.06em;">${p.name}</div>
                   <div style="font-family:'Plus Jakarta Sans','Inter',sans-serif;font-size:14.5px;font-weight:700;color:#0f172a;margin-top:2px;">${activeDeal.name}</div>
                   <div style="font-size:11px;color:#64748b;margin-top:2px;">${activeDeal.plan}</div>
                 </div>
@@ -1222,7 +1527,7 @@ function closeFindSubModal() {
               <div class="vdr-main">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid #e2e8f0;flex-wrap:wrap;">
                   <div>
-                    <div style="font-size:12.5px;font-weight:600;color:#64748b;">${p.name} / ${activeDeal.name} / <strong style="color:#0b6e86;">${mod.label}</strong></div>
+                    <div style="font-size:12.5px;font-weight:600;color:#64748b;">${p.name} / ${activeDeal.name} / <strong style="color:#1b72e8;">${mod.label}</strong></div>
                     <h3 style="margin:4px 0 0;font-family:'Plus Jakarta Sans','Inter',sans-serif;font-size:24px;font-weight:800;letter-spacing:-0.02em;color:#0f172a;">${mod.title}</h3>
                   </div>
                   <button type="button" onclick="backToWorkspaceView()" class="ds-back-btn">
@@ -1361,7 +1666,7 @@ function closeFindSubModal() {
                   </div>
                   <h4 class="ds-deal-name">${t.name}</h4>
                   <p class="ds-deal-plan">${t.plan}</p>
-                  <button type="button" onclick="restoreWsDeal('${t.id}')" style="margin-top:12px;padding:7px 14px;border-radius:8px;background:#008f70;color:#fff;font-size:12px;font-weight:700;">Restore Vault</button>
+                  <button type="button" onclick="restoreWsDeal('${t.id}')" style="margin-top:12px;padding:7px 14px;border-radius:8px;background:#1b72e8;color:#fff;font-size:12px;font-weight:700;">Restore Vault</button>
                 </div>
               `).join("")}
             </div>
@@ -1429,6 +1734,28 @@ function closeFindSubModal() {
               </button>
             </div>
 
+            <nav class="ds-mobile-nav" aria-label="Workspace sections">
+              <button type="button" onclick="setWsDealTab('deals')" class="ds-mobile-nav-btn ${wsState.dealTab === "deals" ? "active" : ""}">
+                <span>${cfg.dealTabLabels.deals}</span>
+              </button>
+              <button type="button" onclick="setWsDealTab('permissions')" class="ds-mobile-nav-btn ${wsState.dealTab === "permissions" ? "active" : ""}">
+                <span>${cfg.dealTabLabels.permissions}</span>
+              </button>
+              <button type="button" onclick="setWsDealTab('proposals')" class="ds-mobile-nav-btn ${wsState.dealTab === "proposals" ? "active" : ""}">
+                <span>${cfg.dealTabLabels.proposals}</span>
+                ${pendingProps > 0 ? `<span class="ds-count-pill" style="background:#ef4444;color:#fff;">${pendingProps}</span>` : ""}
+              </button>
+              <button type="button" onclick="setWsDealTab('bidding')" class="ds-mobile-nav-btn ${wsState.dealTab === "bidding" ? "active" : ""}">
+                <span>${cfg.dealTabLabels.bidding}</span>
+              </button>
+              ${canManage ? `
+                <button type="button" onclick="setWsDealTab('trash')" class="ds-mobile-nav-btn ${wsState.dealTab === "trash" ? "active" : ""}">
+                  <span>Trash</span>
+                  ${trashCount > 0 ? `<span class="ds-count-pill" style="background:#f1f5f9;color:#475569;">${trashCount}</span>` : ""}
+                </button>
+              ` : ""}
+            </nav>
+
             <div class="ds-card">
               <div class="ds-card-head">
                 <div class="ds-title-group">
@@ -1444,13 +1771,13 @@ function closeFindSubModal() {
                       <option value="Inactive" ${p.setupStatus === "Inactive" ? "selected" : ""}>Inactive</option>
                     </select>
                   ` : `
-                    <span class="ds-badge-green" style="background:${p.ndaStatus === "signed" ? "#ecfdf5" : "#fffbeb"};color:${p.ndaStatus === "signed" ? "#047857" : "#b45309"};">
+                    <span class="ds-badge-green" style="background:${p.ndaStatus === "signed" ? "#eff6ff" : "#fffbeb"};color:${p.ndaStatus === "signed" ? "#1b72e8" : "#b45309"};">
                       ${p.ndaStatus === "signed" ? "✓ NDA Signed" : "NDA Required"}
                     </span>
                   `}
 
                   <div class="ds-storage-box">
-                    <span style="width:32px;height:32px;border-radius:999px;background:#f4f7f9;color:#008f70;display:inline-flex;align-items:center;justify-content:center;">
+                    <span style="width:32px;height:32px;border-radius:999px;background:#eff6ff;color:#1b72e8;display:inline-flex;align-items:center;justify-content:center;">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
                     </span>
                     <div>
@@ -1481,7 +1808,21 @@ function closeFindSubModal() {
       const dsView = document.getElementById("wsDealSetupView");
       const isDealSetup = wsState.view === "deal_setup";
       if (wsView) wsView.style.display = "block";
-      if (dsView) dsView.style.display = isDealSetup ? "block" : "none";
+      if (dsView) {
+        dsView.style.display = isDealSetup ? "block" : "none";
+        dsView.classList.toggle("is-popup-open", isDealSetup);
+        if (!dsView.dataset.backdropBound) {
+          dsView.dataset.backdropBound = "1";
+          dsView.addEventListener("click", (e) => {
+            if (e.target === dsView && window.innerWidth <= 640) {
+              backToWorkspaceView();
+            }
+          });
+        }
+      }
+      if (typeof window !== "undefined" && window.innerWidth <= 640) {
+        document.body.style.overflow = isDealSetup ? "hidden" : "";
+      }
 
       const cfg = getRoleConfig();
       const projects = getWsProjects();
@@ -1613,6 +1954,7 @@ function closeFindSubModal() {
   window.setWsDealPermSearch = setWsDealPermSearch;
   window.setWsDealPropSearch = setWsDealPropSearch;
   window.setVdrModalTool = setVdrModalTool;
+  window.toggleVdrMobileNav = toggleVdrMobileNav;
   window.openDealVaultPreview = openDealVaultPreview;
   window.setWsInspectorTab = setWsInspectorTab;
   window.toggleWsMenu = toggleWsMenu;
@@ -1625,6 +1967,8 @@ function closeFindSubModal() {
 
   return () => {
     mosaicDestroyed = true;
+    document.body.style.overflow = "";
+    if (typeof stopMotionCanvas === 'function') stopMotionCanvas();
     clearInterval(mosaicTimer);
     document.removeEventListener('click', onDocClick);
     document.removeEventListener('keydown', onDocKeydown);
@@ -1647,6 +1991,7 @@ function closeFindSubModal() {
     try { delete window.setWsDealPermSearch; } catch (_) {}
     try { delete window.setWsDealPropSearch; } catch (_) {}
     try { delete window.setVdrModalTool; } catch (_) {}
+    try { delete window.toggleVdrMobileNav; } catch (_) {}
     try { delete window.openDealVaultPreview; } catch (_) {}
     try { delete window.setWsInspectorTab; } catch (_) {}
     try { delete window.toggleWsMenu; } catch (_) {}

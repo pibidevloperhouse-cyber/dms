@@ -345,15 +345,23 @@ export default function MarketingNavbar() {
           </Link>
         </div>
 
-        <button
-          type="button"
-          aria-label={isMobileMenuOpen ? "Close navigation" : "Open navigation"}
-          aria-expanded={isMobileMenuOpen}
-          className="min-h-11 min-w-11 grid place-items-center xl:hidden text-2xl text-[var(--brand)] focus:outline-none"
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-        >
-          {isMobileMenuOpen ? <FaTimes /> : <FaBars />}
-        </button>
+        <div className="flex items-center gap-2 xl:hidden flex-shrink-0">
+          <Link
+            href="/dms/login"
+            className="btn-bo-hover px-4 py-1.5 text-xs border border-[var(--brand)] text-[var(--brand)] rounded-full font-semibold transition-all duration-300 whitespace-nowrap"
+          >
+            Sign In
+          </Link>
+          <button
+            type="button"
+            aria-label={isMobileMenuOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={isMobileMenuOpen}
+            className="min-h-11 min-w-11 grid place-items-center text-2xl text-[var(--brand)] focus:outline-none"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          >
+            {isMobileMenuOpen ? <FaTimes /> : <FaBars />}
+          </button>
+        </div>
       </nav>
 
       {/* Mobile Menu */}
