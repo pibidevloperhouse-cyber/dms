@@ -1,254 +1,178 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 const WORKFLOW_STEPS = [
   {
-    step: "STEP 01 / 06",
-    aria: "Step 1: Teaser Visibility",
-    title: "Teaser Visibility",
-    desc: "Publish an anonymous business opportunity for relevant buyers to discover.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="5" y="3" width="14" height="18" rx="2" />
-        <path d="M8 8h8M8 12h8M8 16h5" />
-      </svg>
-    ),
+    title: "Teaser Published",
+    desc: "Anonymous mandate goes live across 40+ sectors.",
+    image: "/images/wf-step-1-teaser.jpg",
+    alt: "Anonymous teaser published across verified SME sectors",
   },
   {
-    step: "STEP 02 / 06",
-    aria: "Step 2: Buyer Request to the Seller",
-    title: "Buyer Request to the Seller",
-    desc: "Interested buyers submit a request to the seller for further information.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="m3 4 18 8-18 8 4-8-4-8Zm4 8h14" />
-      </svg>
-    ),
+    title: "Buyer Requests Access",
+    desc: "Qualified buyers send a structured EOI from the marketplace.",
+    image: "/images/wf-step-2-buyer-request.jpg",
+    alt: "Buyer sending a structured Expression of Interest",
   },
   {
-    step: "STEP 03 / 06",
-    aria: "Step 3: Seller Accept",
-    title: "Seller Accept",
-    desc: "The seller reviews the buyer request and accepts suitable opportunities.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="9" />
-        <path d="m8 12 3 3 5-6" />
-      </svg>
-    ),
+    title: "Seller Accepts",
+    desc: "Mandate owner reviews the buyer profile and approves access.",
+    image: "/images/wf-step-3-seller-accept.jpg",
+    alt: "Seller reviewing and accepting a qualified buyer request",
   },
   {
-    step: "STEP 04 / 06",
-    aria: "Step 4: Deal Created",
     title: "Deal Created",
     desc: "Create a dedicated deal workspace for the accepted opportunity.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="7" width="18" height="14" rx="2" />
-        <path d="M8 7V4h8v3M3 12h18M10 12v3h4v-3" />
-      </svg>
-    ),
+    image: "/images/wf-step-4-deal-created.jpg",
+    alt: "Dedicated virtual deal room workspace created",
   },
   {
-    step: "STEP 05 / 06",
-    aria: "Step 5: NDA Sign",
-    title: "NDA Sign",
-    desc: "Complete the confidentiality agreement before sharing sensitive documents.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8M8 16h4" />
-        <path d="m13 18 6-6" />
-      </svg>
-    ),
+    title: "NDA Signed",
+    desc: "Automated NDA signing unlocks confidential company records.",
+    image: "/images/wf-step-5-nda-sign.jpg",
+    alt: "Automated NDA execution unlocking confidential documents",
   },
   {
-    step: "STEP 06 / 06",
-    aria: "Step 6: Invite Team Members",
-    title: "Invite Team Members",
-    desc: "Invite authorized team members to collaborate in the deal workspace.",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="9" cy="8" r="3" />
-        <path d="M3 20v-3a6 6 0 0 1 12 0v3M19 8v8m-4-4h8" />
-      </svg>
-    ),
+    title: "Team Members Added",
+    desc: "Onboard advisors, legal counsel, and stakeholders to collaborate.",
+    image: "/images/wf-step-6-team-members.jpg",
+    alt: "Adding deal team members, advisors, and stakeholders",
   },
 ];
 
+const TOTAL = WORKFLOW_STEPS.length;
+
+function wrap(index) {
+  return ((index % TOTAL) + TOTAL) % TOTAL;
+}
+
 export default function DealWorkflowSection() {
-  const rootRef = useRef(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [displayedIndex, setDisplayedIndex] = useState(0);
+  const [isSwitching, setIsSwitching] = useState(false);
+  const switchTimerRef = useRef(null);
+
+  const navigate = useCallback(
+    (nextIdx) => {
+      const target = wrap(nextIdx);
+      if (target === activeIndex) return;
+      setActiveIndex(target);
+      setIsSwitching(true);
+      if (switchTimerRef.current) clearTimeout(switchTimerRef.current);
+      switchTimerRef.current = setTimeout(() => {
+        setDisplayedIndex(target);
+        setIsSwitching(false);
+      }, 200);
+    },
+    [activeIndex]
+  );
 
   useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return undefined;
-
-    const cards = [...root.querySelectorAll(".dj-card")];
-    const countEl = root.querySelector(".dj-count");
-    const pauseBtn = root.querySelector("#dj-pause");
-    const prevBtn = root.querySelector("#dj-prev");
-    const nextBtn = root.querySelector("#dj-next");
-    const total = cards.length;
-    if (!total) return undefined;
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let current = 0;
-    let busy = false;
-    let playing = !reduced;
-    let visible = false;
-    let timer = null;
-    let disposed = false;
-
-    const layout = () => {
-      cards.forEach((c, i) => {
-        const pos = (i - current + total) % total;
-        c.style.setProperty("--pos", String(pos));
-        c.tabIndex = pos === 0 ? 0 : -1;
-        c.setAttribute("aria-hidden", String(pos !== 0));
-      });
-      if (countEl) {
-        countEl.textContent = `${String(current + 1).padStart(2, "0")} / 0${total}`;
-      }
-    };
-
-    const move = async (dir) => {
-      if (busy || disposed) return;
-      busy = true;
-      const old = cards[current];
-      if (dir !== 1 || reduced || !old?.animate) {
-        current = (current + dir + total) % total;
-        layout();
-        busy = false;
-        return;
-      }
-
-      const nextCard = cards[(current + 1) % total];
-      const step =
-        new DOMMatrixReadOnly(getComputedStyle(nextCard).transform).m41 || 12;
-      const w = old.offsetWidth;
-      const h = old.offsetHeight;
-      const back = step * (total - 1);
-      const left = -Math.min(w * 0.65, Math.max(55, (window.innerWidth - w) * 0.46));
-      const pose = (x, y, a) => `translate(${x}px,${y}px) rotate(${a}deg)`;
-
-      old.classList.add("dj-orbit");
-      old.style.zIndex = "20";
-      let out;
-      let settle;
-      try {
-        out = old.animate(
-          [{ transform: pose(0, 0, 0) }, { transform: pose(left, -h * 0.12, -22) }],
-          { duration: 650, easing: "cubic-bezier(.35,0,.25,1)", fill: "forwards" }
-        );
-        await out.finished;
-        if (disposed) return;
-
-        current = (current + 1) % total;
-        layout();
-        old.style.zIndex = "1";
-
-        settle = old.animate(
-          [
-            { transform: pose(left, -h * 0.12, -22) },
-            { transform: pose(back, back, 0) },
-          ],
-          { duration: 850, easing: "cubic-bezier(.25,.1,.25,1)", fill: "forwards" }
-        );
-        out.cancel();
-        await settle.finished;
-      } catch {
-        // Ignore cancelled animation errors during unmount
-      } finally {
-        out?.cancel();
-        settle?.cancel();
-        old.style.removeProperty("z-index");
-        old.classList.remove("dj-orbit");
-        busy = false;
-      }
-    };
-
-    const schedule = () => {
-      clearInterval(timer);
-      if (playing && visible && !disposed) {
-        timer = setInterval(() => move(1), 3200);
-      }
-      if (pauseBtn) {
-        pauseBtn.textContent = playing ? "Pause" : "Play";
-        pauseBtn.setAttribute("aria-pressed", String(!playing));
-      }
-    };
-
-    const onNext = () => {
-      move(1);
-      schedule();
-    };
-    const onPrev = () => {
-      move(-1);
-      schedule();
-    };
-    const onPause = () => {
-      playing = !playing;
-      schedule();
-    };
-    const onCardClick = () => {
-      move(1);
-      schedule();
-    };
-
-    nextBtn?.addEventListener("click", onNext);
-    prevBtn?.addEventListener("click", onPrev);
-    pauseBtn?.addEventListener("click", onPause);
-    cards.forEach((c) => c.addEventListener("click", onCardClick));
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        visible = Boolean(entries[0]?.isIntersecting);
-        schedule();
-      },
-      { threshold: 0.25 }
-    );
-    io.observe(root);
-
-    layout();
-    schedule();
-
     return () => {
-      disposed = true;
-      clearInterval(timer);
-      io.disconnect();
-      nextBtn?.removeEventListener("click", onNext);
-      prevBtn?.removeEventListener("click", onPrev);
-      pauseBtn?.removeEventListener("click", onPause);
-      cards.forEach((c) => c.removeEventListener("click", onCardClick));
+      if (switchTimerRef.current) clearTimeout(switchTimerRef.current);
     };
   }, []);
 
-  return (
-    <section id="deal-journey" ref={rootRef} aria-label="Market Workflow">
-      <div className="dj-head">
-        <span className="dj-kicker">MARKET WORKFLOW</span>
-        <h2>From teaser to transaction.</h2>
-        <p>Six steps. One connected marketplace.</p>
-      </div>
+  useEffect(() => {
+    const id = setInterval(() => {
+      navigate(activeIndex + 1);
+    }, 4200);
+    return () => clearInterval(id);
+  }, [activeIndex, navigate]);
 
-      <div className="dj-stage" aria-label="Deal workflow cards">
-        {WORKFLOW_STEPS.map((item, idx) => (
-          <button
-            key={item.step}
-            type="button"
-            className="dj-card"
-            style={{ "--pos": idx }}
-            aria-label={item.aria}
-          >
-            <span className="dj-art">{item.icon}</span>
-            <span className="dj-copy">
-              <small>{item.step}</small>
-              <h3>{item.title}</h3>
-              <p>{item.desc}</p>
-            </span>
-            <span className="dj-brand">DMS MARKETPLACE</span>
-          </button>
-        ))}
+  const prevIdx = wrap(activeIndex - 1);
+  const nextIdx = wrap(activeIndex + 1);
+  const current = WORKFLOW_STEPS[displayedIndex];
+
+  const getSlot = (idx) => {
+    if (idx === activeIndex) return "middle";
+    if (idx === prevIdx) return "left";
+    if (idx === nextIdx) return "right";
+    const forwardDist = (idx - activeIndex + TOTAL) % TOTAL;
+    return forwardDist <= TOTAL / 2 ? "off-right" : "off-left";
+  };
+
+  return (
+    <section
+      id="deal-journey"
+      className="pl-workflow-section"
+      aria-label="Deal workflow steps"
+    >
+      <div className="pl-workflow-grid">
+        {/* Top Center: Intro + Copy + Prev/Next Buttons + 6 Dots */}
+        <aside className="pl-showcase-pane" aria-label="Active Step Details">
+          <div className="pl-section-intro">
+            <h2>From teaser to transaction.</h2>
+            <p>Six steps. One connected marketplace.</p>
+          </div>
+
+          <div className="pl-showcase-nav-row">
+            <button
+              type="button"
+              className="pl-nav-btn pl-nav-prev"
+              aria-label="Previous step"
+              onClick={() => navigate(activeIndex - 1)}
+            >
+              <ArrowLeft size={20} strokeWidth={2.2} />
+            </button>
+
+            <div className={`pl-step-copy ${isSwitching ? "is-switching" : ""}`}>
+              <h3>{current.title}</h3>
+              <p>{current.desc}</p>
+            </div>
+
+            <button
+              type="button"
+              className="pl-nav-btn pl-nav-next"
+              aria-label="Next step"
+              onClick={() => navigate(activeIndex + 1)}
+            >
+              <ArrowRight size={20} strokeWidth={2.2} />
+            </button>
+          </div>
+
+          <div className="pl-step-dots" role="tablist" aria-label="Workflow steps">
+            {WORKFLOW_STEPS.map((item, idx) => (
+              <button
+                key={item.title}
+                type="button"
+                role="tab"
+                aria-selected={idx === activeIndex}
+                aria-label={`Step ${idx + 1}: ${item.title}`}
+                className={`pl-step-dot ${idx === activeIndex ? "is-active" : ""}`}
+                onClick={() => navigate(idx)}
+              />
+            ))}
+          </div>
+        </aside>
+
+        {/* Bottom Center: Horizontal 3-Card Image Stack */}
+        <div className="pl-stack-stage" aria-label="Workflow cards">
+          {WORKFLOW_STEPS.map((item, idx) => {
+            const slot = getSlot(idx);
+            const isVisible = slot === "left" || slot === "middle" || slot === "right";
+            return (
+              <button
+                key={item.title}
+                type="button"
+                data-slot={slot}
+                className="stack-card"
+                aria-label={`View step: ${item.title}`}
+                aria-hidden={!isVisible}
+                tabIndex={isVisible ? 0 : -1}
+                onClick={() => {
+                  if (slot === "left") navigate(prevIdx);
+                  else if (slot === "right") navigate(nextIdx);
+                  else navigate(activeIndex + 1);
+                }}
+              >
+                <img src={item.image} alt={item.alt} />
+              </button>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

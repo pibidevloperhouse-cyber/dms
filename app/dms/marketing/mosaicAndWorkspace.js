@@ -1,157 +1,277 @@
-/* Extracted faithfully from la.html mosaic, navigation & workspace sections */
+/* Extracted cleanly with 4-role auto-scrolling hero video showcase */
 export function initMosaicAndWorkspace() {
 const data=[
   {
     id:'Buy',
     role:'buy',
     title:'Buy',
-    subtitle:'Verified SME Acquisitions',
-    desc:'Browse vetted SME targets, inspect teasers, and run diligence securely.',
-    cta:'Open Buy →'
+    shortLabel:'Buy',
+    badge:'01 / 04 · Buyer',
+    video:'/videos/buyer.mp4',
+    heroHeadHtml:'Acquire Verified<br /><em>SMEs in India</em>',
+    heroSub:'Browse owner-verified businesses across 40+ industries — no brokers, no cold calls.',
+    cta:'Open Buy Workspace',
+    navCta:'Explore Deals',
+    desc:'Explore owner-verified SME businesses across 40+ sectors. No brokers, no cold calls.',
+    dockFields:[
+      {label:'Verified Mandates',value:'42+ Live SMEs'},
+      {label:'Industries',value:'40+ Indian Sectors'},
+      {label:'Confidentiality',value:'NDA Gated VDR'}
+    ]
   },
   {
     id:'Sell',
     role:'sell',
     title:'Sell',
-    subtitle:'Confidential Business Exits',
-    desc:'Publish no-name teasers and control buyer access under digital NDA.',
-    cta:'Open Sell →'
+    shortLabel:'Sell',
+    badge:'02 / 04 · Seller',
+    video:'/videos/seller.mp4',
+    heroHeadHtml:'Confidential<br /><em>Business Exits</em>',
+    heroSub:'Connect privately with vetted strategic buyers and family offices while keeping company identity shielded.',
+    cta:'Open Sell Workspace',
+    navCta:'Explore Exits',
+    desc:'Reach vetted strategic buyers and family offices across India and overseas privately.',
+    dockFields:[
+      {label:'Listing Mode',value:'Anonymous Teaser'},
+      {label:'Buyer Network',value:'Strategic & Family Offices'},
+      {label:'Access Control',value:'Owner-Approved Reveal'}
+    ]
   },
   {
     id:'Investor',
     role:'investor',
     title:'Investor',
-    subtitle:'Growth Equity Deployment',
-    desc:'Discover profitable SMEs with standardized metrics and deal terms.',
-    cta:'Open Investor →'
+    shortLabel:'Investor',
+    badge:'03 / 04 · Investor',
+    video:'/videos/inv.mp4',
+    heroHeadHtml:'Pre-Screened<br /><em>Growth Equity</em>',
+    heroSub:'Access vetted Indian SMEs raising ₹1–100 Cr across 40+ sectors with direct owner EOIs.',
+    cta:'Open Investor Workspace',
+    navCta:'Explore Pipeline',
+    desc:'Discover pre-screened SMEs raising ₹1–100 Cr in growth equity, minority stakes and debt.',
+    dockFields:[
+      {label:'Ticket Range',value:'₹1 – ₹100 Cr Deals'},
+      {label:'Deal Pipeline',value:'40+ Screened Sectors'},
+      {label:'EOI Access',value:'3 Free + 1 Monthly'}
+    ]
   },
   {
     id:'Fund Raiser',
     role:'fundraiser',
     title:'Fund Raiser',
-    subtitle:'Equity & Debt Capital',
-    desc:'Raise capital from verified angels, PE funds, and NBFC lenders.',
-    cta:'Open Fund Raiser →'
-  },
-  {
-    id:'Consultant',
-    role:'consultant',
-    title:'Consultant',
-    subtitle:'M&A Mandate Advisory',
-    desc:'Manage client mandates and close deals faster with full audit trails.',
-    cta:'Open Consultant →'
+    shortLabel:'Fund Raiser',
+    badge:'04 / 04 · Fund Raiser',
+    video:'/videos/fun.mp4',
+    heroHeadHtml:'Raise Capital<br /><em>Equity &amp; Debt</em>',
+    heroSub:'Create an anonymised fund-raiser profile and connect directly with PE, VC funds, HNIs, and lenders.',
+    cta:'Open Fund Raiser',
+    navCta:'Start Fundraising',
+    desc:'Build an anonymised profile to connect with PE, VC funds, family offices, HNIs and lenders.',
+    dockFields:[
+      {label:'Instruments',value:'Equity & Growth Debt'},
+      {label:'Capital Partners',value:'PE, VC, HNIs & Lenders'},
+      {label:'Registration',value:'Free · 3 Starter EOIs'}
+    ]
   }
 ];
-const roleLogos=[
-  `<svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="6" y="10" width="11" height="19" rx="2" fill="#0f294a"/><rect x="19" y="15" width="9" height="14" rx="2" fill="#3149d6"/><path d="M9.5 14.5h4M9.5 18.5h4M9.5 22.5h4" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/><circle cx="26.5" cy="11.5" r="5.5" fill="#ffffff" stroke="#3149d6" stroke-width="1.8"/><path d="M24.2 11.5l1.6 1.6 3.1-3.3" stroke="#3149d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  `<svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="7" y="8" width="16" height="20" rx="3" fill="#eef3ff" stroke="#0f294a" stroke-width="2"/><path d="M11 13.5h8M11 17.5h6M11 21.5h4" stroke="#3149d6" stroke-width="1.8" stroke-linecap="round"/><circle cx="24" cy="23" r="6.5" fill="#0f294a"/><path d="M21.5 22v-1.3a2.5 2.5 0 0 1 5 0V22" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/><rect x="20.5" y="22" width="7" height="5" rx="1.2" fill="#ffffff"/></svg>`,
-  `<svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M8 27v-7M14 27V15M20 27v-9M26 27V10" stroke="#0f294a" stroke-width="3.2" stroke-linecap="round"/><path d="M7 15l7-5 6 3 7-6" stroke="#3149d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="27" cy="7" r="2.3" fill="#3149d6"/></svg>`,
-  `<svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M7 23l6.5-5 4.5 2.5L26.5 11" stroke="#3149d6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.5 11h5v5" stroke="#3149d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24.5" r="7" fill="#0f294a"/><text x="24" y="28" text-anchor="middle" font-size="10.5" font-weight="800" fill="#ffffff">₹</text></svg>`,
-  `<svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><circle cx="13.5" cy="12" r="4" fill="#0f294a"/><path d="M7.5 24.5c0-3.2 2.7-5.5 6-5.5s6 2.3 6 5.5" stroke="#0f294a" stroke-width="2.2" stroke-linecap="round"/><circle cx="23.5" cy="13.5" r="3.4" fill="#3149d6"/><path d="M19.5 24.5c.4-2.5 2.3-4.2 4.8-4.2 2.2 0 4 1.3 4.5 3.4" stroke="#3149d6" stroke-width="2" stroke-linecap="round"/><circle cx="26.5" cy="24.5" r="4.5" fill="#16a34a"/><path d="M24.6 24.5l1.3 1.3 2.5-2.6" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-];
-const chevronSvg=`<svg class="rc-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7.5L10 12l4.5-4.5"/></svg>`;
 
 const grid=document.querySelector('#mosaic');if(!grid)return ()=>{};
-grid.innerHTML=`
-  <div class="hero-backdrop" aria-hidden="true">
-    <svg class="hero-wave-svg hero-chart-svg" viewBox="0 0 1440 220" fill="none" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="heroGrowthFill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#0066eb" stop-opacity="0.34" />
-          <stop offset="65%" stop-color="#0052cc" stop-opacity="0.14" />
-          <stop offset="100%" stop-color="#041538" stop-opacity="0" />
-        </linearGradient>
-        <linearGradient id="heroGrowthStroke" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#005be0" />
-          <stop offset="50%" stop-color="#006ef6" />
-          <stop offset="100%" stop-color="#38bdf8" />
-        </linearGradient>
-      </defs>
-      <path
-        class="hero-chart-area"
-        d="M-8,212 L60,194 L130,200 L205,166 L280,178 L360,142 L435,152 L515,108 L580,160 L660,98 L735,104 L810,62 L885,74 L955,118 L1030,134 L1110,48 L1185,24 L1265,56 L1350,34 L1412,26 L1448,20 L1448,220 L-8,220 Z"
-        fill="url(#heroGrowthFill)"
-      />
-      <line
-        class="hero-chart-ref"
-        x1="0"
-        y1="26"
-        x2="1440"
-        y2="26"
-        stroke="#93c5fd"
-        stroke-opacity="0.45"
-        stroke-width="1"
-      />
-      <path
-        class="hero-chart-line"
-        pathLength="1"
-        d="M-8,212 L60,194 L130,200 L205,166 L280,178 L360,142 L435,152 L515,108 L580,160 L660,98 L735,104 L810,62 L885,74 L955,118 L1030,134 L1110,48 L1185,24 L1265,56 L1350,34 L1412,26 L1448,20"
-        stroke="url(#heroGrowthStroke)"
-        stroke-width="5.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    </svg>
-  </div>
-  <div class="hero-inner">
-    <section class="hero hero-top">
-      <h1>Sell, Buy or Raise Funds<br />for Indian SMEs</h1>
-      <p>End-to-end M&amp;A advisory, confidential exits, and growth capital — tailored to Indian mid-market business goals.</p>
-      <div class="hero-cta-row">
-        <button class="primary hero-cta" type="button" data-open="Find Opportunities">Explore M&amp;A Marketplace</button>
-      </div>
-    </section>
+let activeRoleIdx=0;
 
-    <section class="role-cards-grid" id="role-cards-grid" aria-label="Marketplace Roles">
-      ${data.map((d,i)=>`
-        <article class="rc-card" data-role-card="${d.id}">
-          <div class="rc-badge" aria-hidden="true">${roleLogos[i]}</div>
-          <button class="rc-trigger" type="button" aria-expanded="false" aria-controls="rc-panel-${i}">
-            <span class="rc-title">${d.title}</span>
-            <span class="rc-subtitle">${d.subtitle}</span>
-            ${chevronSvg}
-          </button>
-          <div class="rc-collapse" id="rc-panel-${i}">
-            <div class="rc-collapse-inner">
-              <p class="rc-desc">${d.desc}</p>
-              <div class="rc-actions">
-                <button class="rc-ws-btn" type="button" data-open-ws="${d.role}">${d.cta}</button>
+grid.innerHTML=`
+  <div class="hero-frame-shell" id="hero-frame-shell">
+    <div class="hero-notched-stage">
+      <!-- 4 Preloaded Role Videos Crossfading Smoothly -->
+      <div class="hero-video-stack" aria-hidden="true">
+        ${data.map((d,i)=>`
+          <video
+            class="hero-role-video ${i===0?'is-active':''}"
+            data-hero-video="${i}"
+            src="${d.video}"
+            muted
+            playsinline
+            preload="auto"
+            ${i===0?'autoplay':''}
+          ></video>
+        `).join('')}
+        <div class="hero-video-scrim"></div>
+      </div>
+
+      <!-- Top-Center Role Quick Links -->
+      <nav class="hero-top-tabs" id="hero-top-tabs" aria-label="Featured video roles">
+        ${data.map((d,i)=>`
+          <button
+            type="button"
+            class="hero-top-tab ${i===0?'is-active':''}"
+            data-hero-role-idx="${i}"
+          >${d.shortLabel}</button>
+        `).join('')}
+      </nav>
+
+      <!-- Centered Hero Copy + Pill CTA -->
+      <div class="hero-center-copy" id="hero-center-copy">
+        <h1 id="hero-center-title">${data[0].heroHeadHtml}</h1>
+        <p id="hero-center-sub">${data[0].heroSub}</p>
+        <button type="button" class="hero-center-cta" id="hd-ws-cta" data-open-ws="${data[0].role}">
+          <span id="hd-ws-cta-text">${data[0].cta}</span>
+          <span class="hero-center-cta-circle" aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <!-- Bottom-Left Signature Sloped White Dock -->
+      <div class="hero-dock-wrap">
+        <div class="hero-dock-bar">
+          <svg class="hero-fillet hero-dock-top-fillet" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M 0 0 A 24 24 0 0 0 24 24 L 0 24 Z" fill="#ffffff" />
+          </svg>
+
+          <div class="hero-dock-fields" id="hero-dock-fields">
+            ${data[0].dockFields.map(f=>`
+              <div class="hero-dock-field">
+                <span class="hero-dock-label">${f.label}</span>
+                <strong class="hero-dock-val">${f.value}</strong>
               </div>
-            </div>
+            `).join('')}
           </div>
-        </article>
-      `).join('')}
-    </section>
+
+          <div class="hero-dock-actions">
+            <button type="button" class="hero-dock-circle" id="hero-prev-btn" aria-label="Previous role video">←</button>
+            <button type="button" class="hero-dock-circle" id="hero-next-btn" aria-label="Next role video">→</button>
+          </div>
+
+          <svg class="hero-dock-slope" viewBox="0 0 78 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M 0 0 C 20 0 26 8 36 28 L 54 68 C 63 86 68 100 78 100 L 0 100 Z" fill="#ffffff" />
+          </svg>
+        </div>
+      </div>
+    </div>
   </div>
 `;
+
 let mosaicDestroyed=false;
-const mosaicTimer=null;
-const rcGrid=document.getElementById('role-cards-grid');
-if(rcGrid){
-  rcGrid.addEventListener('click',e=>{
-    const wsAction=e.target.closest('[data-open-ws]');
-    if(wsAction){
-      e.stopPropagation();
-      const targetRole=wsAction.dataset.openWs;
-      if(typeof setWsRole==='function'&&targetRole)setWsRole(targetRole);
-      const wsEl=document.getElementById('workspaceSection');
-      if(wsEl&&wsEl.scrollIntoView)wsEl.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
-      return;
+let mosaicTimer=null;
+let switchFadeTimer=null;
+
+const setHeroRole=(idx)=>{
+  const nextIdx=((idx%data.length)+data.length)%data.length;
+  if(nextIdx===activeRoleIdx)return;
+  activeRoleIdx=nextIdx;
+  const item=data[nextIdx];
+
+  document.querySelectorAll('[data-hero-role-idx]').forEach((btn)=>{
+    const active=Number(btn.dataset.heroRoleIdx)===nextIdx;
+    btn.classList.toggle('is-active',active);
+    if(btn.getAttribute('role')==='tab'){
+      btn.setAttribute('aria-selected',String(active));
     }
-    const card=e.target.closest('.rc-card');
-    if(!card)return;
-    const trigger=card.querySelector('.rc-trigger');
-    const willOpen=!card.classList.contains('is-open');
-    rcGrid.querySelectorAll('.rc-card.is-open').forEach(openCard=>{
-      if(openCard!==card){
-        openCard.classList.remove('is-open');
-        openCard.querySelector('.rc-trigger')?.setAttribute('aria-expanded','false');
-      }
-    });
-    card.classList.toggle('is-open',willOpen);
-    if(trigger)trigger.setAttribute('aria-expanded',String(willOpen));
+  });
+
+  document.querySelectorAll('[data-hero-video]').forEach((vid)=>{
+    const isTarget=Number(vid.dataset.heroVideo)===nextIdx;
+    vid.classList.toggle('is-active',isTarget);
+    if(isTarget){
+      try{
+        if(vid.currentTime>0.5)vid.currentTime=0;
+        const p=vid.play();
+        if(p&&typeof p.catch==='function')p.catch(()=>{});
+      }catch(_){}
+    }
+  });
+
+  const copyEl=document.getElementById('hero-center-copy');
+  const fieldsEl=document.getElementById('hero-dock-fields');
+  if(copyEl)copyEl.classList.add('is-switching');
+  if(fieldsEl)fieldsEl.classList.add('is-switching');
+
+  if(switchFadeTimer)clearTimeout(switchFadeTimer);
+  switchFadeTimer=setTimeout(()=>{
+    const titleEl=document.getElementById('hero-center-title');
+    const subEl=document.getElementById('hero-center-sub');
+    const ctaTextEl=document.getElementById('hd-ws-cta-text');
+    const wsBtn=document.getElementById('hd-ws-cta');
+
+    if(titleEl)titleEl.innerHTML=item.heroHeadHtml;
+    if(subEl)subEl.textContent=item.heroSub;
+    if(ctaTextEl)ctaTextEl.textContent=item.cta;
+    if(wsBtn)wsBtn.dataset.openWs=item.role;
+    if(fieldsEl){
+      fieldsEl.innerHTML=item.dockFields.map(f=>`
+        <div class="hero-dock-field">
+          <span class="hero-dock-label">${f.label}</span>
+          <strong class="hero-dock-val">${f.value}</strong>
+        </div>
+      `).join('');
+    }
+    if(copyEl)copyEl.classList.remove('is-switching');
+    if(fieldsEl)fieldsEl.classList.remove('is-switching');
+  },180);
+};
+
+const restartAutoScroll=()=>{
+  if(mosaicTimer)clearInterval(mosaicTimer);
+  mosaicTimer=setInterval(()=>{
+    if(!mosaicDestroyed){
+      setHeroRole(activeRoleIdx+1);
+    }
+  },6500);
+};
+restartAutoScroll();
+
+document.querySelectorAll('[data-hero-video]').forEach((vid)=>{
+  vid.addEventListener('ended',()=>{
+    if(mosaicDestroyed)return;
+    if(Number(vid.dataset.heroVideo)===activeRoleIdx){
+      setHeroRole(activeRoleIdx+1);
+      restartAutoScroll();
+    }
+  });
+});
+
+const onRoleBtnClick=(e)=>{
+  const btn=e.target.closest('[data-hero-role-idx]');
+  if(!btn)return;
+  setHeroRole(Number(btn.dataset.heroRoleIdx)||0);
+  restartAutoScroll();
+};
+const roleBoxBar=document.getElementById('hero-role-boxes');
+if(roleBoxBar)roleBoxBar.addEventListener('click',onRoleBtnClick);
+const topTabsBar=document.getElementById('hero-top-tabs');
+if(topTabsBar)topTabsBar.addEventListener('click',onRoleBtnClick);
+
+const heroPrevBtn=document.getElementById('hero-prev-btn');
+if(heroPrevBtn){
+  heroPrevBtn.addEventListener('click',()=>{
+    setHeroRole(activeRoleIdx-1);
+    restartAutoScroll();
   });
 }
+const heroNextBtn=document.getElementById('hero-next-btn');
+if(heroNextBtn){
+  heroNextBtn.addEventListener('click',()=>{
+    setHeroRole(activeRoleIdx+1);
+    restartAutoScroll();
+  });
+}
+
+const wsCtaHero=document.getElementById('hd-ws-cta');
+if(wsCtaHero){
+  wsCtaHero.addEventListener('click',()=>{
+    const targetRole=wsCtaHero.dataset.openWs;
+    if(typeof setWsRole==='function'&&targetRole)setWsRole(targetRole);
+    const wsEl=document.getElementById('workspaceSection');
+    if(wsEl&&wsEl.scrollIntoView)wsEl.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  });
+}
+
+const firstVid=grid.querySelector('.hero-role-video.is-active');
+if(firstVid&&typeof firstVid.play==='function'){
+  firstVid.muted=true;
+  firstVid.play().catch(()=>{});
+}
+
+const stopMotionCanvas=()=>{
+  if(switchFadeTimer)clearTimeout(switchFadeTimer);
+};
 const dialog=document.querySelector('#detail');const onDocClick=e=>{if(!e.target.closest('.ws-dots-wrap')){if(typeof wsState!=='undefined'&&wsState.openMenuId){wsState.openMenuId=null;renderWorkspaceSection();}}if(!e.target.closest('.ds-dots-wrap')){if(typeof wsState!=='undefined'&&wsState.openDealDropId){wsState.openDealDropId=null;renderWorkspaceSection();}}const b=e.target.closest('[data-open]');if(!b)return;const name=b.dataset.open;if(name==='My Workspace'||name==='Create Listing'){const wsEl=document.getElementById('workspaceSection');if(wsEl&&wsEl.scrollIntoView)wsEl.scrollIntoView({behavior:'smooth',block:'start'});if(name==='Create Listing'&&typeof openWsCreateModal==='function')openWsCreateModal();return;}if(name==='Find Opportunities'){const gbEl=document.getElementById('global-buyers');if(gbEl&&gbEl.scrollIntoView)gbEl.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return;}const matched=data.find(d=>d.id===name);document.querySelector('#dt').textContent=name;document.querySelector('#dd').textContent=matched?.desc||'Create a confidential business listing to connect with verified buyers and investors.';const wsBtn=document.getElementById('detailWsBtn');const roleMap={Buy:'buy',Sell:'sell',Investor:'investor','Fund Raiser':'fundraiser',Consultant:'consultant'};if(wsBtn){const mappedRole=roleMap[name];if(mappedRole){wsBtn.style.display='inline-flex';wsBtn.textContent=`Open ${name} Workspace →`;wsBtn.onclick=()=>{dialog.close();setWsRole(mappedRole);const wsEl=document.getElementById('workspaceSection');if(wsEl&&wsEl.scrollIntoView)wsEl.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});};}else{wsBtn.style.display='none';}}dialog.showModal()};
   document.addEventListener('click',onDocClick);
   document.querySelectorAll('.close,.close2').forEach(b=>b.onclick=()=>dialog.close());
@@ -332,8 +452,7 @@ function closeFindSubModal() {
         modalSubmitText: "Add Mandate",
       },
       sell: {
-        label: "Sell",
-        subtitle: "Manage confidential sell-side projects, control buyer permissions, and compare offers.",
+        label: "",
         createLabel: "+ Create Project",
         canManage: true,
         sidebarTitle: "Deal Setup",
@@ -1217,7 +1336,7 @@ function closeFindSubModal() {
       bodyEl.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid #f1f5f9;">
           <div>
-            <div style="font-size:10px;font-weight:700;color:#008f70;text-transform:uppercase;letter-spacing:0.08em;">${cfg.label} Workspace</div>
+            <div style="font-size:10px;font-weight:700;color:#1b72e8;text-transform:uppercase;letter-spacing:0.08em;">${cfg.label} Workspace</div>
             <h3 style="margin:3px 0 0;font-size:20px;font-weight:800;color:#111827;">${cfg.modalTitle}</h3>
           </div>
           <button type="button" onclick="closeFindSubModal()" style="padding:6px 11px;border-radius:8px;background:#f1f5f9;font-weight:700;color:#475569;">&times;</button>
@@ -1239,7 +1358,7 @@ function closeFindSubModal() {
           </div>
           <div style="display:flex;justify-content:flex-end;gap:10px;padding-top:8px;">
             <button type="button" onclick="closeFindSubModal()" style="padding:10px 18px;border-radius:10px;border:1px solid #e2e8f0;background:#fff;font-weight:700;color:#475569;">Cancel</button>
-            <button type="submit" style="padding:10px 20px;border-radius:10px;background:#008f70;color:#fff;font-weight:700;">${cfg.modalSubmitText}</button>
+            <button type="submit" style="padding:10px 20px;border-radius:10px;background:#1b72e8;color:#fff;font-weight:700;">${cfg.modalSubmitText}</button>
           </div>
         </form>`;
       document.getElementById("fbSubModalBackdrop").classList.add("is-open");
@@ -1291,7 +1410,7 @@ function closeFindSubModal() {
           <div style="display:flex;flex-direction:column;gap:18px;">
             ${items.map((item, li, arr) => `
               <div style="display:flex;align-items:flex-start;gap:16px;${li < arr.length - 1 ? "padding-bottom:16px;border-bottom:1px solid #f1f5f9;" : ""}">
-                <span style="width:28px;height:28px;border-radius:999px;background:#e6fbf2;color:#008f70;font-size:13.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">${li + 1}</span>
+                <span style="width:28px;height:28px;border-radius:999px;background:#eff6ff;color:#1b72e8;font-size:13.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">${li + 1}</span>
                 <div>
                   <div style="font-family:'Plus Jakarta Sans','Inter',sans-serif;font-size:16.5px;font-weight:700;color:#0f172a;margin-bottom:4px;">${item.t}</div>
                   <div style="font-size:15px;font-weight:400;color:#334155;line-height:1.55;">${item.d}</div>
@@ -1308,7 +1427,7 @@ function closeFindSubModal() {
         <div class="ds-shell">
           <div class="ds-top-notch" aria-hidden="true">
             <svg class="ds-notch-curve-l" viewBox="0 0 20 20" fill="none"><path d="M20 0H0C11 0 14 20 20 20V0Z" fill="#10294a"/></svg>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             <span>${notchLabel}</span>
             <svg class="ds-notch-curve-r" viewBox="0 0 20 20" fill="none"><path d="M0 0H20C9 0 6 20 0 20V0Z" fill="#10294a"/></svg>
           </div>
@@ -1338,7 +1457,7 @@ function closeFindSubModal() {
                   <span>Back to ${cfg.dealTabLabels.deals}</span>
                 </button>
                 <div class="vdr-vault-badge">
-                  <div style="font-size:10px;font-weight:700;color:#008f70;text-transform:uppercase;letter-spacing:0.06em;">${p.name}</div>
+                  <div style="font-size:10px;font-weight:700;color:#1b72e8;text-transform:uppercase;letter-spacing:0.06em;">${p.name}</div>
                   <div style="font-family:'Plus Jakarta Sans','Inter',sans-serif;font-size:14.5px;font-weight:700;color:#0f172a;margin-top:2px;">${activeDeal.name}</div>
                   <div style="font-size:11px;color:#64748b;margin-top:2px;">${activeDeal.plan}</div>
                 </div>
@@ -1353,7 +1472,7 @@ function closeFindSubModal() {
               <div class="vdr-main">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid #e2e8f0;flex-wrap:wrap;">
                   <div>
-                    <div style="font-size:12.5px;font-weight:600;color:#64748b;">${p.name} / ${activeDeal.name} / <strong style="color:#0b6e86;">${mod.label}</strong></div>
+                    <div style="font-size:12.5px;font-weight:600;color:#64748b;">${p.name} / ${activeDeal.name} / <strong style="color:#1b72e8;">${mod.label}</strong></div>
                     <h3 style="margin:4px 0 0;font-family:'Plus Jakarta Sans','Inter',sans-serif;font-size:24px;font-weight:800;letter-spacing:-0.02em;color:#0f172a;">${mod.title}</h3>
                   </div>
                   <button type="button" onclick="backToWorkspaceView()" class="ds-back-btn">
@@ -1492,7 +1611,7 @@ function closeFindSubModal() {
                   </div>
                   <h4 class="ds-deal-name">${t.name}</h4>
                   <p class="ds-deal-plan">${t.plan}</p>
-                  <button type="button" onclick="restoreWsDeal('${t.id}')" style="margin-top:12px;padding:7px 14px;border-radius:8px;background:#008f70;color:#fff;font-size:12px;font-weight:700;">Restore Vault</button>
+                  <button type="button" onclick="restoreWsDeal('${t.id}')" style="margin-top:12px;padding:7px 14px;border-radius:8px;background:#1b72e8;color:#fff;font-size:12px;font-weight:700;">Restore Vault</button>
                 </div>
               `).join("")}
             </div>
@@ -1575,13 +1694,13 @@ function closeFindSubModal() {
                       <option value="Inactive" ${p.setupStatus === "Inactive" ? "selected" : ""}>Inactive</option>
                     </select>
                   ` : `
-                    <span class="ds-badge-green" style="background:${p.ndaStatus === "signed" ? "#ecfdf5" : "#fffbeb"};color:${p.ndaStatus === "signed" ? "#047857" : "#b45309"};">
+                    <span class="ds-badge-green" style="background:${p.ndaStatus === "signed" ? "#eff6ff" : "#fffbeb"};color:${p.ndaStatus === "signed" ? "#1b72e8" : "#b45309"};">
                       ${p.ndaStatus === "signed" ? "✓ NDA Signed" : "NDA Required"}
                     </span>
                   `}
 
                   <div class="ds-storage-box">
-                    <span style="width:32px;height:32px;border-radius:999px;background:#f4f7f9;color:#008f70;display:inline-flex;align-items:center;justify-content:center;">
+                    <span style="width:32px;height:32px;border-radius:999px;background:#eff6ff;color:#1b72e8;display:inline-flex;align-items:center;justify-content:center;">
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
                     </span>
                     <div>
@@ -1756,6 +1875,7 @@ function closeFindSubModal() {
 
   return () => {
     mosaicDestroyed = true;
+    if (typeof stopMotionCanvas === 'function') stopMotionCanvas();
     clearInterval(mosaicTimer);
     document.removeEventListener('click', onDocClick);
     document.removeEventListener('keydown', onDocKeydown);
