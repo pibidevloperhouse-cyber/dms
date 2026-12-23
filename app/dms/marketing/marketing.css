@@ -6192,14 +6192,14 @@
 
 @media (max-width: 900px) {
   #deal-folder-classic.wfc-folder-section {
-    min-height: 520vh;
-    padding: 20px 16px 36px;
+    min-height: auto;
+    padding: 24px 16px 32px;
   }
 
   .wfc-sticky-stage {
-    position: sticky;
-    top: calc(var(--nav-h, 64px) + 42px);
-    min-height: calc(100dvh - var(--nav-h, 64px) - 52px);
+    position: relative;
+    top: auto;
+    min-height: auto;
   }
 
   .wfc-section-intro {

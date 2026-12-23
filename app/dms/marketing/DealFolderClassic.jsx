@@ -143,7 +143,7 @@ export default function DealFolderClassic() {
       const progress = Math.min(1, Math.max(0, -rect.top / stickyTravel));
 
       const isMobile = (window.innerWidth || 1200) <= 900;
-      const openThreshold = isMobile ? vh * 0.78 : 95;
+      const openThreshold = isMobile ? vh * 0.55 : 95;
       const newsEl = document.getElementById("today-news");
       const newsTop = newsEl ? newsEl.getBoundingClientRect().top : Infinity;
       const inTodayNews = newsTop <= (isMobile ? vh * 0.45 : vh * 0.65);
@@ -151,11 +151,13 @@ export default function DealFolderClassic() {
       let zone = "hold";
       if (rect.top > openThreshold) {
         zone = "above";
+      } else if (isMobile && prevZoneRef.current === "above" && !manualClosedRef.current) {
+        // Fast scroll from above: always catch and lock at Step 1 instead of skipping past
+        zone = "hold";
       } else if (inTodayNews) {
         zone = "closing";
       } else if (isMobile) {
-        const settledOnLast = activeIdxRef.current >= TOTAL - 1 && (Date.now() - lastStepAtRef.current) >= 750;
-        if (progress >= 0.92 && settledOnLast) {
+        if (rect.bottom <= 60) {
           zone = "closing";
         }
       } else if (progress >= 0.72) {
@@ -169,35 +171,23 @@ export default function DealFolderClassic() {
           handleCloseFolder(false);
         } else if (zone === "hold") {
           if (!manualClosedRef.current) {
-            lastStepAtRef.current = Date.now();
+            lastStepAtRef.current = Date.now() + 200;
             handleOpenFolder();
+            if (isMobile) {
+              const nav = document.querySelector("nav");
+              const marquee = document.querySelector(".news-marquee-bar");
+              const offset = (nav ? nav.offsetHeight : 69) + (marquee ? marquee.offsetHeight : 36) + 8;
+              const targetY = node.getBoundingClientRect().top + window.scrollY - offset;
+              window.scrollTo({ top: Math.max(0, targetY), behavior: "auto" });
+            }
           }
         } else if (zone === "closing") {
           manualClosedRef.current = false;
           handleCloseFolder(false);
         }
       } else if (zone === "hold" && !manualClosedRef.current && !isOpenRef.current) {
-        lastStepAtRef.current = Date.now();
+        lastStepAtRef.current = Date.now() + 200;
         handleOpenFolder();
-      }
-
-      if (isMobile && zone === "hold" && !manualClosedRef.current) {
-        const now = Date.now();
-        if (now - lastStepAtRef.current >= 750) {
-          const stageProgress = Math.min(0.999, Math.max(0, progress / 0.92));
-          const targetStep = Math.min(TOTAL - 1, Math.floor(stageProgress * TOTAL));
-          if (targetStep > activeIdxRef.current) {
-            const nextStep = Math.min(TOTAL - 1, activeIdxRef.current + 1);
-            activeIdxRef.current = nextStep;
-            lastStepAtRef.current = now;
-            goToStepRef.current?.(nextStep);
-          } else if (targetStep < activeIdxRef.current) {
-            const prevStep = Math.max(0, activeIdxRef.current - 1);
-            activeIdxRef.current = prevStep;
-            lastStepAtRef.current = now;
-            goToStepRef.current?.(prevStep);
-          }
-        }
       }
     };
 
@@ -228,7 +218,84 @@ export default function DealFolderClassic() {
 
   useEffect(() => {
     if (!isOpen) return undefined;
-    if (typeof window !== "undefined" && window.innerWidth <= 900) return undefined;
+    if (typeof window !== "undefined" && window.innerWidth <= 900) {
+      let touchStartY = 0;
+      let touchHandled = false;
+
+      const stepByGesture = (dir) => {
+        const now = Date.now();
+        if (now - lastStepAtRef.current < 480) return;
+        lastStepAtRef.current = now;
+
+        if (dir > 0) {
+          if (activeIdxRef.current < TOTAL - 1) {
+            const nextStep = activeIdxRef.current + 1;
+            activeIdxRef.current = nextStep;
+            goToStepRef.current?.(nextStep);
+          } else {
+            window.__dmsJumpingToNewsUntil = Date.now() + 900;
+            handleCloseFolder(true);
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                const newsEl = document.getElementById("today-news");
+                if (newsEl) {
+                  const nav = document.querySelector("nav");
+                  const marquee = document.querySelector(".news-marquee-bar");
+                  const offset = (nav ? nav.offsetHeight : 69) + (marquee ? marquee.offsetHeight : 36) + 12;
+                  const targetTop = newsEl.getBoundingClientRect().top + window.scrollY - offset;
+                  window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+                }
+              });
+            });
+          }
+        } else if (dir < 0) {
+          if (activeIdxRef.current > 0) {
+            const prevStep = activeIdxRef.current - 1;
+            activeIdxRef.current = prevStep;
+            goToStepRef.current?.(prevStep);
+          } else {
+            handleCloseFolder(true);
+            window.scrollBy({ top: -180, behavior: "smooth" });
+          }
+        }
+      };
+
+      const onWheel = (e) => {
+        if ((window.__dmsJumpingToNewsUntil || 0) > Date.now()) return;
+        if (Math.abs(e.deltaY) < 8) return;
+        e.preventDefault();
+        stepByGesture(e.deltaY > 0 ? 1 : -1);
+      };
+
+      const onTouchStart = (e) => {
+        if (e.touches && e.touches.length) {
+          touchStartY = e.touches[0].clientY;
+          touchHandled = false;
+        }
+      };
+
+      const onTouchMove = (e) => {
+        if ((window.__dmsJumpingToNewsUntil || 0) > Date.now()) return;
+        if (!e.touches || !e.touches.length) return;
+        e.preventDefault();
+        if (touchHandled) return;
+        const diff = touchStartY - e.touches[0].clientY;
+        if (Math.abs(diff) > 26) {
+          touchHandled = true;
+          stepByGesture(diff > 0 ? 1 : -1);
+        }
+      };
+
+      window.addEventListener("wheel", onWheel, { passive: false });
+      window.addEventListener("touchstart", onTouchStart, { passive: true });
+      window.addEventListener("touchmove", onTouchMove, { passive: false });
+
+      return () => {
+        window.removeEventListener("wheel", onWheel);
+        window.removeEventListener("touchstart", onTouchStart);
+        window.removeEventListener("touchmove", onTouchMove);
+      };
+    }
     const timer = setInterval(() => {
       if (activeIdx >= TOTAL - 1) {
         setIsOpen(false);
