@@ -121,8 +121,6 @@ export default function MarketingLandingClient() {
 
         <DealFolderClassic />
 
-        <TodayNewsSection />
-
         <section className="global-discovery" id="global-buyers">
           <div className="gd-head">
             <span className="gd-kicker">FIND OPPORTUNITIES</span>
@@ -260,6 +258,8 @@ export default function MarketingLandingClient() {
         </section>
 
         <DealWorkflowSection />
+
+        <TodayNewsSection />
 
         <dialog id="detail">
           <button aria-label="Close" className="close" type="button">

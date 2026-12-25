@@ -3772,21 +3772,36 @@
   border-radius: 12px 12px 0 0;
   border-bottom: 1px solid #eef2f7;
   background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .gd-pc-headrow {
+  width: 100%;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
 }
 
+.gd-pc-headrow:not(:has(.gd-pc-lead)) {
+  display: contents;
+}
+
 .gd-pc-title {
   margin: 0;
+  order: 1;
+  width: 100%;
   font-size: 17px;
   font-weight: 800;
   line-height: 1.3;
   color: #0f172a;
+}
+
+.gd-pc-headrow:not(:has(.gd-pc-lead)) .gd-pc-verified {
+  order: 3;
+  margin-top: 8px;
 }
 
 .gd-pc-verified-stack {
@@ -3862,6 +3877,7 @@
 }
 
 .gd-pc-date {
+  order: 2;
   margin-top: 8px;
   display: inline-flex;
   align-items: center;
